@@ -1,4 +1,4 @@
-import json, os, shutil, threading, uuid, webbrowser
+import base64, ipaddress, json, os, secrets, shutil, socket, sys, threading, uuid, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, urlparse
@@ -10,6 +10,9 @@ HERE = Path(__file__).resolve().parent
 OUT = Path.home() / "Downloads" / "Downloader-Sosmed"
 SITES = ("youtube.com", "youtu.be", "facebook.com", "fb.watch", "instagram.com", "tiktok.com")
 JOBS = {}
+WIFI = "--wifi" in sys.argv  # boleh dibuka dari perangkat lain di WiFi yang sama
+PIN = f"{secrets.randbelow(10**6):06d}"  # baru setiap kali dijalankan
+FAILS = {}
 
 # winget kadang belum masuk PATH sampai Windows di-restart
 links = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "WinGet" / "Links"
@@ -86,13 +89,39 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def local(self):
-        # *.ts.net = dibuka lewat Tailscale (hanya perangkat di akun Tailscale sendiri)
-        host = self.headers.get("Host", "")
-        return host in (f"127.0.0.1:{PORT}", f"localhost:{PORT}") or host.split(":")[0].endswith(".ts.net")
+        host = self.headers.get("Host", "").rsplit(":", 1)[0]
+        if host == "localhost" or host.endswith(".ts.net"):
+            return True
+        try:
+            ip = ipaddress.ip_address(host)
+        except ValueError:
+            return False  # nama domain lain ditolak
+        return ip.is_loopback or (WIFI and ip.is_private)
+
+    def authorized(self):
+        if ipaddress.ip_address(self.client_address[0]).is_loopback:
+            return True  # dari laptop sendiri (termasuk lewat Tailscale)
+        client = self.client_address[0]
+        given = self.headers.get("Authorization", "")
+        if FAILS.get(client, 0) < 5 and given.startswith("Basic "):
+            try:
+                password = base64.b64decode(given[6:]).decode().partition(":")[2]
+            except ValueError:
+                password = ""
+            if secrets.compare_digest(password.encode(), PIN.encode()):
+                return True
+            FAILS[client] = FAILS.get(client, 0) + 1
+        self.send_response(401)
+        self.send_header("WWW-Authenticate", 'Basic realm="Downloader - password = PIN"')
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return False
 
     def do_GET(self):
         if not self.local():
             return self.send(403, {})
+        if not self.authorized():
+            return
         if self.path == "/":
             return self.send(200, (HERE / "index.html").read_bytes(), "text/html; charset=utf-8")
         if self.path.startswith("/file/"):
@@ -119,6 +148,8 @@ class Handler(BaseHTTPRequestHandler):
         # header khusus: web lain tidak bisa diam-diam menyuruh app ini
         if not self.local() or self.headers.get("X-App") != "1":
             return self.send(403, {})
+        if not self.authorized():
+            return
         if self.path == "/folder":
             OUT.mkdir(parents=True, exist_ok=True)
             if hasattr(os, "startfile"):
@@ -138,7 +169,15 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    server = ThreadingHTTPServer(("0.0.0.0" if WIFI else "127.0.0.1", PORT), Handler)
     print(f"Jalan di http://127.0.0.1:{PORT}  (jangan tutup jendela ini)")
+    if WIFI:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            try:
+                s.connect(("10.255.255.255", 1))
+                ip = s.getsockname()[0]
+            except OSError:
+                ip = "(cek IP laptop pakai ipconfig)"
+        print(f"\nDARI HP (WiFi sama): http://{ip}:{PORT}\nUsername: bebas   Password/PIN: {PIN}\n")
     threading.Timer(1, webbrowser.open, [f"http://127.0.0.1:{PORT}"]).start()
     server.serve_forever()

@@ -13,3 +13,8 @@ BUKA DARI HP (Tailscale)
 3. Klik 3-AKSES-DARI-HP.bat (sekali saja). Kalau diminta aktifkan HTTPS, buka link yang muncul.
 4. Buka alamat https://....ts.net dari HP.
 Laptop harus nyala dan tidak sleep. Jangan pakai "tailscale funnel" (itu bikin publik).
+
+BUKA DARI HP (WiFi sama, tanpa Tailscale)
+1. Klik 2-JALANKAN-WIFI.bat. Kalau Windows Firewall tanya, pilih Private lalu Allow.
+2. Ketik alamat yang tampil di browser HP. Username bebas, password = PIN di jendela hitam.
+Jangan dipakai di WiFi umum.
