@@ -6,3 +6,10 @@ CARA PAKAI
 
 Kalau tiba-tiba gagal semua: tutup lalu jalankan lagi (yt-dlp auto update).
 Download hanya konten milik sendiri atau yang sudah diizinkan pemiliknya.
+
+BUKA DARI HP (Tailscale)
+1. Install Tailscale di laptop dan HP, login akun yang sama.
+2. Jalankan 2-JALANKAN.bat, biarkan jendelanya terbuka.
+3. Klik 3-AKSES-DARI-HP.bat (sekali saja). Kalau diminta aktifkan HTTPS, buka link yang muncul.
+4. Buka alamat https://....ts.net dari HP.
+Laptop harus nyala dan tidak sleep. Jangan pakai "tailscale funnel" (itu bikin publik).

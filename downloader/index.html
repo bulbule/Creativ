@@ -36,6 +36,7 @@ $('go').onclick=async()=>{
       const r=await(await post('/download',{url,mode:$('mode').value,quality:$('quality').value,editing:$('editing').checked,firefox:$('firefox').checked})).json();
       if(r.error){show(r.error);continue}
       let j;do{await new Promise(s=>setTimeout(s,800));j=await(await fetch('/job/'+r.id)).json();show(j.status)}while(!j.done);
+      if(j.files&&j.files.length){const a=document.createElement('a');a.href='/file/'+r.id;a.textContent=' Simpan ke perangkat ini';a.style.color='#8ab4ff';li.append(a)}
     }catch(e){show('Gagal: jendela hitam aplikasinya ketutup?')}
   }
 };

@@ -1,7 +1,7 @@
 import json, os, shutil, threading, uuid, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 import yt_dlp
 
@@ -62,6 +62,8 @@ def run(job, url, mode, quality, editing, firefox):
         with yt_dlp.YoutubeDL(options(job, mode, quality, editing, firefox)) as y:
             info = y.extract_info(url, download=True)
         files = [d.get("filepath") for d in info.get("requested_downloads", [])]
+        job["paths"] = [f for f in files if f]
+        job["files"] = [Path(f).name for f in job["paths"]]
         height = info.get("height")
         width = info.get("width")
         size = f" ({width}x{height})" if mode == "mp4" and width and height else ""
@@ -84,15 +86,34 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def local(self):
-        return self.headers.get("Host") in (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
+        # *.ts.net = dibuka lewat Tailscale (hanya perangkat di akun Tailscale sendiri)
+        host = self.headers.get("Host", "")
+        return host in (f"127.0.0.1:{PORT}", f"localhost:{PORT}") or host.split(":")[0].endswith(".ts.net")
 
     def do_GET(self):
         if not self.local():
             return self.send(403, {})
         if self.path == "/":
             return self.send(200, (HERE / "index.html").read_bytes(), "text/html; charset=utf-8")
+        if self.path.startswith("/file/"):
+            return self.send_download(self.path.removeprefix("/file/"))
         job = JOBS.get(self.path.removeprefix("/job/"))
-        self.send(200 if job else 404, job or {})
+        public = {k: v for k, v in (job or {}).items() if k != "paths"}
+        self.send(200 if job else 404, public)
+
+    def send_download(self, jid):
+        # hanya file hasil download dari sesi ini, bukan sembarang file di laptop
+        paths = JOBS.get(jid, {}).get("paths")
+        if not paths or not Path(paths[0]).is_file():
+            return self.send(404, {})
+        f = Path(paths[0])
+        self.send_response(200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Length", str(f.stat().st_size))
+        self.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + quote(f.name))
+        self.end_headers()
+        with f.open("rb") as src:
+            shutil.copyfileobj(src, self.wfile)
 
     def do_POST(self):
         # header khusus: web lain tidak bisa diam-diam menyuruh app ini
