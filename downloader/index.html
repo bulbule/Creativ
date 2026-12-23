@@ -1,0 +1,42 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Downloader Sosmed</title>
+<style>
+body{font:16px system-ui,sans-serif;background:#10141c;color:#eef;margin:0;padding:24px}
+main{max-width:640px;margin:auto}
+textarea,select,button{font:inherit;border-radius:8px;border:1px solid #345;background:#1a2130;color:#eef;padding:10px}
+textarea{width:100%;box-sizing:border-box}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+label{display:block;margin:8px 0}
+button{cursor:pointer}#go{background:#2f6fed;border:0}
+li{margin:8px 0;overflow-wrap:anywhere}small{color:#9ab}
+</style>
+<main>
+<h1>Downloader Sosmed</h1>
+<p><small>YouTube, Facebook, Instagram, TikTok. Satu link per baris.</small></p>
+<textarea id="urls" rows="5" placeholder="Tempel link di sini"></textarea>
+<div class="row">
+<select id="mode"><option value="mp4">MP4 (video)</option><option value="mp3">MP3 (audio)</option></select>
+<select id="quality"><option value="max">Tertinggi (sampai 4K)</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option></select>
+</div>
+<label><input type="checkbox" id="editing"> Format aman buat editing (H.264, biasanya mentok 1080p)</label>
+<label><input type="checkbox" id="firefox"> Pakai login dari Firefox (kalau IG/FB gagal)</label>
+<div class="row"><button id="go">Download</button><button id="folder">Buka folder hasil</button></div>
+<ul id="list"></ul>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const post=(p,b)=>fetch(p,{method:'POST',headers:{'X-App':'1','Content-Type':'application/json'},body:JSON.stringify(b||{})});
+$('mode').onchange=()=>$('quality').disabled=$('editing').disabled=$('mode').value==='mp3';
+$('folder').onclick=()=>post('/folder');
+$('go').onclick=async()=>{
+  for(const url of $('urls').value.split(/\s+/).filter(Boolean)){
+    const li=document.createElement('li');$('list').prepend(li);
+    const show=t=>li.textContent=url+' — '+t;show('Antre...');
+    try{
+      const r=await(await post('/download',{url,mode:$('mode').value,quality:$('quality').value,editing:$('editing').checked,firefox:$('firefox').checked})).json();
+      if(r.error){show(r.error);continue}
+      let j;do{await new Promise(s=>setTimeout(s,800));j=await(await fetch('/job/'+r.id)).json();show(j.status)}while(!j.done);
+    }catch(e){show('Gagal: jendela hitam aplikasinya ketutup?')}
+  }
+};
+</script></html>

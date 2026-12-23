@@ -1,0 +1,8 @@
+CARA PAKAI
+1. Ekstrak zip.
+2. Klik dua kali 1-INSTALL.bat (sekali saja), lalu restart laptop.
+3. Klik dua kali 2-JALANKAN.bat. Browser terbuka sendiri.
+4. Hasil ada di Downloads\Downloader-Sosmed.
+
+Kalau tiba-tiba gagal semua: tutup lalu jalankan lagi (yt-dlp auto update).
+Download hanya konten milik sendiri atau yang sudah diizinkan pemiliknya.

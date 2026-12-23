@@ -1,0 +1,123 @@
+import json, os, shutil, threading, uuid, webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+import yt_dlp
+
+PORT = 8765
+HERE = Path(__file__).resolve().parent
+OUT = Path.home() / "Downloads" / "Downloader-Sosmed"
+SITES = ("youtube.com", "youtu.be", "facebook.com", "fb.watch", "instagram.com", "tiktok.com")
+JOBS = {}
+
+# winget kadang belum masuk PATH sampai Windows di-restart
+links = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "WinGet" / "Links"
+if links.is_dir():
+    os.environ["PATH"] += os.pathsep + str(links)
+
+
+def allowed(url):
+    p = urlparse(url)
+    host = (p.hostname or "").lower()
+    return p.scheme in ("http", "https") and any(host == s or host.endswith("." + s) for s in SITES)
+
+
+def options(job, mode, quality, editing, firefox):
+    def progress(d):
+        if d["status"] == "downloading":
+            total = d.get("total_bytes") or d.get("total_bytes_estimate")
+            pct = f" {d['downloaded_bytes'] * 100 / total:.0f}%" if total else ""
+            job["status"] = "Mengunduh" + pct
+        elif d["status"] == "finished":
+            job["status"] = "Memproses file..."
+
+    o = {
+        "outtmpl": str(OUT / "%(title).80B [%(id)s] %(format_id)s.%(ext)s"),
+        "noplaylist": True,
+        "windowsfilenames": True,
+        "progress_hooks": [progress],
+        "quiet": True,
+        "noprogress": True,
+    }
+    if firefox:
+        o["cookiesfrombrowser"] = ("firefox",)
+    if mode == "mp3":
+        o["format"] = "ba/b"
+        o["outtmpl"] = str(OUT / "%(title).80B [%(id)s].%(ext)s")
+        o["postprocessors"] = [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": "320"}]
+    else:
+        # "res" = sisi terpendek, jadi video vertikal (Reels/TikTok) tetap benar
+        res = "res" if quality == "max" else f"res:{int(quality)}"
+        o["format"] = "bv*+ba/b"
+        o["format_sort"] = (["vcodec:h264", res, "acodec:m4a"] if editing else [res, "fps"])
+        o["merge_output_format"] = "mp4"
+        o["postprocessors"] = [{"key": "FFmpegVideoRemuxer", "preferedformat": "mp4"}]
+    return o
+
+
+def run(job, url, mode, quality, editing, firefox):
+    try:
+        OUT.mkdir(parents=True, exist_ok=True)
+        with yt_dlp.YoutubeDL(options(job, mode, quality, editing, firefox)) as y:
+            info = y.extract_info(url, download=True)
+        files = [d.get("filepath") for d in info.get("requested_downloads", [])]
+        height = info.get("height")
+        width = info.get("width")
+        size = f" ({width}x{height})" if mode == "mp4" and width and height else ""
+        job["status"] = "Selesai" + size + ": " + ", ".join(Path(f).name for f in files if f)
+    except Exception as e:
+        job["status"] = "Gagal: " + str(e)[:400]
+    job["done"] = True
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def send(self, code, body, ctype="application/json"):
+        data = body if isinstance(body, bytes) else json.dumps(body).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def local(self):
+        return self.headers.get("Host") in (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
+
+    def do_GET(self):
+        if not self.local():
+            return self.send(403, {})
+        if self.path == "/":
+            return self.send(200, (HERE / "index.html").read_bytes(), "text/html; charset=utf-8")
+        job = JOBS.get(self.path.removeprefix("/job/"))
+        self.send(200 if job else 404, job or {})
+
+    def do_POST(self):
+        # header khusus: web lain tidak bisa diam-diam menyuruh app ini
+        if not self.local() or self.headers.get("X-App") != "1":
+            return self.send(403, {})
+        if self.path == "/folder":
+            OUT.mkdir(parents=True, exist_ok=True)
+            if hasattr(os, "startfile"):
+                os.startfile(OUT)
+            return self.send(200, {})
+        b = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        url = b.get("url", "").strip()
+        if not allowed(url):
+            return self.send(400, {"error": "Link harus dari YouTube, Facebook, Instagram, atau TikTok."})
+        if not shutil.which("ffmpeg"):
+            return self.send(400, {"error": "ffmpeg belum ada. Jalankan 1-INSTALL.bat lalu restart laptop."})
+        jid = uuid.uuid4().hex
+        JOBS[jid] = {"status": "Mengambil info...", "done": False}
+        args = (JOBS[jid], url, b.get("mode"), b.get("quality", "max"), bool(b.get("editing")), bool(b.get("firefox")))
+        threading.Thread(target=run, args=args, daemon=True).start()
+        self.send(200, {"id": jid})
+
+
+if __name__ == "__main__":
+    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    print(f"Jalan di http://127.0.0.1:{PORT}  (jangan tutup jendela ini)")
+    threading.Timer(1, webbrowser.open, [f"http://127.0.0.1:{PORT}"]).start()
+    server.serve_forever()
