@@ -1,5 +1,5 @@
 """Editor video keberangkatan. Jalan lokal di laptop: http://127.0.0.1:8766"""
-import json, os, re, shutil, threading, time, uuid, webbrowser
+import json, os, re, shutil, sys, threading, time, uuid, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -235,5 +235,6 @@ if __name__ == "__main__":
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     print(f"Jalan di http://127.0.0.1:{PORT}  (jangan tutup jendela ini)")
     print("Font judul:", engine.FONT_TITLE)
-    threading.Timer(1, webbrowser.open, [f"http://127.0.0.1:{PORT}"]).start()
+    if "--diam" not in sys.argv:
+        threading.Timer(1, webbrowser.open, [f"http://127.0.0.1:{PORT}"]).start()
     server.serve_forever()
