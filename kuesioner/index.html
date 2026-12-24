@@ -4,23 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="logo.png">
 <title>Kuesioner Pelayanan Malika Travel</title>
 <style>
-:root{--ink:#14211d;--mute:#5b6b65;--bg:#f3f5f4;--card:#fff;--line:#dde3e0;--green:#0e4b3c;--soft:#e5efeb;--gold:#c99a3b;--warn:#8a4b00;--warnbg:#fff2d9}
+:root{--ink:#14142b;--mute:#5d5d73;--bg:#f5f5f9;--card:#fff;--line:#e0e0ea;--navy:#06028a;--soft:#eeeefa;--red:#da251d;--warn:#8a4b00;--warnbg:#fff2d9}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
-header{background:var(--green);color:#fff;padding:20px 0 18px;border-bottom:4px solid var(--gold)}
+header{background:#fff;color:var(--navy);padding:14px 0 12px;border-bottom:5px solid var(--red);box-shadow:0 3px 0 var(--navy);text-align:center}
+header img{display:block;width:210px;max-width:70%;height:auto;margin:0 auto 8px}
+@media(min-width:700px){header{text-align:left}header .wrap{display:flex;align-items:center;gap:24px}header img{margin:0}}
 h1{font-size:1.35rem;margin:0;line-height:1.25}
-header p{margin:4px 0 0;color:#cfe1da;font-size:.9rem}
+header p{margin:4px 0 0;color:var(--mute);font-size:.9rem}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 14px;min-height:44px}
-button.main{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
 .tabs{display:flex;gap:6px;margin-bottom:8px}
 .tabs button{flex:1;padding:8px 6px}
-.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .filters input{grid-column:1/-1}
 input,select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px 12px;min-height:44px}
@@ -29,11 +32,11 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
 @media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
-.stat b{display:block;font-size:1.7rem;line-height:1.2;color:var(--green)}
+.stat b{display:block;font-size:1.7rem;line-height:1.2;color:var(--navy)}
 .stat span{color:var(--mute);font-size:.85rem}
 h2{font-size:1.05rem;margin:22px 0 10px}
 .trip{display:grid;grid-template-columns:76px 1fr;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
-.date{background:var(--soft);border-right:2px dashed #a9bfb6;text-align:center;padding:14px 4px;color:var(--green)}
+.date{background:var(--soft);border-right:2px dashed #da251d;text-align:center;padding:14px 4px;color:var(--navy)}
 .date b{display:block;font-size:2.1rem;line-height:1}
 .date span{display:block;font-weight:600;font-size:.85rem}
 .date.bad{background:var(--warnbg);color:var(--warn)}
@@ -44,7 +47,7 @@ summary{list-style:none;cursor:pointer;padding:11px 12px;display:flex;justify-co
 summary::-webkit-details-marker{display:none}
 summary strong{display:block;overflow-wrap:anywhere}
 summary small{color:var(--mute)}
-.score{font-weight:700;color:var(--green);white-space:nowrap}
+.score{font-weight:700;color:var(--navy);white-space:nowrap}
 .tag{display:inline-block;background:var(--warnbg);color:var(--warn);border-radius:5px;padding:0 7px;font-size:.78rem;font-weight:600;margin-top:2px}
 .detail{padding:0 12px 12px;font-size:.9rem}
 .detail dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:8px 0}
@@ -54,7 +57,7 @@ summary small{color:var(--mute)}
 .asp{margin:11px 0}
 .asp div{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}
 .asp i{display:block;height:10px;background:var(--soft);border-radius:4px;margin-top:3px}
-.asp i u{display:block;height:100%;background:var(--green);border-radius:4px}
+.asp i u{display:block;height:100%;background:var(--navy);border-radius:4px}
 table{width:100%;border-collapse:collapse;font-size:.88rem}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .fb{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
@@ -71,7 +74,11 @@ footer{color:var(--mute);font-size:.82rem;padding:28px 0}
  body{background:#fff;font-size:10pt}
  header,.bar,main,footer{display:none!important}
  #print{display:block}
- #print h1{color:var(--green);font-size:17pt;border-bottom:3px solid var(--gold);padding-bottom:6px}
+ #print .kop{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--red);padding-bottom:8px}
+ #print .kop img{width:42mm;height:auto}
+ #print h1{color:var(--navy);font-size:16pt;margin:0}
+ #print h2{color:var(--navy)}
+ #print th{color:var(--navy);border-bottom:1.5px solid var(--red)}
  #print h2{font-size:12pt;break-after:avoid;margin:14px 0 6px}
  #print tr{break-inside:avoid}
  #print thead{display:table-header-group}
@@ -83,7 +90,7 @@ footer{color:var(--mute);font-size:.82rem;padding:28px 0}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>Kuesioner Pelayanan Malika Travel</h1><p id="sub">Penilaian jamaah umroh per tanggal keberangkatan</p></div></header>
+<header><div class="wrap"><img src="logo.png" width="640" height="353" alt="Malika Tours &amp; Travel, haji &amp; umroh"><div><h1>Kuesioner Pelayanan Malika Travel</h1><p id="sub">Penilaian jamaah umroh per tanggal keberangkatan</p></div></div></header>
 
 <div class="bar" id="bar" hidden><div class="wrap">
  <div class="tabs" role="tablist">
@@ -212,7 +219,7 @@ function render(){
 function report(){
  const l=filtered(),att=groups(l).flatMap(x=>x[1]).filter(r=>low(r).length);
  const f=[$('#fd').value&&fdate($('#fd').value==='x'?'':$('#fd').value),$('#fp').value,$('#q').value&&'nama: '+$('#q').value].filter(Boolean).join(', ');
- $('#print').innerHTML=`<h1>Rangkuman Kuesioner Pelayanan Malika Travel</h1><p>${f?'Filter: '+esc(f):'Semua data'}. Dicetak ${new Date().toLocaleDateString('id-ID',{dateStyle:'long'})}.</p><div class="stats">${statsHTML(l)}</div><h2>Nama jamaah per tanggal keberangkatan</h2>`+
+ $('#print').innerHTML=`<div class="kop"><img src="${document.querySelector('header img').src}" alt=""><h1>Rangkuman Kuesioner Pelayanan Malika Travel</h1></div><p>${f?'Filter: '+esc(f):'Semua data'}. Dicetak ${new Date().toLocaleDateString('id-ID',{dateStyle:'long'})}.</p><div class="stats">${statsHTML(l)}</div><h2>Nama jamaah per tanggal keberangkatan</h2>`+
  groups(l).map(([d,g])=>`<h2>${fdate(d)} (${g.length} jamaah)</h2><table><thead><tr><th style="width:5%">No</th><th style="width:45%">Nama</th><th>Paket</th><th style="width:10%">Skor</th><th style="width:10%">Bintang</th></tr></thead><tbody>${g.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}${r.flags.length?`<br><span class="tag">! ${esc(r.flags.join('; '))}</span>`:''}</td><td>${esc(r.paket||'-')}</td><td>${n1(r.avg)}</td><td>${r.rate||'-'}</td></tr>`).join('')}</tbody></table>`).join('')+
  `<h2>Nilai per layanan (maks 4)</h2>${aspectsHTML(l)}<h2>Perlu perhatian</h2><table><thead><tr><th style="width:24%">Nama</th><th style="width:22%">Dinilai Cukup/Kurang</th><th>Catatan</th></tr></thead><tbody>${att.map(r=>`<tr><td>${esc(r.name)}<br><small>${fdate(r.date)}</small></td><td>${low(r).join(', ')}</td><td class="note">${esc(r.notes.join(' | '))}</td></tr>`).join('')}</tbody></table>`;
 }
