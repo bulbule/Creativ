@@ -65,6 +65,7 @@ table{width:100%;border-collapse:collapse;font-size:.88rem}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .fb{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
 .fb small{color:var(--mute)}
+.stars{margin:2px 0 4px;color:#e8a100;font-size:1.05rem;letter-spacing:1px}.stars i{font-style:normal;color:#d5d5de}.stars b{color:var(--ink);font-size:.95rem}
 #load{margin-top:18px}
 #load textarea{min-height:90px;margin:8px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
@@ -149,6 +150,9 @@ function build(rows){
 }
 
 const fdate=d=>d?+d.slice(8)+' '+MON[+d.slice(5,7)-1]+' '+d.slice(0,4):'Tanggal belum benar';
+const sdate=d=>d?+d.slice(8)+' '+MON[+d.slice(5,7)-1]+' '+d.slice(2,4):'Tanggal belum benar';
+const spaket=p=>({premiere:'Prem',reguler:'Reg',promo:'Promo',hemat:'Hemat'})[p.split(' ')[0].toLowerCase()]||p;
+const stars=n=>n?`<div class="stars" aria-label="Bintang ${n} dari 5"><span>${'★'.repeat(n)}</span><i>${'★'.repeat(Math.max(0,5-n))}</i> <b>${n}</b></div>`:'<div class="stars"><small>Belum kasih bintang</small></div>';
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const n1=x=>x===null?'-':x.toFixed(1).replace('.',',');
 const low=r=>r.s.map((v,i)=>v!==null&&v<=2?ASPECT[i]:null).filter(Boolean);
@@ -179,7 +183,7 @@ function render(){
   const paket=[...new Set(g.map(r=>r.paket).filter(Boolean))].join(', ');
   return `<div class="trip"><div class="date${d?'':' bad'}">${d?`<b>${+d.slice(8)}</b><span>${MON[+d.slice(5,7)-1]}</span><span>${d.slice(0,4)}</span>`:'<b>?</b><span>Cek tanggal</span>'}</div><div><h3>${g.length} jamaah${paket?' | '+esc(paket):''}</h3>${g.map(r=>`<details><summary><span><strong>${esc(r.name)}</strong><small>${esc(r.paket||'Paket belum diisi')}</small>${r.flags.length?`<br><span class="tag">! ${esc(r.flags[0])}</span>`:''}</span><span class="score">${r.rate?'★ '+r.rate:n1(r.avg)+' / 4'}</span></summary><div class="detail"><dl>${r.s.map((v,i)=>v===null?'':`<dt>${ASPECT[i]}</dt><dd>${v%1?'Baik / Sangat Baik':['Sangat Kurang','Kurang','Cukup','Baik','Sangat Baik'][v]}</dd>`).join('')}</dl>${r.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('')}${r.flags.map(f=>`<span class="tag">! ${esc(f)}</span> `).join('')}</div></details>`).join('')}</div></div>`}).join('')||none;
  $('#summary').innerHTML=l.length?`<h2>Nilai per layanan (maks 4)</h2><div class="panel">${aspectsHTML(l)}</div><h2>Per tanggal keberangkatan</h2><div class="panel">${tableHTML(l)}</div>`:none;
- const card=r=>`<div class="fb"><strong>${esc(r.name)}</strong> <small>${fdate(r.date)}</small>${low(r).length?`<br><span class="tag">! Dinilai Cukup/Kurang: ${low(r).join(', ')}</span>`:''}${r.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('')}</div>`;
+ const card=r=>`<div class="fb"><strong>${esc(r.name)}</strong> <small>${sdate(r.date)}${r.paket?' '+esc(spaket(r.paket)):''}</small>${stars(r.rate)}${low(r).length?`<span class="tag">! Dinilai Cukup/Kurang: ${low(r).join(', ')}</span>`:''}${r.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('')}</div>`;
  const sorted=groups(l).flatMap(x=>x[1]),att=sorted.filter(r=>low(r).length),rest=sorted.filter(r=>!low(r).length&&r.notes.length);
  $('#feedback').innerHTML=l.length?`<h2>Perlu perhatian (${att.length})</h2>${att.map(card).join('')||'<p>Tidak ada nilai Cukup atau Kurang.</p>'}<h2>Saran lainnya (${rest.length})</h2>${rest.map(card).join('')}`:none;
 }
@@ -207,7 +211,7 @@ function makePDF(){
  table('Ringkasan',['Jawaban jamaah','Tanggal berangkat','Baik / Sangat Baik','Rata-rata bintang'],[[l.length,new Set(l.map(r=>r.date).filter(Boolean)).size,sc.length?Math.round(100*sc.filter(x=>x>=3).length/sc.length)+'%':'-',n1(mean(l.map(r=>r.rate).filter(Boolean)))]]);
  g.forEach(([d,rs])=>table('Berangkat '+fdate(d)+' ('+rs.length+' jamaah)',['No','Nama jamaah','Paket','Skor /4','Bintang'],rs.map((r,i)=>[i+1,r.name+(r.flags.length?'\n(cek: '+r.flags.join('; ')+')':''),r.paket||'-',n1(r.avg),r.rate||'-']),{0:{cellWidth:10},1:{cellWidth:95,fontStyle:'bold'},3:{cellWidth:17},4:{cellWidth:17}}));
  table('Nilai per layanan (maks 4)',['Layanan','Nilai'],ASPECT.map((a,i)=>[a,mean(l.map(r=>r.s[i]).filter(x=>x!==null))]).filter(x=>x[1]!==null).sort((a,b)=>b[1]-a[1]).map(([a,v])=>[a,v.toFixed(2).replace('.',',')]));
- if(att.length)table('Perlu perhatian (dinilai Cukup/Kurang)',['Nama','Layanan','Catatan'],att.map(r=>[r.name+'\n'+fdate(r.date),low(r).join(', '),r.notes.join(' | ')]),{0:{cellWidth:38},1:{cellWidth:34}});
+ if(att.length)table('Perlu perhatian (dinilai Cukup/Kurang)',['Nama','Layanan','Catatan'],att.map(r=>[r.name+'\n'+sdate(r.date)+(r.paket?' - '+spaket(r.paket):'')+'\n'+(r.rate?'Bintang '+r.rate+' dari 5':'Belum kasih bintang'),low(r).join(', '),r.notes.join(' | ')]),{0:{cellWidth:38},1:{cellWidth:34}});
  const n=doc.getNumberOfPages();
  for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8).setTextColor(130).text('Berisi data jamaah, hanya untuk tim terkait',12,291);doc.text(i+' / '+n,198,291,{align:'right'})}
  return doc.output('blob');
