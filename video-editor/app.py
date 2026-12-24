@@ -1,0 +1,190 @@
+"""Editor video keberangkatan. Jalan lokal di laptop: http://127.0.0.1:8766"""
+import json, re, threading, time, uuid, webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+import engine
+
+PORT = 8766
+ROOT = Path.home() / "Videos" / "Malika-Editor"  # semua video ada di sini, bukan di repo
+JOB = {"status": "", "busy": False}
+STATE = {"dir": None, "project": None}
+LOCK = threading.Lock()
+VIDEO = (".mov", ".mp4", ".m4v")
+AUDIO = (".mp3", ".m4a", ".wav", ".aac")
+
+
+def new_project():
+    d = ROOT / time.strftime("%Y-%m-%d_%H%M%S")
+    (d / "klip").mkdir(parents=True, exist_ok=True)
+    STATE.update(dir=d, project={"date": "", "tl": "", "music": "", "clips": [], "timeline": []})
+
+
+def save():
+    (STATE["dir"] / "proyek.json").write_text(json.dumps(STATE["project"], indent=1), encoding="utf-8")
+
+
+def make_draft(date, tl):
+    p, d = STATE["project"], STATE["dir"]
+    p["date"], p["tl"] = date, tl
+    files = sorted(f for f in (d / "klip").iterdir() if f.suffix.lower() in VIDEO)
+    if not files:
+        raise RuntimeError("Belum ada video.")
+    clips, nosub = [], False
+    for n, f in enumerate(files, 1):
+        JOB["status"] = f"Baca video {n}/{len(files)} (subtitle butuh waktu)"
+        info = engine.probe(f)
+        words = engine.transcribe(f) if info["audio"] else []
+        nosub = nosub or words is None
+        words = words or []
+        cid = f"c{n}"
+        engine.thumb(f, info["dur"] / 2, d / f"{cid}.jpg")
+        clips.append({**info, "id": cid, "name": f.name, "path": str(f), "words": words,
+                      "role": engine.classify(info["dur"], words)})
+    music = next((str(f) for f in sorted(d.iterdir()) if f.suffix.lower() in AUDIO), "")
+    JOB["status"] = "Cari beat lagu"
+    grid = engine.beats(music) if music else []
+    p.update(clips=clips, music=music, timeline=engine.build(clips, grid))
+    by_id = {c["id"]: c for c in clips}
+    for seg in p["timeline"]:
+        seg["subs"] = engine.chunk_subs(by_id[seg["clip"]]["words"]) if seg["role"] in ("testimoni", "penutup") else []
+    first = next((s for s in p["timeline"] if s["role"] == "testimoni"), None)
+    if tl and first:
+        first["label"] = tl
+    save()
+    note = " Mesin subtitle belum terpasang, subtitle kosong." if nosub else ""
+    JOB["status"] = "Draf siap, silakan cek." + note
+
+
+def start_job(fn):
+    with LOCK:
+        if JOB["busy"]:
+            return False
+        JOB.update(busy=True, status="Mulai...")
+
+    def work():
+        try:
+            fn()
+        except Exception as e:
+            JOB["status"] = "Gagal: " + str(e)[:600]
+        JOB["busy"] = False
+
+    threading.Thread(target=work, daemon=True).start()
+    return True
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def send(self, code, body, ctype="application/json", extra=()):
+        data = body if isinstance(body, bytes) else json.dumps(body).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        for k, v in extra:
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def local(self):
+        return self.headers.get("Host", "").rsplit(":", 1)[0] in ("127.0.0.1", "localhost")
+
+    def do_GET(self):
+        if not self.local():
+            return self.send(403, {})
+        u = urlparse(self.path)
+        if u.path == "/":
+            return self.send(200, (engine.HERE / "index.html").read_bytes(), "text/html; charset=utf-8")
+        if u.path == "/state":
+            return self.send(200, {"job": JOB, "project": STATE["project"]})
+        m = re.fullmatch(r"/(thumb|out)/(c\d+\.jpg|draf\.mp4|final\.mp4)", u.path)
+        f = STATE["dir"] / m.group(2) if m else None
+        if not f or not f.is_file():
+            return self.send(404, {})
+        ctype = "image/jpeg" if f.suffix == ".jpg" else "video/mp4"
+        size, start, end, code = f.stat().st_size, 0, None, 200
+        r = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
+        if r:
+            start, code = int(r.group(1)), 206
+            end = int(r.group(2)) if r.group(2) else None
+        end = min(size - 1, end if end is not None else size - 1)
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(end - start + 1))
+        if code == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.end_headers()
+        with f.open("rb") as src:
+            src.seek(start)
+            left = end - start + 1
+            try:
+                while left > 0:
+                    chunk = src.read(min(1 << 20, left))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    left -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+    def do_POST(self):
+        # header khusus: web lain tidak bisa diam-diam menyuruh app ini
+        if not self.local() or self.headers.get("X-App") != "1":
+            return self.send(403, {})
+        u = urlparse(self.path)
+        length = int(self.headers.get("Content-Length", 0))
+        if JOB["busy"]:
+            return self.send(409, {"error": "Masih ada proses jalan."})
+        if u.path == "/new":
+            new_project()
+            return self.send(200, {})
+        if u.path == "/upload":
+            name = re.sub(r"[^\w. -]", "_", Path(parse_qs(u.query).get("name", ["file"])[0]).name)
+            ext = Path(name).suffix.lower()
+            if ext not in VIDEO + AUDIO:
+                return self.send(400, {"error": "Format tidak didukung: " + name})
+            dest = STATE["dir"] / ("klip" if ext in VIDEO else "") / name
+            if ext in AUDIO:
+                for old in STATE["dir"].iterdir():
+                    if old.suffix.lower() in AUDIO:
+                        old.unlink()
+            with dest.open("wb") as out:
+                while length > 0:
+                    chunk = self.rfile.read(min(1 << 20, length))
+                    if not chunk:
+                        break
+                    out.write(chunk)
+                    length -= len(chunk)
+            return self.send(200, {})
+        b = json.loads(self.rfile.read(length) or b"{}")
+        if u.path == "/draft":
+            start_job(lambda: make_draft(b.get("date", ""), b.get("tl", "")))
+            return self.send(200, {})
+        if u.path == "/render":
+            p = STATE["project"]
+            ids = {c["id"] for c in p["clips"]}
+            p["timeline"] = [s for s in b.get("timeline", []) if s.get("clip") in ids]
+            p["date"] = b.get("date", p["date"])
+            save()
+            final = bool(b.get("final"))
+            out = STATE["dir"] / ("final.mp4" if final else "draf.mp4")
+
+            def work():
+                secs = engine.render(p, out, final, lambda s: JOB.update(status=s))
+                JOB["status"] = f"Selesai ({secs:.0f} detik): {out}"
+
+            start_job(work)
+            return self.send(200, {})
+        self.send(404, {})
+
+
+if __name__ == "__main__":
+    new_project()
+    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    print(f"Jalan di http://127.0.0.1:{PORT}  (jangan tutup jendela ini)")
+    print("Font judul:", engine.FONT_TITLE)
+    threading.Timer(1, webbrowser.open, [f"http://127.0.0.1:{PORT}"]).start()
+    server.serve_forever()

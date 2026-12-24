@@ -7,3 +7,6 @@ kuesioner/*.csv
 kuesioner/*.xlsx
 kuesioner/*.pdf
 kuesioner/*Malika*
+*.mov
+*.m4a
+video-editor/fonts/

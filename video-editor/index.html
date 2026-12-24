@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editor Keberangkatan</title>
+<style>
+body{margin:0;background:#10141f;color:#eef;font:15px system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:20px;display:grid;grid-template-columns:1fr 320px;gap:20px}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+h1{margin:0 0 12px;font-size:22px}
+.box{background:#19202f;border-radius:10px;padding:14px;margin-bottom:12px}
+input,select,textarea,button{font:inherit;background:#222a3d;color:#eef;border:1px solid #36405a;border-radius:6px;padding:7px}
+button{cursor:pointer}.main{background:#2b57d9;border-color:#2b57d9}
+label{display:block;margin:8px 0 3px;color:#aab}
+.seg{display:flex;gap:10px;background:#19202f;border-radius:10px;padding:10px;margin-bottom:8px}
+.seg img{width:70px;height:110px;object-fit:cover;border-radius:6px}
+.seg div{flex:1}.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.row input[type=number]{width:75px}textarea{width:100%;box-sizing:border-box;min-height:80px}
+video{width:100%;border-radius:10px;background:#000}a{color:#8ab4ff}
+#status{white-space:pre-wrap;color:#ffd479}
+</style></head><body><main>
+<section>
+<h1>Editor Video Keberangkatan</h1>
+<div class="box">
+<label>1. Video dari tim handling (boleh pilih banyak)</label><input type="file" id="clips" accept="video/*,.mov" multiple>
+<label>2. Lagu</label><input type="file" id="music" accept="audio/*">
+<label>3. Tanggal di opening</label><input id="date" placeholder="20 Desember 2026 | 1448 H" size="30">
+<label>4. Nama TL (muncul di testimoni pertama)</label><input id="tl" placeholder="Tour Leader: Ust. ..." size="30">
+<p><button class="main" id="draft">Buat draf</button></p>
+</div>
+<div id="list"></div>
+<div class="row"><select id="lib"></select><button id="add">+ Tambah klip ini</button></div>
+</section>
+<aside><div class="box" style="position:sticky;top:10px">
+<video id="player" controls playsinline></video>
+<p><button id="preview">Render preview</button> <button class="main" id="final">Render HD</button></p>
+<p id="status"></p><p><a id="dl" hidden>Simpan videonya</a></p>
+</div></aside>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let P={clips:[],timeline:[]}, wasBusy=false, wanted='';
+const post=async(url,body,raw)=>{const r=await fetch(url,{method:'POST',headers:{'X-App':'1'},body:raw?body:JSON.stringify(body||{})});
+  if(!r.ok) throw new Error((await r.json().catch(()=>({}))).error||r.status); return r};
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const subText=s=>(s||[]).map(x=>`${x.s}-${x.e} ${x.t}`).join('\n');
+const parseSubs=t=>t.split('\n').map(l=>l.match(/^\s*([\d.]+)\s*-\s*([\d.]+)\s+(.*)$/)).filter(Boolean).map(m=>({s:+m[1],e:+m[2],t:m[3]}));
+
+function draw(){
+  const list=$('list'); list.replaceChildren();
+  let t=0;
+  P.timeline.forEach((s,i)=>{
+    const c=P.clips.find(c=>c.id===s.clip);
+    const role=el('select');
+    ['opening','momen','testimoni','penutup'].forEach(r=>role.append(el('option',{value:r,textContent:r})));
+    role.value=s.role; role.onchange=()=>{s.role=role.value;if((s.role==='testimoni'||s.role==='penutup')&&!(s.subs||[]).length)s.subs=words(c);draw()};
+    const num=(key,label)=>{const n=el('input',{type:'number',step:.1,min:key==='dur'?.3:0,value:s[key]});n.onchange=()=>{s[key]=+n.value;draw()};return [label,n]};
+    const move=d=>{const j=i+d;if(j<0||j>=P.timeline.length)return;[P.timeline[i],P.timeline[j]]=[P.timeline[j],s];draw()};
+    const body=el('div',{},
+      el('div',{className:'row'},el('b',{textContent:`${i+1}. @${t.toFixed(1)}s`}),role,...num('start','mulai'),...num('dur','durasi'),
+        el('button',{textContent:'↑',onclick:()=>move(-1)}),el('button',{textContent:'↓',onclick:()=>move(1)}),
+        el('button',{textContent:'Hapus',onclick:()=>{P.timeline.splice(i,1);draw()}})),
+      el('div',{textContent:`${c.name} (${c.dur.toFixed(1)}s)`}));
+    const label=el('input',{placeholder:'Tulisan nama (opsional)',value:s.label||'',size:30}); label.oninput=()=>s.label=label.value;
+    body.append(el('div',{className:'row'},label));
+    if(s.role==='testimoni'||s.role==='penutup'){
+      const ta=el('textarea',{value:subText(s.subs),placeholder:'mulai-selesai teks, contoh: 1.2-3.4 Alhamdulillah'});
+      ta.oninput=()=>s.subs=parseSubs(ta.value); body.append(ta);
+    }
+    list.append(el('div',{className:'seg'},el('img',{src:`/thumb/${c.id}.jpg`}),body));
+    t+=+s.dur;
+  });
+  $('lib').replaceChildren(...P.clips.map(c=>el('option',{value:c.id,textContent:c.name})));
+}
+function words(c){const out=[];let cur=[];const push=()=>{if(cur.length)out.push({s:+cur[0][0].toFixed(2),e:+cur.at(-1)[1].toFixed(2),t:cur.map(w=>w[2]).join(' ')});cur=[]};
+  for(const w of c.words){if(cur.length>=6)push();cur.push(w)}push();return out}
+$('add').onclick=()=>{const c=P.clips.find(c=>c.id===$('lib').value);if(!c)return;P.timeline.push({clip:c.id,role:'momen',start:0,dur:Math.min(2,+c.dur.toFixed(2)),subs:[]});draw()};
+
+$('draft').onclick=async()=>{
+  try{
+    if(!$('clips').files.length) throw new Error('Pilih videonya dulu.');
+    $('draft').disabled=true;
+    await post('/new');
+    const files=[...$('clips').files,...$('music').files];
+    for(let i=0;i<files.length;i++){$('status').textContent=`Salin file ${i+1}/${files.length}`;await post('/upload?name='+encodeURIComponent(files[i].name),files[i],true)}
+    await post('/draft',{date:$('date').value,tl:$('tl').value}); wanted='draft'; wasBusy=true;
+  }catch(e){$('status').textContent='Gagal: '+e.message}
+  $('draft').disabled=false;
+};
+const render=async final=>{try{await post('/render',{timeline:P.timeline,date:$('date').value,final});wanted=final?'final':'draf';wasBusy=true}catch(e){$('status').textContent='Gagal: '+e.message}};
+$('preview').onclick=()=>render(false); $('final').onclick=()=>render(true);
+
+setInterval(async()=>{
+  const {job,project}=await (await fetch('/state')).json();
+  if(job.status) $('status').textContent=job.status;
+  if(wasBusy&&!job.busy){
+    wasBusy=false;
+    if(job.status.startsWith('Gagal')) return;
+    if(wanted==='draft'){P=project;draw()}
+    else{const u=`/out/${wanted}.mp4?${Date.now()}`;$('player').src=u;$('dl').href=u;$('dl').download=`keberangkatan-${wanted}.mp4`;$('dl').hidden=false}
+  }
+},1000);
+</script></body></html>

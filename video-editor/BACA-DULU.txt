@@ -1,0 +1,13 @@
+EDITOR VIDEO KEBERANGKATAN
+
+Pertama kali: klik 1-INSTALL.bat (sekali saja).
+Tiap mau edit: klik 2-JALANKAN.bat, browser kebuka sendiri.
+
+1. Pilih video dari tim handling + lagu, isi tanggal dan nama TL.
+2. Buat draf. Pertama kali agak lama karena mengunduh model subtitle.
+3. Cek urutan, jenis klip, dan subtitle (auto bisa salah, terutama nama dan doa).
+4. Render preview, kalau sudah pas, Render HD.
+
+Font judul: Galliard. Kalau tidak kepakai otomatis, taruh file font-nya
+di folder "fonts" di sebelah app ini (jangan di-upload ke GitHub).
+Semua video tersimpan di Videos\Malika-Editor, tidak ikut ke repo.
