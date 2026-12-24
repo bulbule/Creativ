@@ -20,14 +20,16 @@ video{width:100%;border-radius:10px;background:#000}a{color:#8ab4ff}
 <section>
 <h1>Editor Video Keberangkatan</h1>
 <div class="box">
+<button id="wa">Ambil bahan dari WhatsApp</button> <small>(file yang sudah di-download di WA laptop, 4 hari terakhir)</small>
+<div id="walist" hidden><div id="wavid" style="max-height:220px;overflow:auto;margin:8px 0"></div><label>Lagu</label><select id="wamusic" style="max-width:100%"></select></div>
 <label>1. Video dari tim handling (boleh pilih banyak)</label><input type="file" id="clips" accept="video/*,.mov" multiple>
 <label>2. Lagu</label><input type="file" id="music" accept="audio/*">
 <label>3. Tanggal di opening</label><input id="date" placeholder="20 Desember 2026 | 1448 H" size="30">
-<label>4. Nama TL (muncul di testimoni terakhir)</label><input id="tl" placeholder="Ust. ..." size="30">
+<label>4. Nama TL (lebih dari satu: pisahkan dengan koma)</label><input id="tl" placeholder="Ust. ..." size="30">
 <p><button class="main" id="draft">Buat draf</button></p>
 </div>
 <div id="list"></div>
-<div class="row"><select id="lib"></select><button id="add">+ Tambah klip ini</button></div>
+<div class="row"><datalist id="names"></datalist><select id="lib"></select><button id="add">+ Tambah klip ini</button></div>
 </section>
 <aside><div class="box" style="position:sticky;top:10px">
 <video id="player" controls playsinline></video>
@@ -46,6 +48,7 @@ const subText=s=>(s||[]).map(x=>`${x.s}-${x.e} ${x.t}`).join('\n');
 const parseSubs=t=>t.split('\n').map(l=>l.match(/^\s*([\d.]+)\s*-\s*([\d.]+)\s+(.*)$/)).filter(Boolean).map(m=>({s:+m[1],e:+m[2],t:m[3]}));
 
 function draw(){
+  $('names').replaceChildren(...$('tl').value.split(',').map(n=>n.trim()).filter(Boolean).map(n=>el('option',{value:'Tour Leader: '+n})));
   const list=$('list'); list.replaceChildren();
   let t=0;
   P.timeline.forEach((s,i)=>{
@@ -60,7 +63,7 @@ function draw(){
         el('button',{textContent:'↑',onclick:()=>move(-1)}),el('button',{textContent:'↓',onclick:()=>move(1)}),
         el('button',{textContent:'Hapus',onclick:()=>{P.timeline.splice(i,1);draw()}})),
       el('div',{textContent:`${c.name} (${c.dur.toFixed(1)}s)`}));
-    const label=el('input',{placeholder:'Tulisan nama (opsional)',value:s.label||'',size:30}); label.oninput=()=>s.label=label.value;
+    const label=el('input',{placeholder:'Tulisan nama (opsional)',value:s.label||'',size:30}); label.oninput=()=>s.label=label.value; label.setAttribute('list','names');
     body.append(el('div',{className:'row'},label));
     if(s.role==='testimoni'||s.role==='penutup'){
       const ta=el('textarea',{value:subText(s.subs),placeholder:'mulai-selesai teks, contoh: 1.2-3.4 Alhamdulillah'});
@@ -80,8 +83,17 @@ function words(c){const out=[];let cur=[];const push=()=>{if(cur.length)out.push
   for(const w of c.words){if(cur.length>=6)push();cur.push(w)}push();return out}
 $('add').onclick=()=>{const c=P.clips.find(c=>c.id===$('lib').value);if(!c)return;P.timeline.push({clip:c.id,role:'momen',start:0,dur:Math.min(2,+c.dur.toFixed(2)),subs:[]});draw()};
 
+let picked=false;
+$('wa').onclick=async()=>{const s=await(await fetch('/sources')).json();picked=s.videos.length>0;$('walist').hidden=false;
+  $('wavid').replaceChildren(...(picked?s.videos.map(v=>el('label',{style:'margin:2px 0'},el('input',{type:'checkbox',checked:true,value:v.name}),` ${v.name} (${v.mb} MB)`)):['Belum ada video. Klik kartu videonya di WhatsApp dulu.']));
+  $('wamusic').replaceChildren(el('option',{value:'',textContent:'(tanpa lagu)'}),...s.music.map(m=>el('option',{value:m,textContent:m})))};
 $('draft').onclick=async()=>{
   try{
+    if(picked&&!$('clips').files.length){
+      const videos=[...$('wavid').querySelectorAll('input:checked')].map(i=>i.value);
+      if(!videos.length) throw new Error('Centang videonya dulu.');
+      await post('/take',{videos,music:$('wamusic').value,date:$('date').value,tl:$('tl').value});wanted='draft';wasBusy=true;return;
+    }
     if(!$('clips').files.length) throw new Error('Pilih videonya dulu.');
     $('draft').disabled=true;
     await post('/new');

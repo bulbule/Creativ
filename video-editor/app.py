@@ -1,5 +1,5 @@
 """Editor video keberangkatan. Jalan lokal di laptop: http://127.0.0.1:8766"""
-import json, re, threading, time, uuid, webbrowser
+import json, os, re, shutil, threading, time, uuid, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -20,6 +20,29 @@ def new_project():
     d = ROOT / time.strftime("%Y-%m-%d_%H%M%S")
     (d / "klip").mkdir(parents=True, exist_ok=True)
     STATE.update(dir=d, project={"date": "", "tl": "", "music": "", "clips": [], "timeline": []})
+
+
+def sources():
+    """Video baru di folder WhatsApp dan lagu di folder Downloads, supaya tidak perlu pilih file satu-satu."""
+    base = Path(os.environ.get("LOCALAPPDATA", "")) / "Packages"
+    newest = time.time() - 4 * 86400
+    videos = [f for f in base.glob("*WhatsAppDesktop*/LocalState/sessions/*/transfers/*/*")
+              if f.suffix.lower() in VIDEO and f.stat().st_mtime > newest]
+    music = [f for d in ("Downloads/Downloader-Sosmed", "Downloads") for f in (Path.home() / d).glob("*.mp3")]
+    music.sort(key=lambda f: -f.stat().st_mtime)
+    return sorted(videos, key=lambda f: f.name), music[:30]
+
+
+def take(video_names, music_name, date, tl):
+    videos, music = sources()
+    chosen = [f for f in videos if f.name in video_names]
+    for n, f in enumerate(chosen, 1):
+        JOB["status"] = f"Salin video {n}/{len(chosen)}"
+        shutil.copy2(f, STATE["dir"] / "klip" / f.name)
+    song = next((f for f in music if f.name == music_name), None)
+    if song:
+        shutil.copy2(song, STATE["dir"] / ("lagu" + song.suffix))
+    make_draft(date, tl)
 
 
 def save():
@@ -53,10 +76,15 @@ def make_draft(date, tl):
     for seg in p["timeline"]:
         seg["subs"] = engine.chunk_subs([w for w in by_id[seg["clip"]]["words"] if seg["start"] <= w[0] < seg["start"] + seg["dur"]]) \
             if seg["role"] in ("testimoni", "penutup") else []
+    names = [n.strip() for n in re.split(r"[,\n]", tl) if n.strip()]
     talks = [s for s in p["timeline"] if s["role"] == "testimoni"]
-    last = next((s for s in talks if s["clip"] == talks[-1]["clip"]), None)  # awal sambutan TL
-    if tl and last:
-        last["label"] = tl if ":" in tl else "Tour Leader: " + tl
+    if len(names) == 1 and talks:  # satu TL: awal sambutan terakhir
+        next(s for s in talks if s["clip"] == talks[-1]["clip"])["label"] = names[0] if ":" in names[0] else "Tour Leader: " + names[0]
+    elif names:  # beberapa TL: hanya dipasang kalau namanya disebut di klip, sisanya dipilih sendiri
+        for name in names:
+            seg = next((s for s in talks if not s.get("label") and engine.match_name(names, by_id[s["clip"]]["words"]) == name), None)
+            if seg:
+                seg["label"] = "Tour Leader: " + name
     save()
     note = " Mesin subtitle belum terpasang, subtitle kosong." if nosub else ""
     JOB["status"] = "Draf siap, silakan cek." + note
@@ -104,6 +132,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, (engine.HERE / "index.html").read_bytes(), "text/html; charset=utf-8")
         if u.path == "/state":
             return self.send(200, {"job": JOB, "project": STATE["project"]})
+        if u.path == "/sources":
+            videos, music = sources()
+            return self.send(200, {"videos": [{"name": f.name, "mb": round(f.stat().st_size / 1e6)} for f in videos],
+                                   "music": [f.name for f in music]})
         m = re.fullmatch(r"/(thumb|out)/(c\d+\.jpg|draf\.mp4|final\.mp4)", u.path)
         f = STATE["dir"] / m.group(2) if m else None
         if not f or not f.is_file():
@@ -167,6 +199,10 @@ class Handler(BaseHTTPRequestHandler):
         b = json.loads(self.rfile.read(length) or b"{}")
         if u.path == "/draft":
             start_job(lambda: make_draft(b.get("date", ""), b.get("tl", "")))
+            return self.send(200, {})
+        if u.path == "/take":  # nama dicocokkan dengan daftar, bukan path bebas
+            new_project()
+            start_job(lambda: take(set(b.get("videos", [])), b.get("music", ""), b.get("date", ""), b.get("tl", "")))
             return self.send(200, {})
         if u.path in ("/render", "/capcut"):
             p = STATE["project"]

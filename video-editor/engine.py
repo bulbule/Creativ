@@ -129,6 +129,14 @@ def snap(t, grid, minimum):
     return t + minimum
 
 
+def match_name(names, words):
+    """Nama TL yang disebut di klip ini, None kalau tidak ada atau meragukan."""
+    said = {re.sub(r"[^a-z]", "", w[2].lower()) for w in words}
+    skip = {"habib", "ustadz", "ustad", "ust", "kh", "kyai", "haji", "ali", "muhammad", "ahmad"}
+    hits = [n for n in names if any(len(t) > 3 and t not in skip and t in said for t in re.findall(r"[a-z]+", n.lower()))]
+    return hits[0] if len(hits) == 1 else None
+
+
 def spoken(c):
     """Bagian klip yang ada omongannya [(mulai, lama)], jeda diam lebih dari 1,5 detik dibuang."""
     if not c["words"]:
@@ -147,6 +155,8 @@ def build(clips, grid):
     """Alur sama dengan template CapCut: opening, momen, testimoni ditutupi momen, sambutan TL, foto bareng."""
     ordered = sorted(clips, key=lambda c: (c["time"], c["name"]))
     moments, talks, ends = ([c for c in ordered if c["role"] == k] for k in ("momen", "testimoni", "penutup"))
+    if len(moments) > 22:  # bahan banyak: ambil merata dari awal sampai akhir, sisanya tetap bisa ditambah manual
+        moments = [moments[round(i * (len(moments) - 1) / 21)] for i in range(22)]
     # tiap testimoni panjang dapat satu momen penutup gambar; sisakan minimal separuh momen untuk montage
     need = [c for c in talks if max(n for _, n in spoken(c)) > 7]
     spare = min(len(need), max(0, (len(moments) - 2) // 2))
