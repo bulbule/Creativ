@@ -8,6 +8,7 @@ Tiap mau edit: klik 2-JALANKAN.bat, browser kebuka sendiri.
 3. Cek urutan, jenis klip, dan subtitle (auto bisa salah, terutama nama dan doa).
 4. Render preview, kalau sudah pas, Render HD.
 
-Font judul: Galliard. Kalau tidak kepakai otomatis, taruh file font-nya
-di folder "fonts" di sebelah app ini (jangan di-upload ke GitHub).
+Font bawaan (gratis, boleh dipakai): Libre Caslon, Instrument Serif, Figtree.
+Punya lisensi Galliard / Scholar sendiri? Taruh file font-nya di folder
+"fonts" di sebelah app ini, otomatis dipakai (jangan di-upload ke GitHub).
 Semua video tersimpan di Videos\Malika-Editor, tidak ikut ke repo.

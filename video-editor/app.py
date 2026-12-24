@@ -49,9 +49,9 @@ def make_draft(date, tl):
     by_id = {c["id"]: c for c in clips}
     for seg in p["timeline"]:
         seg["subs"] = engine.chunk_subs(by_id[seg["clip"]]["words"]) if seg["role"] in ("testimoni", "penutup") else []
-    first = next((s for s in p["timeline"] if s["role"] == "testimoni"), None)
-    if tl and first:
-        first["label"] = tl
+    last = next((s for s in reversed(p["timeline"]) if s["role"] == "testimoni"), None)
+    if tl and last:
+        last["label"] = tl if ":" in tl else "Tour Leader: " + tl
     save()
     note = " Mesin subtitle belum terpasang, subtitle kosong." if nosub else ""
     JOB["status"] = "Draf siap, silakan cek." + note

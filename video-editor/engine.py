@@ -123,42 +123,56 @@ def snap(t, grid, minimum):
 
 
 def build(clips, grid):
+    """Alur sama dengan template CapCut: opening, momen, testimoni ditutupi momen, sambutan TL, foto bareng."""
     ordered = sorted(clips, key=lambda c: (c["time"], c["name"]))
-    kinds = {k: [c for c in ordered if c["role"] == k] for k in ("momen", "testimoni", "penutup")}
-    moments, talks, ends = kinds["momen"], kinds["testimoni"], kinds["penutup"]
-    order = []
+    moments, talks, ends = ([c for c in ordered if c["role"] == k] for k in ("momen", "testimoni", "penutup"))
+    # tiap testimoni panjang dapat satu momen penutup gambar; sisakan minimal separuh momen untuk montage
+    need = [c for c in talks if c["dur"] > 7]
+    spare = min(len(need), max(0, (len(moments) - 2) // 2))
+    covers = {c["id"]: m for c, m in zip(need[-spare:], moments[-spare:])} if spare else {}
+    if spare:
+        moments = moments[:-spare]
+    # TL = testimoni terpanjang, ditaruh paling akhir sebelum penutup
+    leader = max(talks, key=lambda c: c["dur"]) if talks else None
+    talks = [c for c in talks if c is not leader]
+    lead_in = moments[-2:] if talks and len(moments) >= 6 else []
+    if lead_in:
+        moments = moments[:-2]
+    order = [(c, "momen") for c in moments] + [(c, "testimoni") for c in talks]
+    order += [(c, "momen") for c in lead_in] + ([(leader, "testimoni")] if leader else [])
+    order += [(c, "penutup") for c in ends]
     if moments:
-        order.append((moments[0], "opening", 4.0))
-    rest = moments[1:]
-    every = max(3, len(rest) // (len(talks) + 1)) if talks else 0
-    pending = list(talks)
-    for i, c in enumerate(rest, 1):
-        order.append((c, "momen", 1.8))
-        if pending and i % every == 0:
-            order.append((pending.pop(0), "testimoni", 0))
-    order += [(c, "testimoni", 0) for c in pending]
-    order += [(c, "penutup", 0) for c in ends]
+        order[0] = (moments[0], "opening")
 
-    timeline, t = [], 0.0
-    for c, role, want in order:
-        if role in ("testimoni", "penutup") and c["words"]:
-            start = max(0, c["words"][0][0] - 0.3)
-            want = min(c["dur"], c["words"][-1][1] + 0.5) - start
+    timeline, t, n = [], 0.0, 0
+    for c, role in order:
+        if role in ("testimoni", "penutup"):
+            if c["words"]:
+                start = max(0, c["words"][0][0] - 0.3)
+                length = min(c["dur"], c["words"][-1][1] + 0.5) - start
+            else:
+                start, length = 0, min(c["dur"], 10)
         else:
-            want = want or min(c["dur"], 10)
+            want = 3.6 if role == "opening" else (1.1, 1.8, 1.4, 2.0)[n % 4]
+            n += 1
             start = max(0, min(c["dur"] * 0.2, c["dur"] - want))
-        end = snap(t, grid, want) if role in ("momen", "opening") else t + want
-        length = min(end - t, c["dur"] - start)
+            length = min(snap(t, grid, want) - t, c["dur"] - start)
         if length < 0.3:
             continue
-        timeline.append({"clip": c["id"], "role": role, "start": round(start, 2), "dur": round(length, 2)})
+        seg = {"clip": c["id"], "role": role, "start": round(start, 2), "dur": round(length, 2)}
+        if c["id"] in covers and length > 7:
+            m = covers[c["id"]]
+            seg["cover"] = {"clip": m["id"], "at": 4.0, "dur": round(min(2.9, m["dur"]), 2)}
+        if role == "testimoni" and timeline and not any(x["role"] == "testimoni" for x in timeline):
+            timeline[-1]["fade_out"] = seg["fade_in"] = True
+        timeline.append(seg)
         t += length
     return timeline
 
 
 # ---------- gambar tulisan ----------
 def find_font(names):
-    dirs = [HERE / "fonts", Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft/Windows/Fonts",
+    dirs = [HERE / "fonts", HERE / "font-gratis", Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft/Windows/Fonts",
             Path("C:/Windows/Fonts"), Path("/usr/share/fonts")]
     for name in names:
         for d in dirs:
@@ -169,9 +183,9 @@ def find_font(names):
     return None
 
 
-FONT_TITLE = find_font(["galliard", "garamond", "gara.", "georgia", "dejavuserif."])
-FONT_ITALIC = find_font(["galliarditalic", "galliard-italic", "garamonditalic", "garait", "georgiai", "dejavuserif-italic", "dejavuserifcondensed-italic"])
-FONT_TEXT = find_font(["segoeui.", "arial.", "dejavusans."])
+FONT_TITLE = find_font(["galliard", "librecaslon", "georgia.", "dejavuserif."])
+FONT_ITALIC = find_font(["scholar", "instrumentserif", "georgiai", "dejavuserif."])
+FONT_TEXT = find_font(["figtree", "segoeui.", "arial.", "dejavusans."])
 
 
 def font(path, size):
@@ -191,68 +205,71 @@ def shadow_text(img, items):
         d.text((W / 2, y), text, font=f, fill="white", anchor="mm")
 
 
-def fit(text, path, size, width):
-    f = font(path, size)
-    while f.getlength(text) > width and size > 20:
-        size -= 4
-        f = font(path, size)
-    return f
+def by_width(text, path, width, biggest):
+    """Font dengan ukuran yang membuat teks selebar width (ukuran diambil dari template)."""
+    return font(path, min(biggest, int(200 * width / max(font(path, 200).getlength(text), 1))))
 
 
-def base_layer(role, date, W=1080, H=1920):
+def base_layer(role, W=1080, H=1920):
     img = Image.new("RGBA", (W, H))
-    top = 0.45 if role == "opening" else 0.72
-    alpha = np.clip((np.linspace(0, 1, H) - top) / (1 - top), 0, 1) * (235 if role == "opening" else 150)
+    y = np.linspace(0, 1, H)
+    if role in ("testimoni", "penutup"):
+        color, top, strong = (0, 0, 0), 0.68, 140
+    else:
+        color, top, strong = BLUE, 0.45 if role == "opening" else 0.6, 185 if role == "opening" else 120
     grad = np.zeros((H, W, 4), np.uint8)
-    grad[..., :3] = BLUE
-    grad[..., 3] = alpha[:, None].astype(np.uint8)
+    grad[..., :3] = color
+    grad[..., 3] = (np.clip((y - top) / (1 - top), 0, 1) * strong)[:, None].astype(np.uint8)
     img.alpha_composite(Image.fromarray(grad, "RGBA"))
-    items = [(WATERMARK, font(FONT_TEXT, 26), 1845)]
-    if role == "opening":
-        items += [("Keberangkatan Jamaah", font(FONT_ITALIC, 62), 745),
-                  ("Umroh", fit("Umroh", FONT_TITLE, 330, 980), 940),
-                  ("Malika Travel", fit("Malika Travel", FONT_TITLE, 108, 900), 1105),
-                  (date, fit(date, FONT_TEXT, 36, 900), 1195)]
+    mark = Image.new("RGBA", (W, H))
+    ImageDraw.Draw(mark).text((W / 2, 1846), WATERMARK, font=by_width(WATERMARK, FONT_TEXT, 270, 40),
+                              fill=(255, 255, 255, 120), anchor="mm")
+    img.alpha_composite(mark)
+    return img
+
+
+def title_layer(date, W=1080, H=1920):
+    # bayangan hitam tipis di tengah layar supaya judul jelas
+    img = Image.new("RGBA", (W, H))
+    y = np.linspace(0, 1, H)
+    dark = np.zeros((H, W, 4), np.uint8)
+    dark[..., 3] = (np.exp(-((y - 0.48) / 0.2) ** 2) * 95)[:, None].astype(np.uint8)
+    img.alpha_composite(Image.fromarray(dark, "RGBA"))
+    small = "Keberangkatan Jamaah"
+    shadow_text(img, [(small, by_width(small, FONT_ITALIC, 690, 140), 750),
+                      ("Umroh", by_width("Umroh", FONT_TITLE, 960, 400), 925),
+                      ("Malika Travel", by_width("Malika Travel", FONT_TITLE, 655, 160), 1112),
+                      (date, by_width(date, FONT_TEXT, 440, 38), 1204)])
+    return img
+
+
+def name_layer(label, W=1080, H=1920):
+    role, _, name = label.rpartition(":")
+    img = Image.new("RGBA", (W, H))
+    items = [(name.strip(), by_width(name.strip(), FONT_TITLE, 860, 68), 1690)]
+    if role.strip():
+        items.append((role.strip(), font(FONT_TEXT, 34), 1625))
     shadow_text(img, items)
     return img
 
 
-def text_layer(text, y, size, W=1080, H=1920):
+def sub_layer(text, W=1080, H=1920):
     img = Image.new("RGBA", (W, H))
-    f = font(FONT_TEXT, size)
+    f = font(FONT_TEXT, 38)
     lines, cur = [], ""
     for word in text.split():
-        if cur and f.getlength(cur + " " + word) > 900:
+        if cur and f.getlength(cur + " " + word) > 640:
             lines.append(cur)
             cur = word
         else:
             cur = (cur + " " + word).strip()
     lines.append(cur)
-    shadow_text(img, [(l, f, y + i * size * 1.3) for i, l in enumerate(lines)])
+    shadow_text(img, [(l, f, 1480 + i * 48) for i, l in enumerate(lines)])
     return img
 
 
 # ---------- render ----------
-def render_segment(seg, clip, project, size, out, work):
-    W, H = size
-    start, dur, role = float(seg["start"]), float(seg["dur"]), seg["role"]
-    frames = max(1, round(dur * FPS))
-    dur = frames / FPS
-    layers = [(base_layer(role, project["date"]), None)]
-    if seg.get("label"):
-        layers.append((text_layer(seg["label"], 1520, 52), None))
-    if role in ("testimoni", "penutup"):
-        for sub in seg.get("subs", []):
-            a, b = sub["s"] - start, sub["e"] - start + 0.15
-            if b > 0 and a < dur and sub["t"].strip():
-                layers.append((text_layer(sub["t"], 1330, 44), (max(a, 0), min(b, dur))))
-
-    cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-t", f"{dur + 0.5:.3f}", "-i", clip["path"]]
-    for i, (img, _) in enumerate(layers):
-        p = work / f"layer{i}.png"
-        img.resize(size, Image.LANCZOS).save(p)
-        cmd += ["-i", str(p)]
-
+def video_chain(clip, W, H):
     pre = ""
     if clip["hdr"]:  # video HDR iPhone supaya tidak pucat
         pre = ("zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable,"
@@ -261,17 +278,65 @@ def render_segment(seg, clip, project, size, out, work):
         fill = f"scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2"
     else:
         fill = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
-    chain = f"[0:v]{pre}{fill},setsar=1,fps={FPS},tpad=stop_mode=clone:stop_duration=1[v0]"
-    for i, (_, when) in enumerate(layers):
-        en = f":enable='between(t,{when[0]:.2f},{when[1]:.2f})'" if when else ""
-        chain += f";[v{i}][{i + 1}:v]overlay=0:0{en}[v{i + 1}]"
+    return f"{pre}{fill},setsar=1,eq=saturation=1.1:contrast=1.03,fps={FPS}"
 
-    talk = role in ("testimoni", "penutup") and clip["audio"]
-    if talk:
-        chain += ";[0:a]aresample=48000,aformat=channel_layouts=stereo,apad[a]"
+
+def render_segment(seg, clip, project, size, out, work, clips):
+    W, H = size
+    start, role = float(seg["start"]), seg["role"]
+    frames = max(1, round(float(seg["dur"]) * FPS))
+    dur = frames / FPS
+    talk = role in ("testimoni", "penutup")
+    layers = [(base_layer(role), 0, dur, 0)]  # gambar, mulai, selesai, lama fade
+    if role == "opening":
+        layers.append((title_layer(project["date"]), min(1.0, dur / 4), dur, 0.36))
+    if seg.get("label"):
+        layers.append((name_layer(seg["label"]), min(1.2, dur / 4), min(4.4, dur), 0.36))
+    for sub in seg.get("subs", []) if talk else []:
+        a, b = max(sub["s"] - start, 0), min(sub["e"] - start + 0.15, dur)
+        if b > a and sub["t"].strip():
+            layers.append((sub_layer(sub["t"]), a, b, 0))
+
+    cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-t", f"{dur + 0.5:.3f}", "-i", clip["path"]]
+    chain = f"[0:v]{video_chain(clip, W, H)},tpad=stop_mode=clone:stop_duration=1[v0]"
+    last, n = "v0", 1
+    cover = seg.get("cover") or {}
+    extra = clips.get(cover.get("clip"))
+    if talk and extra:  # gambar momen menutupi testimoni, suara tetap jalan
+        at = max(0.0, float(cover["at"]))
+        length = min(float(cover["dur"]), extra["dur"], dur - at)
+        if length > 0.3:
+            skip = max(0, min(extra["dur"] * 0.2, extra["dur"] - length))
+            cmd += ["-ss", f"{skip:.3f}", "-t", f"{length:.3f}", "-i", extra["path"]]
+            chain += (f";[1:v]{video_chain(extra, W, H)},setpts=PTS-STARTPTS+{at:.3f}/TB[c]"
+                      f";[v0][c]overlay=0:0:eof_action=pass[vc]")
+            last, n = "vc", 2
+    for i, (img, a, b, fade) in enumerate(layers):
+        p = work / f"layer{i}.png"
+        img.resize(size, Image.LANCZOS).save(p)
+        if fade:
+            cmd += ["-loop", "1", "-framerate", str(FPS), "-t", f"{dur:.3f}"]
+            chain += (f";[{n}:v]format=rgba,fade=in:st={a:.2f}:d={fade}:alpha=1,"
+                      f"fade=out:st={max(a, b - fade):.2f}:d={fade}:alpha=1[l{i}]")
+            src = f"[l{i}]"
+        else:
+            src = f"[{n}:v]"
+        cmd += ["-i", str(p)]
+        chain += f";[{last}]{src}overlay=0:0:enable='between(t,{a:.2f},{b:.2f})'[o{i}]"
+        last, n = f"o{i}", n + 1
+    tail = ["format=yuv420p"]
+    if seg.get("fade_in"):
+        tail.append("fade=in:st=0:d=0.23")
+    if seg.get("fade_out"):
+        tail.append(f"fade=out:st={max(0, dur - 0.23):.2f}:d=0.23")
+    chain += f";[{last}]{','.join(tail)}[v]"
+
+    talk = talk and clip["audio"]
+    if talk:  # suara orang diratakan supaya yang pelan tetap terdengar
+        chain += ";[0:a]loudnorm=I=-16:TP=-2:LRA=9,aresample=48000,aformat=channel_layouts=stereo,apad[a]"
     else:
         chain += ";anullsrc=r=48000:cl=stereo[a]"
-    cmd += ["-filter_complex", chain, "-map", f"[v{len(layers)}]", "-map", "[a]",
+    cmd += ["-filter_complex", chain, "-map", "[v]", "-map", "[a]",
             "-frames:v", str(frames), "-t", f"{dur:.4f}",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
             "-c:a", "pcm_s16le", str(out)]
@@ -287,10 +352,12 @@ def render(project, out, final, progress=lambda s: None):
     work.mkdir(parents=True)
     parts, talk_ranges, t = [], [], 0.0
     total = len(project["timeline"])
+    if total:
+        project["timeline"][-1]["fade_out"] = True
     for n, seg in enumerate(project["timeline"], 1):
         progress(f"Render potongan {n}/{total}")
         part = work / f"{n:03d}.mkv"
-        dur, talk = render_segment(seg, clips[seg["clip"]], project, size, part, work)
+        dur, talk = render_segment(seg, clips[seg["clip"]], project, size, part, work, clips)
         if talk:
             talk_ranges.append((t, t + dur))
         t += dur

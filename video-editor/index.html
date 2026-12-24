@@ -23,7 +23,7 @@ video{width:100%;border-radius:10px;background:#000}a{color:#8ab4ff}
 <label>1. Video dari tim handling (boleh pilih banyak)</label><input type="file" id="clips" accept="video/*,.mov" multiple>
 <label>2. Lagu</label><input type="file" id="music" accept="audio/*">
 <label>3. Tanggal di opening</label><input id="date" placeholder="20 Desember 2026 | 1448 H" size="30">
-<label>4. Nama TL (muncul di testimoni pertama)</label><input id="tl" placeholder="Tour Leader: Ust. ..." size="30">
+<label>4. Nama TL (muncul di testimoni terakhir)</label><input id="tl" placeholder="Ust. ..." size="30">
 <p><button class="main" id="draft">Buat draf</button></p>
 </div>
 <div id="list"></div>
@@ -64,6 +64,11 @@ function draw(){
     if(s.role==='testimoni'||s.role==='penutup'){
       const ta=el('textarea',{value:subText(s.subs),placeholder:'mulai-selesai teks, contoh: 1.2-3.4 Alhamdulillah'});
       ta.oninput=()=>s.subs=parseSubs(ta.value); body.append(ta);
+      const cv=el('select',{},el('option',{value:'',textContent:'(tanpa gambar momen)'}),...P.clips.filter(x=>x.id!==c.id).map(x=>el('option',{value:x.id,textContent:x.name})));
+      cv.value=s.cover?s.cover.clip:''; cv.onchange=()=>{s.cover=cv.value?{clip:cv.value,at:s.cover?s.cover.at:4,dur:s.cover?s.cover.dur:2.9}:null;draw()};
+      const row=el('div',{className:'row'},'Tutup dengan momen',cv);
+      if(s.cover)for(const [k,l] of [['at','di detik'],['dur','lama']]){const n=el('input',{type:'number',step:.1,min:0,value:s.cover[k]});n.onchange=()=>s.cover[k]=+n.value;row.append(l,n)}
+      body.append(row);
     }
     list.append(el('div',{className:'seg'},el('img',{src:`/thumb/${c.id}.jpg`}),body));
     t+=+s.dur;
