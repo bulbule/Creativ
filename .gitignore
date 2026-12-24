@@ -3,3 +3,7 @@ cookies*.txt
 *.mp4
 *.mp3
 *.part
+kuesioner/*.csv
+kuesioner/*.xlsx
+kuesioner/*.pdf
+kuesioner/*Malika*

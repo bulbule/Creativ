@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kuesioner Pelayanan Malika Travel</title>
+<style>
+:root{--ink:#14211d;--mute:#5b6b65;--bg:#f3f5f4;--card:#fff;--line:#dde3e0;--green:#0e4b3c;--soft:#e5efeb;--gold:#c99a3b;--warn:#8a4b00;--warnbg:#fff2d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{background:var(--green);color:#fff;padding:20px 0 18px;border-bottom:4px solid var(--gold)}
+h1{font-size:1.35rem;margin:0;line-height:1.25}
+header p{margin:4px 0 0;color:#cfe1da;font-size:.9rem}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 14px;min-height:44px}
+button.main{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{flex:1;padding:8px 6px}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.filters input{grid-column:1/-1}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px 12px;min-height:44px}
+@media(max-width:699px){.bar{position:static}}
+@media(min-width:700px){.filters{grid-template-columns:2fr 1fr 1fr auto}.filters input{grid-column:auto}.tabs{max-width:460px}}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:1.7rem;line-height:1.2;color:var(--green)}
+.stat span{color:var(--mute);font-size:.85rem}
+h2{font-size:1.05rem;margin:22px 0 10px}
+.trip{display:grid;grid-template-columns:76px 1fr;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
+.date{background:var(--soft);border-right:2px dashed #a9bfb6;text-align:center;padding:14px 4px;color:var(--green)}
+.date b{display:block;font-size:2.1rem;line-height:1}
+.date span{display:block;font-weight:600;font-size:.85rem}
+.date.bad{background:var(--warnbg);color:var(--warn)}
+.trip h3{margin:0;font-size:.85rem;color:var(--mute);font-weight:500;padding:10px 12px;border-bottom:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+details:last-child{border:0}
+summary{list-style:none;cursor:pointer;padding:11px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary strong{display:block;overflow-wrap:anywhere}
+summary small{color:var(--mute)}
+.score{font-weight:700;color:var(--green);white-space:nowrap}
+.tag{display:inline-block;background:var(--warnbg);color:var(--warn);border-radius:5px;padding:0 7px;font-size:.78rem;font-weight:600;margin-top:2px}
+.detail{padding:0 12px 12px;font-size:.9rem}
+.detail dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:8px 0}
+.detail dt{color:var(--mute)}.detail dd{margin:0;font-weight:600;text-align:right}
+.note{white-space:pre-line;overflow-wrap:anywhere;margin:6px 0 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.asp{margin:11px 0}
+.asp div{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}
+.asp i{display:block;height:10px;background:var(--soft);border-radius:4px;margin-top:3px}
+.asp i u{display:block;height:100%;background:var(--green);border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.fb{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
+.fb small{color:var(--mute)}
+#load{margin-top:18px}
+#load textarea{min-height:90px;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#msg{color:var(--warn);font-weight:600}
+footer{color:var(--mute);font-size:.82rem;padding:28px 0}
+[hidden]{display:none!important}
+#print{display:none}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff;font-size:10pt}
+ header,.bar,main,footer{display:none!important}
+ #print{display:block}
+ #print h1{color:var(--green);font-size:17pt;border-bottom:3px solid var(--gold);padding-bottom:6px}
+ #print h2{font-size:12pt;break-after:avoid;margin:14px 0 6px}
+ #print tr{break-inside:avoid}
+ #print thead{display:table-header-group}
+ .stats{grid-template-columns:repeat(4,1fr)}
+ .stat{padding:8px}.stat b{font-size:16pt}
+ .asp{margin:5px 0;break-inside:avoid}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Kuesioner Pelayanan Malika Travel</h1><p id="sub">Penilaian jamaah umroh per tanggal keberangkatan</p></div></header>
+
+<div class="bar" id="bar" hidden><div class="wrap">
+ <div class="tabs" role="tablist">
+  <button role="tab" data-tab="trip" aria-selected="true">Keberangkatan</button>
+  <button role="tab" data-tab="sum" aria-selected="false">Ringkasan</button>
+  <button role="tab" data-tab="fb" aria-selected="false">Saran</button>
+ </div>
+ <div class="filters">
+  <input id="q" type="search" placeholder="Cari nama jamaah" aria-label="Cari nama jamaah">
+  <select id="fd" aria-label="Tanggal keberangkatan"></select>
+  <select id="fp" aria-label="Paket"></select>
+  <button class="main" id="pdf">Download PDF</button>
+ </div>
+</div></div>
+
+<main class="wrap">
+ <section id="load" class="panel" hidden>
+  <h2 style="margin-top:0">Buka data kuesioner</h2>
+  <p>Di Google Sheets: <b>File, Download, Comma-separated values (.csv)</b>, lalu pilih file itu di sini. Data hanya diproses di perangkat ini, tidak di-upload.</p>
+  <input id="file" type="file" accept=".csv,.tsv,.txt,text/csv">
+  <p style="margin-bottom:0">Atau blok semua isi sheet termasuk judul kolom, salin, lalu tempel:</p>
+  <textarea id="paste" aria-label="Tempel data sheet"></textarea>
+  <button class="main" id="usepaste">Tampilkan data</button>
+  <p id="msg" role="alert"></p>
+ </section>
+ <div id="app" hidden>
+  <div class="stats" id="stats"></div>
+  <section data-view="trip" id="trips"></section>
+  <section data-view="sum" id="summary" hidden></section>
+  <section data-view="fb" id="feedback" hidden></section>
+  <div class="row" id="reset"><button id="change">Ganti data</button></div>
+ </div>
+</main>
+<div id="print"></div>
+<footer class="wrap">Berisi data jamaah. Bagikan PDF hanya ke tim yang berkepentingan.</footer>
+
+<script>
+/*DATA*/
+const $=s=>document.querySelector(s), KEY='malika-kuesioner-v1';
+const SCALE={'sangat baik':4,'baik':3,'cukup':2,'kurang':1,'sangat kurang':0};
+const ASPECT=['Informasi paket (CS)','Manasik','Handling bandara','Tour leader','Muthawwif','Penerbangan','Bus','Makanan','Hotel Makkah','Hotel Madinah','Perlengkapan'];
+const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ALL=[];
+
+function parse(text,d){
+ const out=[];let row=[],cell='',q=false;
+ text=text.replace(/^\uFEFF/,'');
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c==='"'&&cell==='')q=true;
+  else if(c===d){row.push(cell);cell=''}
+  else if(c==='\n'){row.push(cell);out.push(row);row=[];cell=''}
+  else if(c!=='\r')cell+=c}
+ if(cell!==''||row.length){row.push(cell);out.push(row)}
+ return out.filter(r=>r.some(x=>x.trim()));
+}
+const scoreOf=v=>{const p=String(v||'').split(',').map(x=>SCALE[x.trim().toLowerCase()]);return p.length&&p.every(x=>x!==undefined)?p.reduce((a,b)=>a+b,0)/p.length:null};
+const tidy=n=>{n=n.replace(/\s+/g,' ').trim();return n===n.toUpperCase()||n===n.toLowerCase()?n.toLowerCase().replace(/\b\p{L}/gu,c=>c.toUpperCase()):n};
+
+function build(rows){
+ const h=(rows[0]||[]).map(x=>x.toLowerCase());
+ const find=re=>h.findIndex(x=>re.test(x));
+ const iN=find(/nama/),iD=find(/tanggal keberangkatan/),iC=find(/catatan/),iR=find(/rating/),iP=find(/paket umroh/);
+ const iQ=ASPECT.map((_,k)=>h.findIndex(x=>x.startsWith((k+1)+'.')));
+ if(iN<0||iD<0)throw new Error('Kolom nama atau tanggal keberangkatan tidak ketemu. Pastikan baris judul ikut.');
+ const body=rows.slice(1);
+ const dmy=body.some(r=>+String(r[iD]).split('/')[0]>12)&&!body.some(r=>+String(r[iD]).split('/')[1]>12);
+ return body.map(r=>{
+  const g=i=>i>=0?String(r[i]||'').trim():'';
+  const flags=[];
+  let m=g(iD).match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/),date='';
+  if(m){let[,a,b,y]=m;if(dmy)[a,b]=[b,a];y=+y;
+   if(y<100){y+=2000;flags.push('Tahun dikoreksi, cek tanggal')}
+   if(y>=2023&&y<=2100&&+a>=1&&+a<=12&&+b>=1&&+b<=31)date=y+'-'+String(a).padStart(2,'0')+'-'+String(b).padStart(2,'0')}
+  else if(/^\d{4}-\d\d-\d\d$/.test(g(iD)))date=g(iD);
+  if(!date)flags.push('Tanggal tertulis '+(g(iD)||'kosong'));
+  let name=tidy(g(iN));
+  if(!name||name.length>60||/sangat baik|no name|terima ?kasih/i.test(name))flags.push('Nama perlu dicek');
+  const s=iQ.map(i=>scoreOf(g(i))),v=s.filter(x=>x!==null);
+  const avg=v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
+  const rate=+g(iR)||null;
+  if(rate&&rate<=2&&avg>=3)flags.push('Bintang '+rate+' tapi jawabannya bagus');
+  const notes=[g(iC)];
+  if(iQ[10]>=0&&s[10]===null)notes.push(g(iQ[10]));
+  return{name:name||'(tanpa nama)',date,s,avg,rate,paket:g(iP),notes:notes.filter(x=>x&&x!=='-'),flags};
+ });
+}
+
+const fdate=d=>d?+d.slice(8)+' '+MON[+d.slice(5,7)-1]+' '+d.slice(0,4):'Tanggal belum benar';
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const n1=x=>x===null?'-':x.toFixed(1).replace('.',',');
+const low=r=>r.s.map((v,i)=>v!==null&&v<=2?ASPECT[i]:null).filter(Boolean);
+function groups(list){const g={};list.forEach(r=>(g[r.date]=g[r.date]||[]).push(r));
+ return Object.keys(g).sort((a,b)=>!a?1:!b?-1:b.localeCompare(a)).map(d=>[d,g[d].sort((a,b)=>a.name.localeCompare(b.name,'id'))])}
+function filtered(){const q=$('#q').value.trim().toLowerCase(),d=$('#fd').value,p=$('#fp').value;
+ return ALL.filter(r=>(!q||r.name.toLowerCase().includes(q))&&(!d||(r.date||'x')===d)&&(!p||r.paket===p))}
+
+function statsHTML(l){
+ const sc=l.flatMap(r=>r.s.filter(x=>x!==null)),good=sc.length?Math.round(100*sc.filter(x=>x>=3).length/sc.length)+'%':'-';
+ const st=mean(l.map(r=>r.rate).filter(Boolean));
+ return[[l.length,'jawaban jamaah'],[new Set(l.map(r=>r.date).filter(Boolean)).size,'tanggal keberangkatan'],[good,'jawaban Baik atau Sangat Baik'],[n1(st),'rata-rata bintang dari 5']]
+ .map(([a,b])=>`<div class="stat"><b>${a}</b><span>${b}</span></div>`).join('')}
+
+function aspectsHTML(l){
+ return ASPECT.map((a,i)=>[a,mean(l.map(r=>r.s[i]).filter(x=>x!==null))]).filter(x=>x[1]!==null).sort((a,b)=>b[1]-a[1])
+ .map(([a,v])=>`<div class="asp"><div><span>${a}</span><b>${v.toFixed(2).replace('.',',')}</b></div><i><u style="width:${v/4*100}%"></u></i></div>`).join('')}
+
+function tableHTML(l){
+ return '<table><thead><tr><th>Keberangkatan</th><th>Jamaah</th><th>Skor (maks 4)</th><th>Bintang</th></tr></thead><tbody>'+
+ groups(l).map(([d,g])=>`<tr><td>${fdate(d)}</td><td>${g.length}</td><td>${n1(mean(g.map(r=>r.avg).filter(x=>x!==null)))}</td><td>${n1(mean(g.map(r=>r.rate).filter(Boolean)))}</td></tr>`).join('')+'</tbody></table>'}
+
+function render(){
+ const l=filtered();
+ $('#stats').innerHTML=statsHTML(l);
+ const none='<p>Tidak ada yang cocok. Coba hapus pencarian atau filter.</p>';
+ $('#trips').innerHTML=groups(l).map(([d,g])=>{
+  const paket=[...new Set(g.map(r=>r.paket).filter(Boolean))].join(', ');
+  return `<div class="trip"><div class="date${d?'':' bad'}">${d?`<b>${+d.slice(8)}</b><span>${MON[+d.slice(5,7)-1]}</span><span>${d.slice(0,4)}</span>`:'<b>?</b><span>Cek tanggal</span>'}</div><div><h3>${g.length} jamaah${paket?' | '+esc(paket):''}</h3>${g.map(r=>`<details><summary><span><strong>${esc(r.name)}</strong><small>${esc(r.paket||'Paket belum diisi')}</small>${r.flags.length?`<br><span class="tag">! ${esc(r.flags[0])}</span>`:''}</span><span class="score">${r.rate?'★ '+r.rate:n1(r.avg)+' / 4'}</span></summary><div class="detail"><dl>${r.s.map((v,i)=>v===null?'':`<dt>${ASPECT[i]}</dt><dd>${v%1?'Baik / Sangat Baik':['Sangat Kurang','Kurang','Cukup','Baik','Sangat Baik'][v]}</dd>`).join('')}</dl>${r.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('')}${r.flags.map(f=>`<span class="tag">! ${esc(f)}</span> `).join('')}</div></details>`).join('')}</div></div>`}).join('')||none;
+ $('#summary').innerHTML=l.length?`<h2>Nilai per layanan (maks 4)</h2><div class="panel">${aspectsHTML(l)}</div><h2>Per tanggal keberangkatan</h2><div class="panel">${tableHTML(l)}</div>`:none;
+ const card=r=>`<div class="fb"><strong>${esc(r.name)}</strong> <small>${fdate(r.date)}</small>${low(r).length?`<br><span class="tag">! Dinilai Cukup/Kurang: ${low(r).join(', ')}</span>`:''}${r.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('')}</div>`;
+ const sorted=groups(l).flatMap(x=>x[1]),att=sorted.filter(r=>low(r).length),rest=sorted.filter(r=>!low(r).length&&r.notes.length);
+ $('#feedback').innerHTML=l.length?`<h2>Perlu perhatian (${att.length})</h2>${att.map(card).join('')||'<p>Tidak ada nilai Cukup atau Kurang.</p>'}<h2>Saran lainnya (${rest.length})</h2>${rest.map(card).join('')}`:none;
+}
+
+function report(){
+ const l=filtered(),att=groups(l).flatMap(x=>x[1]).filter(r=>low(r).length);
+ const f=[$('#fd').value&&fdate($('#fd').value==='x'?'':$('#fd').value),$('#fp').value,$('#q').value&&'nama: '+$('#q').value].filter(Boolean).join(', ');
+ $('#print').innerHTML=`<h1>Rangkuman Kuesioner Pelayanan Malika Travel</h1><p>${f?'Filter: '+esc(f):'Semua data'}. Dicetak ${new Date().toLocaleDateString('id-ID',{dateStyle:'long'})}.</p><div class="stats">${statsHTML(l)}</div><h2>Nama jamaah per tanggal keberangkatan</h2>`+
+ groups(l).map(([d,g])=>`<h2>${fdate(d)} (${g.length} jamaah)</h2><table><thead><tr><th style="width:5%">No</th><th style="width:45%">Nama</th><th>Paket</th><th style="width:10%">Skor</th><th style="width:10%">Bintang</th></tr></thead><tbody>${g.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}${r.flags.length?`<br><span class="tag">! ${esc(r.flags.join('; '))}</span>`:''}</td><td>${esc(r.paket||'-')}</td><td>${n1(r.avg)}</td><td>${r.rate||'-'}</td></tr>`).join('')}</tbody></table>`).join('')+
+ `<h2>Nilai per layanan (maks 4)</h2>${aspectsHTML(l)}<h2>Perlu perhatian</h2><table><thead><tr><th style="width:24%">Nama</th><th style="width:22%">Dinilai Cukup/Kurang</th><th>Catatan</th></tr></thead><tbody>${att.map(r=>`<tr><td>${esc(r.name)}<br><small>${fdate(r.date)}</small></td><td>${low(r).join(', ')}</td><td class="note">${esc(r.notes.join(' | '))}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function show(data){
+ ALL=data;const has=!!data;
+ $('#load').hidden=has;$('#app').hidden=!has;$('#bar').hidden=!has;
+ if(!has)return;
+ $('#fd').innerHTML='<option value="">Semua tanggal</option>'+groups(data).map(([d])=>`<option value="${d||'x'}">${fdate(d)}</option>`).join('');
+ $('#fp').innerHTML='<option value="">Semua paket</option>'+[...new Set(data.map(r=>r.paket).filter(Boolean))].sort().map(p=>`<option>${esc(p)}</option>`).join('');
+ render();
+}
+function load(text){
+ try{const d=text.split('\n')[0].includes('\t')?'\t':',';const data=build(parse(text,d));
+  if(!data.length)throw new Error('Datanya kosong.');
+  try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+  $('#msg').textContent='';show(data)}
+ catch(e){$('#msg').textContent=e.message}
+}
+$('#file').onchange=async e=>{const f=e.target.files[0];if(f)load(await f.text());e.target.value=''};
+$('#usepaste').onclick=()=>{load($('#paste').value);$('#paste').value=''};
+$('#change').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}ALL=[];show(null)};
+['q','fd','fp'].forEach(id=>$('#'+id).addEventListener('input',render));
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==b.dataset.tab)});
+$('#pdf').onclick=()=>{report();window.print()};
+window.addEventListener('beforeprint',()=>{if(ALL&&ALL.length)report()});
+
+if(window.EMBED){$('#reset').hidden=true;show(build(window.EMBED))}
+else{let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}show(saved)}
+</script>
+</body>
+</html>
