@@ -1,5 +1,5 @@
 """Editor video keberangkatan. Jalan lokal di laptop: http://127.0.0.1:8766"""
-import json, os, re, shutil, sys, threading, time, uuid, webbrowser
+import json, os, re, shutil, sys, threading, time, traceback, uuid, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -56,10 +56,18 @@ def make_draft(date, tl):
     if not files:
         raise RuntimeError("Belum ada video.")
     clips, nosub = [], False
+    cache_file = ROOT / "subtitle-cache.json"  # hasil dengar disimpan supaya ulang draf cepat
+    cache = json.loads(cache_file.read_text(encoding="utf-8")) if cache_file.is_file() else {}
     for n, f in enumerate(files, 1):
         JOB["status"] = f"Baca video {n}/{len(files)} (subtitle butuh waktu)"
         info = engine.probe(f)
-        words = engine.transcribe(f) if info["audio"] else []
+        key = f"{f.name}|{f.stat().st_size}"
+        words = cache.get(key) if info["audio"] else []
+        if words is None:
+            words = engine.transcribe(f)
+            if words is not None:
+                cache[key] = words
+                cache_file.write_text(json.dumps(cache), encoding="utf-8")
         nosub = nosub or words is None
         words = words or []
         cid = f"c{n}"
@@ -100,6 +108,7 @@ def start_job(fn):
         try:
             fn()
         except Exception as e:
+            traceback.print_exc()
             JOB["status"] = "Gagal: " + str(e)[:600]
         JOB["busy"] = False
 

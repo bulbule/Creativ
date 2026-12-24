@@ -64,10 +64,15 @@ def transcribe(path):
         return None
     if _model is None:
         _model = WhisperModel(os.environ.get("WHISPER_MODEL", "small"), device="cpu", compute_type="int8")
-    segs, _ = _model.transcribe(str(path), language="id", word_timestamps=True, vad_filter=True,
+    # suara dibaca lewat ffmpeg, supaya tidak tergantung versi PyAV
+    raw = run(["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"])
+    audio = np.frombuffer(raw, np.float32)
+    if len(audio) < 16000:
+        return []
+    segs, _ = _model.transcribe(audio, language="id", word_timestamps=True, vad_filter=True,
                                 condition_on_previous_text=False,
                                 initial_prompt="Testimoni jamaah umroh Malika Travel. Alhamdulillah, Malika berkah.")
-    return [(w.start, w.end, w.word.strip()) for s in segs for w in (s.words or [])]
+    return [(float(w.start), float(w.end), w.word.strip()) for s in segs for w in (s.words or [])]
 
 
 def chunk_subs(words, size=6):
