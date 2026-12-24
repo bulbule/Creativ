@@ -65,6 +65,7 @@ table{width:100%;border-collapse:collapse;font-size:.88rem}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .fb{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
 .fb small{color:var(--mute)}
+.ava{float:right;margin-left:10px;width:42px;height:42px;border-radius:50%;background:var(--soft);color:var(--navy);font-weight:700;display:grid;place-items:center}
 .stars{margin:2px 0 4px;color:#e8a100;font-size:1.05rem;letter-spacing:1px}.stars i{font-style:normal;color:#d5d5de}.stars b{color:var(--ink);font-size:.95rem}
 #load{margin-top:18px}
 #load textarea{min-height:90px;margin:8px 0}
@@ -183,7 +184,7 @@ function render(){
   const paket=[...new Set(g.map(r=>r.paket).filter(Boolean))].join(', ');
   return `<div class="trip"><div class="date${d?'':' bad'}">${d?`<b>${+d.slice(8)}</b><span>${MON[+d.slice(5,7)-1]}</span><span>${d.slice(0,4)}</span>`:'<b>?</b><span>Cek tanggal</span>'}</div><div><h3>${g.length} jamaah${paket?' | '+esc(paket):''}</h3>${g.map(r=>`<details><summary><span><strong>${esc(r.name)}</strong><small>${esc(r.paket||'Paket belum diisi')}</small>${r.flags.length?`<br><span class="tag">! ${esc(r.flags[0])}</span>`:''}</span><span class="score">${r.rate?'★ '+r.rate:n1(r.avg)+' / 4'}</span></summary><div class="detail"><dl>${r.s.map((v,i)=>v===null?'':`<dt>${ASPECT[i]}</dt><dd>${v%1?'Baik / Sangat Baik':['Sangat Kurang','Kurang','Cukup','Baik','Sangat Baik'][v]}</dd>`).join('')}</dl>${r.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('')}${r.flags.map(f=>`<span class="tag">! ${esc(f)}</span> `).join('')}</div></details>`).join('')}</div></div>`}).join('')||none;
  $('#summary').innerHTML=l.length?`<h2>Nilai per layanan (maks 4)</h2><div class="panel">${aspectsHTML(l)}</div><h2>Per tanggal keberangkatan</h2><div class="panel">${tableHTML(l)}</div>`:none;
- const card=r=>`<div class="fb"><strong>${esc(r.name)}</strong> <small>${sdate(r.date)}${r.paket?' '+esc(spaket(r.paket)):''}</small>${stars(r.rate)}${low(r).length?`<span class="tag">! Dinilai Cukup/Kurang: ${low(r).join(', ')}</span>`:''}${r.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('')}</div>`;
+ const card=r=>`<div class="fb"><span class="ava" aria-hidden="true">${esc((r.name.match(/\p{L}+/gu)||['?']).slice(0,2).map(w=>w[0].toUpperCase()).join(''))}</span><strong>${esc(r.name)}</strong> <small>${sdate(r.date)}${r.paket?' '+esc(spaket(r.paket)):''}</small>${stars(r.rate)}${low(r).length?`<span class="tag">! Dinilai Cukup/Kurang: ${low(r).join(', ')}</span>`:''}${r.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('')}</div>`;
  const sorted=groups(l).flatMap(x=>x[1]),att=sorted.filter(r=>low(r).length),rest=sorted.filter(r=>!low(r).length&&r.notes.length);
  $('#feedback').innerHTML=l.length?`<h2>Perlu perhatian (${att.length})</h2>${att.map(card).join('')||'<p>Tidak ada nilai Cukup atau Kurang.</p>'}<h2>Saran lainnya (${rest.length})</h2>${rest.map(card).join('')}`:none;
 }
