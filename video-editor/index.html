@@ -31,7 +31,8 @@ video{width:100%;border-radius:10px;background:#000}a{color:#8ab4ff}
 </section>
 <aside><div class="box" style="position:sticky;top:10px">
 <video id="player" controls playsinline></video>
-<p><button id="preview">Render preview</button> <button class="main" id="final">Render HD</button></p>
+<p><button class="main" id="capcut">Buka di CapCut</button></p>
+<p><button id="preview">Render preview</button> <button id="final">Render HD tanpa CapCut</button></p>
 <p id="status"></p><p><a id="dl" hidden>Simpan videonya</a></p>
 </div></aside>
 </main>
@@ -91,6 +92,7 @@ $('draft').onclick=async()=>{
   $('draft').disabled=false;
 };
 const render=async final=>{try{await post('/render',{timeline:P.timeline,date:$('date').value,final});wanted=final?'final':'draf';wasBusy=true}catch(e){$('status').textContent='Gagal: '+e.message}};
+$('capcut').onclick=async()=>{try{await post('/capcut',{timeline:P.timeline,date:$('date').value});wanted='capcut';wasBusy=true}catch(e){$('status').textContent='Gagal: '+e.message}};
 $('preview').onclick=()=>render(false); $('final').onclick=()=>render(true);
 
 setInterval(async()=>{
@@ -100,7 +102,7 @@ setInterval(async()=>{
     wasBusy=false;
     if(job.status.startsWith('Gagal')) return;
     if(wanted==='draft'){P=project;draw()}
-    else{const u=`/out/${wanted}.mp4?${Date.now()}`;$('player').src=u;$('dl').href=u;$('dl').download=`keberangkatan-${wanted}.mp4`;$('dl').hidden=false}
+    else if(wanted!=='capcut'){const u=`/out/${wanted}.mp4?${Date.now()}`;$('player').src=u;$('dl').href=u;$('dl').download=`keberangkatan-${wanted}.mp4`;$('dl').hidden=false}
   }
 },1000);
 </script></body></html>

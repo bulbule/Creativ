@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import capcut
 import engine
 
 PORT = 8766
@@ -40,16 +41,20 @@ def make_draft(date, tl):
         words = words or []
         cid = f"c{n}"
         engine.thumb(f, info["dur"] / 2, d / f"{cid}.jpg")
-        clips.append({**info, "id": cid, "name": f.name, "path": str(f), "words": words,
-                      "role": engine.classify(info["dur"], words)})
+        role = engine.classify(info["dur"], words)
+        gain = engine.voice_gain(f) if info["audio"] and role != "momen" else 1.0
+        clips.append({**info, "id": cid, "gain": gain, "name": f.name, "path": str(f), "words": words,
+                      "role": role})
     music = next((str(f) for f in sorted(d.iterdir()) if f.suffix.lower() in AUDIO), "")
     JOB["status"] = "Cari beat lagu"
     grid = engine.beats(music) if music else []
-    p.update(clips=clips, music=music, timeline=engine.build(clips, grid))
+    p.update(clips=clips, music=music, music_dur=engine.probe(music)["dur"] if music else 0, timeline=engine.build(clips, grid))
     by_id = {c["id"]: c for c in clips}
     for seg in p["timeline"]:
-        seg["subs"] = engine.chunk_subs(by_id[seg["clip"]]["words"]) if seg["role"] in ("testimoni", "penutup") else []
-    last = next((s for s in reversed(p["timeline"]) if s["role"] == "testimoni"), None)
+        seg["subs"] = engine.chunk_subs([w for w in by_id[seg["clip"]]["words"] if seg["start"] <= w[0] < seg["start"] + seg["dur"]]) \
+            if seg["role"] in ("testimoni", "penutup") else []
+    talks = [s for s in p["timeline"] if s["role"] == "testimoni"]
+    last = next((s for s in talks if s["clip"] == talks[-1]["clip"]), None)  # awal sambutan TL
     if tl and last:
         last["label"] = tl if ":" in tl else "Tour Leader: " + tl
     save()
@@ -163,12 +168,20 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/draft":
             start_job(lambda: make_draft(b.get("date", ""), b.get("tl", "")))
             return self.send(200, {})
-        if u.path == "/render":
+        if u.path in ("/render", "/capcut"):
             p = STATE["project"]
             ids = {c["id"] for c in p["clips"]}
             p["timeline"] = [s for s in b.get("timeline", []) if s.get("clip") in ids]
             p["date"] = b.get("date", p["date"])
             save()
+            if u.path == "/capcut":
+                def send_capcut():
+                    JOB["status"] = "Bikin project CapCut..."
+                    name = capcut.export(p, "Keberangkatan " + (p["date"].split("|")[0].strip() or time.strftime("%d-%m-%Y")))
+                    JOB["status"] = f'Selesai. Tutup lalu buka lagi CapCut, cari project "{name}".'
+
+                start_job(send_capcut)
+                return self.send(200, {})
             final = bool(b.get("final"))
             out = STATE["dir"] / ("final.mp4" if final else "draf.mp4")
 

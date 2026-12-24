@@ -1,5 +1,5 @@
 """Mesin edit: analisa klip, deteksi beat, susun timeline, render pakai ffmpeg."""
-import json, os, shutil, subprocess, sys
+import json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
 import numpy as np
@@ -42,6 +42,13 @@ def probe(path):
 
 def thumb(path, at, out):
     run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.2f}", "-i", str(path), "-frames:v", "1", "-vf", "scale=180:-2", str(out)])
+
+
+def voice_gain(path):
+    """Pengali volume supaya suara testimoni yang pelan tetap jelas (1 sampai 4,5 kali)."""
+    p = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-vn", "-af", "volumedetect", "-f", "null", "-"], capture_output=True)
+    m = re.search(rb"mean_volume: (-?[\d.]+) dB", p.stderr)
+    return round(min(4.5, max(1.0, 10 ** ((-18 - float(m.group(1))) / 20))), 2) if m else 1.0
 
 
 # ---------- subtitle ----------
@@ -122,18 +129,32 @@ def snap(t, grid, minimum):
     return t + minimum
 
 
+def spoken(c):
+    """Bagian klip yang ada omongannya [(mulai, lama)], jeda diam lebih dari 1,5 detik dibuang."""
+    if not c["words"]:
+        return [(0, min(c["dur"], 10))]
+    parts, first, last = [], c["words"][0][0], c["words"][0][1]
+    for a, b, _ in c["words"][1:]:
+        if a - last > 1.5:
+            parts.append((first, last))
+            first = a
+        last = b
+    parts.append((first, last))
+    return [(max(0, a - 0.3), min(c["dur"], b + 0.5) - max(0, a - 0.3)) for a, b in parts]
+
+
 def build(clips, grid):
     """Alur sama dengan template CapCut: opening, momen, testimoni ditutupi momen, sambutan TL, foto bareng."""
     ordered = sorted(clips, key=lambda c: (c["time"], c["name"]))
     moments, talks, ends = ([c for c in ordered if c["role"] == k] for k in ("momen", "testimoni", "penutup"))
     # tiap testimoni panjang dapat satu momen penutup gambar; sisakan minimal separuh momen untuk montage
-    need = [c for c in talks if c["dur"] > 7]
+    need = [c for c in talks if max(n for _, n in spoken(c)) > 7]
     spare = min(len(need), max(0, (len(moments) - 2) // 2))
     covers = {c["id"]: m for c, m in zip(need[-spare:], moments[-spare:])} if spare else {}
     if spare:
         moments = moments[:-spare]
     # TL = testimoni terpanjang, ditaruh paling akhir sebelum penutup
-    leader = max(talks, key=lambda c: c["dur"]) if talks else None
+    leader = max(talks, key=lambda c: sum(n for _, n in spoken(c))) if talks else None
     talks = [c for c in talks if c is not leader]
     lead_in = moments[-2:] if talks and len(moments) >= 6 else []
     if lead_in:
@@ -147,26 +168,23 @@ def build(clips, grid):
     timeline, t, n = [], 0.0, 0
     for c, role in order:
         if role in ("testimoni", "penutup"):
-            if c["words"]:
-                start = max(0, c["words"][0][0] - 0.3)
-                length = min(c["dur"], c["words"][-1][1] + 0.5) - start
-            else:
-                start, length = 0, min(c["dur"], 10)
+            parts = spoken(c)
         else:
             want = 3.6 if role == "opening" else (1.1, 1.8, 1.4, 2.0)[n % 4]
             n += 1
             start = max(0, min(c["dur"] * 0.2, c["dur"] - want))
-            length = min(snap(t, grid, want) - t, c["dur"] - start)
-        if length < 0.3:
-            continue
-        seg = {"clip": c["id"], "role": role, "start": round(start, 2), "dur": round(length, 2)}
-        if c["id"] in covers and length > 7:
-            m = covers[c["id"]]
-            seg["cover"] = {"clip": m["id"], "at": 4.0, "dur": round(min(2.9, m["dur"]), 2)}
-        if role == "testimoni" and timeline and not any(x["role"] == "testimoni" for x in timeline):
-            timeline[-1]["fade_out"] = seg["fade_in"] = True
-        timeline.append(seg)
-        t += length
+            parts = [(start, min(snap(t, grid, want) - t, c["dur"] - start))]
+        for start, length in parts:
+            if length < 0.3:
+                continue
+            seg = {"clip": c["id"], "role": role, "start": round(start, 2), "dur": round(length, 2)}
+            if c["id"] in covers and length > 7:
+                m = covers.pop(c["id"])
+                seg["cover"] = {"clip": m["id"], "at": 4.0, "dur": round(min(2.9, m["dur"]), 2)}
+            if role == "testimoni" and timeline and not any(x["role"] == "testimoni" for x in timeline):
+                timeline[-1]["fade_out"] = seg["fade_in"] = True
+            timeline.append(seg)
+            t += length
     return timeline
 
 
