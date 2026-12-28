@@ -476,14 +476,24 @@ function say(text){
 const EAT=['','makan-pion','makan-kuda','makan-gajah','makan-benteng','makan-menteri'];
 const AC=window.AudioContext||window.webkitAudioContext,snd={};let ac=null,eat1=null,tickNode=null,opened=false;
 function load(n){if(!snd[n])snd[n]=fetch('suara/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{delete snd[n];return null});return snd[n]}
-function audio(){if(!AC)return null;if(!ac){ac=new AC();['kayu1','kayu2','buka','skak','menang',...EAT.slice(1)].forEach(load)}if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
+// iPhone: tanpa ini suara ikut mati saat HP mode senyap (iOS 17+). iOS lama: diakali audio hening yang terus berputar
+let hening=null;
+function unmute(){try{if(navigator.audioSession){navigator.audioSession.type='playback';return}}catch(e){}
+  if(hening||!/iP(hone|ad|od)/.test(navigator.userAgent))return;
+  const n=800,d=new DataView(new ArrayBuffer(44+n)),w=(o,x)=>[...x].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);for(let i=0;i<n;i++)d.setUint8(44+i,128);
+  hening=new Audio(URL.createObjectURL(new Blob([d],{type:'audio/wav'})));hening.loop=true;hening.play().catch(()=>{hening=null})}
+function audio(){if(!AC)return null;if(!ac){unmute();ac=new AC();['kayu1','kayu2','buka','skak','menang',...EAT.slice(1)].forEach(load)}if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
+const awake=()=>ac.state==='running'?Promise.resolve():Promise.race([ac.resume().catch(()=>{}),new Promise(r=>setTimeout(r,350))]);
 function sfx(n,delay=0,vol=1,from=0){ // hasil: {stop}
-  const h={off:false,stop(){h.off=true;if(h.g){const t=ac.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(0,t,.07);h.s.stop(t+.5)}}};
-  if(!cfg.fx||!audio())return h;
-  const at=ac.currentTime+delay,wall=Date.now();
-  load(n).then(b=>{if(!b&&!h.off&&n!=='detik'){const a=new Audio('suara/'+n+'.mp3');a.volume=Math.min(1,vol);setTimeout(()=>a.play().catch(()=>{}),delay*1000);return}
-    if(!b||h.off||ac.state!=='running'||Date.now()-wall>1500+delay*1000)return;
-    h.s=ac.createBufferSource();h.g=ac.createGain();h.s.buffer=b;h.g.gain.value=vol;h.s.connect(h.g).connect(ac.destination);h.s.start(Math.max(at,ac.currentTime),from)});
+  const h={off:false,stop(){h.off=true;if(h.a)h.a.pause();if(h.g){const t=ac.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(0,t,.07);h.s.stop(t+.5)}}};
+  if(!cfg.fx)return h;
+  const wall=Date.now(),sisa=()=>Math.max(0,delay-(Date.now()-wall)/1000);
+  const biasa=()=>{setTimeout(()=>{if(h.off)return;h.a=new Audio('suara/'+n+'.mp3');h.a.volume=Math.min(1,vol);if(from)h.a.currentTime=from;h.a.play().catch(()=>{})},sisa()*1000)}; // cadangan
+  if(!audio()){biasa();return h}
+  Promise.all([load(n),awake()]).then(([b])=>{if(h.off||Date.now()-wall>2500+delay*1000)return;
+    if(!b||ac.state!=='running'){biasa();return}
+    h.s=ac.createBufferSource();h.g=ac.createGain();h.s.buffer=b;h.g.gain.value=vol;h.s.connect(h.g).connect(ac.destination);h.s.start(ac.currentTime+sisa(),from)});
   return h}
 function moveSound(i){ // hasil: jeda (detik) sebelum nama langkah disebut
   const d=P3&&cfg.d3?.34:0,mate=i.mate;let w=.35;
@@ -494,10 +504,11 @@ function moveSound(i){ // hasil: jeda (detik) sebelum nama langkah disebut
 function ticking(left){ // detak 60 detik, disamakan dengan sisa waktu
   if(tickNode){tickNode.stop();tickNode=null}
   if(left>0)tickNode=sfx('detik',0,.9,Math.max(0,62.6-left))}
-addEventListener('pointerdown',first,true);addEventListener('keydown',first,true);addEventListener('click',first,true);
+addEventListener('pointerdown',first,true);addEventListener('keydown',first,true);addEventListener('click',first,true);addEventListener('touchend',first,true);
 let primed=false;
 function first(e){ // browser baru membolehkan suara sesudah sentuhan pertama
   if(e&&e.type==='click'&&!primed&&'speechSynthesis' in window){primed=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}
+  if(hening&&hening.paused)hening.play().catch(()=>{});
   if(audio())ac.resume().then(()=>{if(!opened&&ac.state==='running'){opened=true;sfx('buka')}}).catch(()=>{})}
 let talk=[];
 const hush=()=>{talk.forEach(clearTimeout);talk=[];if('speechSynthesis' in window)speechSynthesis.cancel()};
