@@ -195,7 +195,7 @@ export function create(host,{onTap,onFail,pic}){
     m.position.copy(pos(s));men.add(m);return m}
 
   // ---------- kamera ----------
-  const elv=1.15;let az=0,azT=0,flip=false,W=0,H=0,zoom=1,panX=0,panY=0;
+  const elv=1.15;let az=0,azT=0,flip=false,W=0,H=0,V=0,zoom=1,panX=0,panY=0;
   const look=new THREE.Vector3();
   function frameCam(){
     // lampu dan HDRI ikut arah pandang, seperti memutar papan di bawah lampu yang sama
@@ -207,8 +207,8 @@ export function create(host,{onTap,onFail,pic}){
     const box=d=>{cam.position.copy(look).addScaledVector(dir,d);cam.lookAt(look);cam.updateMatrixWorld();let a=9,b=-9,c=0;for(const p of pts){t.copy(p).project(cam);a=Math.min(a,t.y);b=Math.max(b,t.y);c=Math.max(c,Math.abs(t.x))}return [a,b,c]};
     cam.clearViewOffset();let sh=0;
     for(let i=0;i<22;i++){const d=(lo+hi)/2,[a,b,c]=box(d);if(Math.max((b-a)/2,c)>.985)lo=d;else hi=d;sh=(a+b)/2}
-    box(hi);const [a,b]=box(hi);sh=(a+b)/2;const w=W/zoom,h=H/zoom;panX=THREE.MathUtils.clamp(panX,-(W-w)/2,(W-w)/2);panY=THREE.MathUtils.clamp(panY,-(H-h)/2,(H-h)/2);
-    cam.setViewOffset(W,H,(W-w)/2+panX,(H-h)/2+panY-sh*H/2,w,h);cam.updateMatrixWorld()}
+    box(hi);const [a,b]=box(hi);sh=(a+b)/2;const w=W/zoom,h=V/zoom;panX=THREE.MathUtils.clamp(panX,-(W-w)/2,(W-w)/2);panY=THREE.MathUtils.clamp(panY,-(V-h)/2,(V-h)/2);
+    cam.setViewOffset(W,V,(W-w)/2+panX,(V-h)/2+panY-sh*V/2,w,H/zoom);cam.updateMatrixWorld()}
 
   // pantulan papan: kamera dicerminkan ke bawah permukaan
   const mc=new THREE.PerspectiveCamera(),clip=[new THREE.Plane(new THREE.Vector3(0,1,0),.0)];
@@ -288,7 +288,7 @@ export function create(host,{onTap,onFail,pic}){
     return {ps,sq,mid}}
   // satu jari: ketuk (atau geser kalau sedang diperbesar); dua jari / roda mouse: perbesar
   const pts=new Map();let dn=null,pin=null;el.style.touchAction='none';
-  const zoomAt=(z,x,y)=>{const r=el.getBoundingClientRect(),mx=x-r.left-W/2,my=y-r.top-H/2;z=THREE.MathUtils.clamp(z,1,2.6);panX+=mx/zoom-mx/z;panY+=my/zoom-my/z;zoom=z;wake()};
+  const zoomAt=(z,x,y)=>{const r=el.getBoundingClientRect(),mx=x-r.left-W/2,my=y-r.top-V/2;z=THREE.MathUtils.clamp(z,1,2.6);panX+=mx/zoom-mx/z;panY+=my/zoom-my/z;zoom=z;wake()};
   el.addEventListener('pointerdown',e=>{if(e.button)return;pts.set(e.pointerId,[e.clientX,e.clientY]);try{el.setPointerCapture(e.pointerId)}catch(_){}
     if(pts.size===1)dn={x:e.clientX,y:e.clientY,panX,panY,on:false};else{dn=null;const [a,b]=[...pts.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:zoom,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}}});
   el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
@@ -299,9 +299,10 @@ export function create(host,{onTap,onFail,pic}){
   el.addEventListener('wheel',e=>{e.preventDefault();zoomAt(zoom*Math.exp(-e.deltaY*.0016),e.clientX,e.clientY)},{passive:false});
   el.addEventListener('webglcontextlost',e=>{e.preventDefault();onFail&&onFail()});
 
-  function size(){const r=host.getBoundingClientRect();if(!r.width||!r.height)return;W=Math.round(r.width);H=Math.round(r.height);
-    const dpr=Math.min(devicePixelRatio||1,cap);renderer.setPixelRatio(dpr);renderer.setSize(W,H);const k=Math.min(1,1024/(W*dpr));refl.setSize(Math.round(W*dpr*k),Math.round(H*dpr*k));cam.aspect=W/H;cam.updateProjectionMatrix();if(ready)render()}
-  new ResizeObserver(size).observe(host);
+  function size(){const r=host.getBoundingClientRect();if(!r.width||!r.height)return;W=Math.round(r.width);H=Math.round(r.height);V=Math.max(200,Math.min(H,Math.round(innerHeight-r.top))); // V = tinggi yang benar-benar terlihat; sisanya di balik toolbar
+    
+    const dpr=Math.min(devicePixelRatio||1,cap);renderer.setPixelRatio(dpr);renderer.setSize(W,H);const k=Math.min(1,1024/(W*dpr));refl.setSize(Math.round(W*dpr*k),Math.round(H*dpr*k));cam.aspect=W/V;cam.updateProjectionMatrix();if(ready)render()}
+  new ResizeObserver(size).observe(host);addEventListener('resize',size);
 
   const go=new EXRLoader().loadAsync(HDRI).then(t=>{t.mapping=THREE.EquirectangularReflectionMapping;const p=new THREE.PMREMGenerator(renderer);
     scene.environment=p.fromEquirectangular(t).texture;t.dispose();p.dispose();scene.environmentIntensity=api.env;ready=true;wake()});

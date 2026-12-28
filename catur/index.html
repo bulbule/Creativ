@@ -18,10 +18,21 @@
 @font-face{font-family:Lilita;src:url(font/lilita.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Fredoka;src:url(font/fredoka.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Fredoka;src:url(font/fredoka-tebal.woff2) format("woff2");font-weight:600;font-display:swap}
-:root{--navy:#0d1233;--cream:#f6f1e6;--green:#14702d;--green2:#0d5320;--yellow:#ffb81f;--red:#c8321f;--mute:#5b5a66;--line:#d9d0bf;--light:#f6f2ec;--dark:#b47a4c;--mark:#f4b942;--top:max(10px,env(safe-area-inset-top));--bot:max(10px,env(safe-area-inset-bottom));color-scheme:light}
+:root{--navy:#0d1233;--cream:#f6f1e6;--green:#14702d;--green2:#0d5320;--yellow:#ffb81f;--red:#c8321f;--mute:#5b5a66;--line:#d9d0bf;--light:#f6f2ec;--dark:#b47a4c;--mark:#f4b942;--top:max(10px,env(safe-area-inset-top));--bot:calc(100lvh - 100dvh + max(10px,env(safe-area-inset-bottom)));color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0e4bb0}
+/* Safari iOS 26: elemen position:fixed terpotong di tepi toolbar dan areanya diisi warna polos. Karena itu layar dibuat
+   position:absolute setinggi 100lvh (tembus ke balik toolbar bawah), dan warna html (--bar) mengisi status bar atas. */
+@property --bar{syntax:"<color>";inherits:true;initial-value:#0c5de3}
+html{--bar:#0c5de3;background:var(--bar);transition:--bar 9s ease-in-out;overscroll-behavior:none;margin:0}
+html[data-f=sore]{--bar:#2d3488}html[data-f=malam]{--bar:#001035}
+html[data-layar=game]{--bar:#16352a;transition:none}
+html:has(dialog[open]){background:color-mix(in srgb,var(--bar) 35%,#0d1233)}
+body{margin:0;position:relative;height:100lvh;overflow:clip;overscroll-behavior:none;touch-action:none}
+#dim{position:absolute;inset:0;z-index:30;background:#0d1233a6;opacity:0;visibility:hidden;transition:opacity .2s}
+html:has(dialog[open]) #dim{opacity:1;visibility:visible}
+/* tepi atas melebur ke warna status bar */
+@media(hover:none){#home::before,#game::before{content:"";position:absolute;left:0;right:0;top:0;height:64px;z-index:1;pointer-events:none;background:linear-gradient(var(--bar),transparent)}}
 body{color:var(--navy);font:500 18px/1.35 Fredoka,system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -34,10 +45,9 @@ button{cursor:pointer}
 .plain{border:0;background:none;min-height:48px;padding:8px 14px;font-weight:600}
 
 /* ---- layar awal ---- */
-#home{position:fixed;inset:0;overflow:hidden;background:#2f8bf0;transition:background-color 9s ease-in-out}
-#home[data-f=sore]{background:#3c3a92}#home[data-f=malam]{background:#07123f}
+#home{position:absolute;inset:0;overflow:hidden}
 /* gambar menutup layar; di HP yang terlihat cuma bagian tengahnya (pos ronda ada di 50,7%) */
-#home .pos{position:absolute;bottom:0;left:50%;width:max(102vw,calc(100dvh*1.478));aspect-ratio:1672/1131;transform:translateX(-50.700%)}
+#home .pos{position:absolute;bottom:0;left:50%;width:max(102vw,calc(100lvh*1.478));aspect-ratio:1672/1131;transform:translateX(-50.700%)}
 /* siang, sore, malam: yang baru memudar masuk di atas yang lama */
 .fase{position:absolute;inset:0;opacity:0;visibility:hidden}
 .fase.ada{opacity:1;visibility:visible}.fase.masuk{z-index:1;transition:opacity 9s ease-in-out}
@@ -60,7 +70,7 @@ button{cursor:pointer}
 .jalan{left:23%;top:45.700%;width:13%}
 .awan{position:absolute;left:0;opacity:.92;pointer-events:none}
 .a1{top:3%;width:min(56vw,38dvh,330px)}.a2{top:21%;width:min(34vw,24dvh,190px)}.a3{top:11%;width:min(40vw,28dvh,230px);opacity:.7}
-#judul{position:absolute;left:0;right:0;top:calc(var(--top) + 3dvh);margin:0;display:grid;justify-items:center}
+#judul{position:absolute;z-index:2;left:0;right:0;top:calc(var(--top) + 3dvh);margin:0;display:grid;justify-items:center}
 #judul img{width:min(88vw,46dvh,520px);height:auto;display:block;filter:drop-shadow(0 10px 14px #06205a66)}
 #judul h1{margin:0}
 #slogan{margin:1.4dvh 0 0;padding:0 20px;max-width:min(92vw,25em);color:#fff;font-weight:600;font-size:clamp(1.05rem,min(4.700vw,2.900dvh),1.5rem);line-height:1.25;text-align:center;text-wrap:balance;-webkit-text-stroke:5px var(--navy);paint-order:stroke fill}
@@ -83,15 +93,15 @@ button{cursor:pointer}
 }
 
 /* ---- meja main ---- */
-#game{position:fixed;inset:0;overflow:hidden;background:#20392c}
+#game{position:absolute;inset:0;overflow:hidden;background:#20392c}
 #stage,#flat{position:absolute;inset:0;user-select:none;-webkit-user-select:none;touch-action:none}
 #stage canvas{position:absolute;inset:0;display:block;cursor:pointer}
 #stage p{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#fff}
-#flat{--u:min(100vw/9.300,100dvh/21.500);background:radial-gradient(circle at 50% 50%,#6b3f22 0,#4d2b16 calc(var(--u)*7.200),#2a170b calc(var(--u)*7.250),#20392c calc(var(--u)*7.400))}
+#flat{--u:min(100vw/9.300,100dvh/21.500);background:radial-gradient(circle at 50% 50dvh,#6b3f22 0,#4d2b16 calc(var(--u)*7.200),#2a170b calc(var(--u)*7.250),#20392c calc(var(--u)*7.400))}
 #flat .org{position:absolute;left:50%;width:calc(var(--u)*7);height:calc(var(--u)*7)}
-#flat .far{bottom:calc(50% + var(--u)*4.350);transform:translateX(-50%)}
-#flat .near{top:calc(50% + var(--u)*4.350);transform:translateX(-50%) rotate(180deg)}
-#board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(8,1fr);width:calc(var(--u)*8.900);aspect-ratio:1;border:calc(var(--u)*.24) solid #5a3116;border-radius:8px;overflow:hidden;box-shadow:0 6px 18px #0008}
+#flat .far{bottom:calc(100lvh - 50dvh + var(--u)*4.350);transform:translateX(-50%)}
+#flat .near{top:calc(50dvh + var(--u)*4.350);transform:translateX(-50%) rotate(180deg)}
+#board{position:absolute;left:50%;top:50dvh;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(8,1fr);width:calc(var(--u)*8.900);aspect-ratio:1;border:calc(var(--u)*.24) solid #5a3116;border-radius:8px;overflow:hidden;box-shadow:0 6px 18px #0008}
 .sq{position:relative;border:0;border-radius:0;padding:0;min-width:0;min-height:0;aspect-ratio:1;background:var(--light);color:#6b4022;touch-action:manipulation}
 .sq.d{background:var(--dark);color:#2c1a10}
 .sq.last{background:#f8dc97}.sq.d.last{background:#dfb352}.sq.sel{background:var(--mark)}.sq.chk{background:#ee8c78}
@@ -129,7 +139,7 @@ button{cursor:pointer}
 #open:empty{display:none}
 #call::after{content:"";position:absolute;left:50%;width:18px;height:18px;margin-left:-9px;background:#fff;border:solid var(--navy);border-width:0 3px 3px 0}
 #call.f::after{top:-11.500px;transform:rotate(225deg)}#call.n::after{bottom:-11.500px;transform:rotate(45deg)}
-#endbar{position:absolute;z-index:22;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 40px));background:var(--cream);border:4px solid var(--navy);border-radius:24px;padding:20px;text-align:center;box-shadow:0 14px 40px #0009}
+#endbar{position:absolute;z-index:22;left:50%;top:50dvh;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 40px));background:var(--cream);border:4px solid var(--navy);border-radius:24px;padding:20px;text-align:center;box-shadow:0 14px 40px #0009}
 #endbar p{margin:0 0 6px;font:400 1.45rem/1.200 Lilita,sans-serif;text-wrap:balance}
 #endbar small{display:block;min-height:0;color:var(--mute);font-size:1rem}
 #endbar .tbl{width:100%;margin-top:14px}
@@ -137,8 +147,8 @@ button{cursor:pointer}
  #endbar{animation:bar .4s cubic-bezier(.2,1.4,.4,1)}@keyframes bar{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}}
 
 /* ---- popup ---- */
-dialog{border:4px solid var(--navy);border-radius:26px;padding:0;width:min(440px,calc(100vw - 20px));max-height:calc(100dvh - 24px);background:var(--cream);color:var(--navy);overflow:hidden auto;overscroll-behavior:contain}
-dialog::backdrop{background:#0d1233a6}
+dialog{touch-action:pan-y;border:4px solid var(--navy);border-radius:26px;padding:0;width:min(440px,calc(100vw - 20px));max-height:calc(100dvh - 24px);background:var(--cream);color:var(--navy);overflow:hidden auto;overscroll-behavior:contain}
+dialog::backdrop{background:none}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:pop .32s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{transform:translateY(40px) scale(.86);opacity:0}}}
 dialog h2{margin:0;padding:12px 56px 13px;background:var(--green);color:var(--cream);font:400 1.5rem/1.150 Lilita,sans-serif;text-align:center;position:sticky;top:0;z-index:2}
 dialog .x{position:absolute;right:6px;top:5px;z-index:3;width:44px;height:44px;border:0;background:none;color:var(--cream);font:600 1.7rem/1 Fredoka,sans-serif;padding:0}
@@ -148,7 +158,7 @@ dialog .x{position:absolute;right:6px;top:5px;z-index:3;width:44px;height:44px;b
 .orang i{display:block;aspect-ratio:1.120;background:50% 40%/116% no-repeat;border-radius:14px}
 .orang button[aria-pressed=true]{background:#ffdf8f;border-color:var(--navy)}
 @media(prefers-reduced-motion:no-preference){.orang button[aria-pressed=true] i{animation:angguk .45s ease-out}@keyframes angguk{40%{transform:translateY(6px) scale(1.07)}}}
-.baris{display:flex;gap:8px;overflow-x:auto;padding:4px 3px 6px;margin:0 -3px;scrollbar-width:none}
+.baris{touch-action:pan-x;display:flex;gap:8px;overflow-x:auto;padding:4px 3px 6px;margin:0 -3px;scrollbar-width:none}
 .baris button{flex:none;width:58px;height:58px;border:3px solid transparent;border-radius:16px;padding:0;background:#e6decd}
 .baris i{display:block;width:100%;height:100%;border-radius:13px;background:50% 14%/170% no-repeat}
 .baris button[aria-pressed=true]{border-color:var(--navy);background:#ffdf8f}
@@ -184,8 +194,8 @@ dialog .x{position:absolute;right:6px;top:5px;z-index:3;width:44px;height:44px;b
 #prob{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #prob button{display:grid;place-items:center;border:0;border-radius:16px;background:#e6decd;padding:10px;font-weight:600}
 #prob svg{width:64px;height:64px}
-#party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
-#banner{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:21;pointer-events:none;color:#fff;font:400 clamp(2.6rem,13vw,5.5rem)/1.020 Lilita,sans-serif;text-align:center;width:max-content;max-width:calc(100vw - 24px);-webkit-text-stroke:10px var(--navy);paint-order:stroke fill;filter:drop-shadow(0 6px 0 #0d1233)}
+#party{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+#banner{position:absolute;left:50%;top:50dvh;transform:translate(-50%,-50%);z-index:21;pointer-events:none;color:#fff;font:400 clamp(2.6rem,13vw,5.5rem)/1.020 Lilita,sans-serif;text-align:center;width:max-content;max-width:calc(100vw - 24px);-webkit-text-stroke:10px var(--navy);paint-order:stroke fill;filter:drop-shadow(0 6px 0 #0d1233)}
 @media(prefers-reduced-motion:no-preference){#banner{animation:menang .6s cubic-bezier(.2,1.7,.35,1)}@keyframes menang{from{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}}}
 </style>
 </head>
@@ -215,6 +225,7 @@ dialog .x{position:absolute;right:6px;top:5px;z-index:3;width:44px;height:44px;b
 <div id="endbar" hidden><p id="endtext"></p><small id="netsub"></small><button id="again" class="tbl" data-t="again"></button><button id="ganti" class="plain full" data-t="ganti"></button></div>
 </main>
 
+<div id="dim"></div>
 <dialog id="setup"><h2 id="st"></h2><button class="x" type="button" data-x>×</button>
 <div class="isi" id="s1"><div class="orang" id="orang"></div><button class="tbl full" id="lanjut" style="margin-top:14px" data-t="next"></button></div>
 <form class="isi" id="s2" hidden>
@@ -569,7 +580,7 @@ function celebrate(text){
   const b=document.createElement('div');b.id='banner';b.textContent=text;document.body.append(b);
   const T=5200,t0=performance.now();
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){setTimeout(()=>b.remove(),T);return}
-  const c=document.createElement('canvas');c.id='party';document.body.append(c);const x=c.getContext('2d'),r=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*r;c.height=H*r;x.scale(r,r);
+  const c=document.createElement('canvas');c.id='party';document.body.append(c);const x=c.getContext('2d'),r=Math.min(2,devicePixelRatio||1),W=innerWidth,H=document.body.clientHeight;c.width=W*r;c.height=H*r;x.scale(r,r);
   const col=['#f4b942','#c8371f','#fff6e6','#b47a4c','#2f9e6b','#3d7fc4'],P=[],R=Math.random,v=Math.min(1.25,Math.max(.75,H/800));
   const paper=(px,py,vx,vy,at)=>P.push({k:0,x:px,y:py,vx,vy,at,c:col[R()*6|0],s:6+R()*7,a:R()*6,w:4+R()*8,l:4.2});
   for(let i=0;i<90;i++){const at=R()*.5+(i%3===2?.9:0);paper(-10,H*.75,(180+R()*520)*v,-(420+R()*640)*v,at);paper(W+10,H*.75,-(180+R()*520)*v,-(420+R()*640)*v,at)}
@@ -745,9 +756,11 @@ $('call').onclick=()=>{hush();if(sugg)say(sugg.text);else sayLast()};
 $('pn').onclick=()=>{if(game.length){bubble(true);$('call').onclick()}};
 $('pf').onclick=()=>net&&net.st&&!net.st.ready?openNet():$('pn').onclick();
 $('lang').onchange=e=>{cfg.lang=e.target.value;sugg=null;lastSaid='';store();render();if($('setup').open)step(1)};
+if(matchMedia('(hover:none)').matches)document.querySelectorAll('dialog').forEach(d=>{const buka=d.showModal;d.showModal=()=>{buka.call(d);if(d.contains(document.activeElement))document.activeElement.blur()}}); // HP: jangan ada kotak fokus di tombol X
 document.querySelectorAll('[data-x]').forEach(b=>{b.setAttribute('aria-label','Tutup');b.onclick=()=>b.closest('dialog').close()});
 document.querySelectorAll('dialog').forEach(d=>d.id!=='pro'&&d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
 
+addEventListener('focusout',()=>setTimeout(()=>scrollTo(0,0),60)); // papan ketik HP suka menggeser layar
 // ----- layar awal, pilih karakter, pilih lawan -----
 // siang -> sore -> malam, ganti tiap 3 menit; mulainya ikut jam sebenarnya
 const FASE=['siang','sore','malam'],GANTI=3*60*1000,WARNA={siang:'#0e4bb0',sore:'#3c3a92',malam:'#07123f'};let fase=null;
@@ -755,16 +768,16 @@ const lapis=f=>document.querySelector(`.fase[data-f=${f}]`);
 function siap(f){const [a,b]=lapis(f).querySelectorAll('img');if(!a.getAttribute('src')){const n='gambar/pos'+(f==='siang'?'':'-'+f);a.src=n+'.webp';b.src=n+'-kabur.webp'}return Promise.all([a.decode(),b.decode()])}
 function keFase(f,langsung){
   if(f===fase)return Promise.resolve();
-  return siap(f).then(()=>{const baru=lapis(f);fase=f;$('home').dataset.f=f;document.querySelector('meta[name=theme-color]').content=WARNA[f];document.documentElement.style.background=document.body.style.background=WARNA[f];
+  return siap(f).then(()=>{const baru=lapis(f);fase=f;$('home').dataset.f=f;document.querySelector('meta[name=theme-color]').content=WARNA[f];document.documentElement.dataset.f=f;
     const beres=()=>{if(fase!==f)return;for(const x of FASE)lapis(x).className='fase'+(x===f?' ada':'')};
     if(langsung){beres();return}
     baru.className='fase masuk';baru.style.visibility='visible';void baru.offsetWidth;baru.style.opacity=1;
     setTimeout(()=>{beres();baru.style.opacity=baru.style.visibility=''},9200)}).catch(()=>{})} // gambar gagal dimuat: tetap di suasana sekarang
-{const j=new Date().getHours(),awal=j>=6&&j<15?'siang':j>=15&&j<18?'sore':'malam';$('home').dataset.f=awal;keFase(awal,true);
+{const j=new Date().getHours(),awal=j>=6&&j<15?'siang':j>=15&&j<18?'sore':'malam';$('home').dataset.f=document.documentElement.dataset.f=awal;keFase(awal,true);
   const berikut=()=>FASE[(FASE.indexOf(fase)+1)%3];setTimeout(()=>siap(berikut()).catch(()=>{}),GANTI/2);
   setInterval(()=>{keFase(berikut()).then(()=>setTimeout(()=>siap(berikut()).catch(()=>{}),15000))},GANTI)}
-function showGame(){if($('game').hidden){$('game').hidden=false;$('home').hidden=true;for(const i of ['setup','menud'])if($(i).open)$(i).close();start3();if(lagu)music();if(!net||net.st)render()}}
-function showHome(){cancel();hush();endParty();ticking(0);due=0;$('call').classList.add('pergi');$('game').hidden=true;$('home').hidden=false;if(lagu)music();$('resume').hidden=!game.length||!!over}
+function showGame(){if($('game').hidden){$('game').hidden=false;$('home').hidden=true;document.documentElement.dataset.layar='game';for(const i of ['setup','menud'])if($(i).open)$(i).close();start3();if(lagu)music();if(!net||net.st)render()}}
+function showHome(){cancel();hush();endParty();ticking(0);due=0;$('call').classList.add('pergi');$('game').hidden=true;$('home').hidden=false;document.documentElement.dataset.layar='awal';if(lagu)music();$('resume').hidden=!game.length||!!over}
 function people(box,get,set,big){
   if(!box.children.length)for(const k of KUNCI){const b=document.createElement('button'),i=document.createElement('i');b.type='button';b.dataset.k=k;i.style.backgroundImage=`url(${pic(k)})`;b.append(i);if(big)b.append(ORANG[k]);else b.setAttribute('aria-label',ORANG[k]);
     b.onclick=()=>{set(k);sfx('kayu2',0,.8);people(box,get,set,big)};box.append(b)}
