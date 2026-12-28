@@ -66,6 +66,24 @@ dialog input{width:22px;height:22px;accent-color:var(--ink);margin:0}
  .top,#call,.side{grid-column:2}
  #name{font-size:2rem}
 }
+#board,#stage{grid-row:auto}
+#netbar{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 8px}
+#netbar p{margin:0;overflow-wrap:anywhere}
+#netbar p+p{color:var(--mute);font-size:1rem}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.5rem;margin:0 0 4px}
+#clock.hurry{color:var(--red)}
+.btns .wide{grid-column:1/-1}
+dialog .txt{width:100%;height:50px;min-height:50px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;color:inherit;background:#fff}
+dialog .big{font-size:1.5rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+#code{display:block;font-size:2.6rem;font-weight:800;letter-spacing:.12em;text-align:center;background:var(--page);border-radius:8px;padding:10px 0;margin:8px 0 12px;user-select:all;-webkit-user-select:all}
+dialog hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+dialog .row{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px}
+.err{color:var(--red);font-weight:600;margin:10px 0 0}
+#netdlg .full{width:100%}
+#party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+#banner{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:21;pointer-events:none;background:var(--ink);color:#fff;border-radius:16px;padding:18px 28px;font-size:clamp(1.8rem,8vw,3.4rem);font-weight:800;line-height:1.1;text-align:center;width:max-content;max-width:calc(100vw - 32px)}
+@media(prefers-reduced-motion:no-preference){#banner{animation:pop .45s cubic-bezier(.2,.9,.3,1.15)}@keyframes pop{from{transform:translate(-50%,-50%) scale(.5);opacity:0}}}
+@media(min-width:900px){#board,#stage{grid-row:1/4}}
 </style>
 </head>
 <body>
@@ -76,11 +94,17 @@ dialog input{width:22px;height:22px;accent-color:var(--ink);margin:0}
 <div id="stage" role="img" hidden><p data-t="load"></p></div>
 <div id="board" role="group"></div>
 <div class="side">
+<div id="netbar" hidden><p id="nethead"></p><p id="netsub"></p></div>
+<p id="clock" hidden></p>
 <p id="status" role="status"></p>
 <div class="btns">
+<button id="online" class="wide" data-t="online"></button>
+<button id="copy" class="wide" data-t="copy" hidden></button>
+<button id="again" class="wide main" data-t="again" hidden></button>
+<button id="resign" data-t="resign" hidden></button><button id="leave" data-t="leave" hidden></button>
 <button id="undo" data-t="undo"></button><button id="hint" data-t="hint"></button>
 <button id="d3"></button><button id="cam" data-t="cam"></button>
-<button id="voice"></button><button id="new" class="main" data-t="new"></button>
+<button id="voice"></button><button id="fx"></button><button id="new" class="main wide" data-t="new"></button>
 </div>
 <p id="warn" hidden></p>
 <h2 data-t="log"></h2>
@@ -97,8 +121,30 @@ dialog input{width:22px;height:22px;accent-color:var(--ink);margin:0}
 <fieldset id="sideset"><legend data-t="play"></legend>
 <label><input type="radio" name="side" value="0"><span data-t="sw"></span></label>
 <label><input type="radio" name="side" value="8"><span data-t="sb"></span></label></fieldset>
+<label><input type="checkbox" name="timer"><span data-t="timer"></span></label>
 <div class="end"><button value="no" data-t="cancel"></button><button value="ok" class="main" data-t="start"></button></div>
 </form></dialog>
+<dialog id="netdlg">
+<h2 data-t="online"></h2>
+<div id="netstart">
+<label for="myname" data-t="myname"></label><input id="myname" class="txt" maxlength="20" autocomplete="nickname">
+<hr>
+<form id="joinf"><label for="joincode" data-t="have"></label><input id="joincode" class="txt big" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234">
+<button class="main full" style="margin-top:10px" data-t="join"></button></form>
+<hr>
+<form id="makef"><fieldset style="margin:0"><legend data-t="play"></legend><div class="row">
+<label><input type="radio" name="s" value="r" checked><span data-t="rnd"></span></label>
+<label><input type="radio" name="s" value="w"><span data-t="wh"></span></label>
+<label><input type="radio" name="s" value="b"><span data-t="sb"></span></label></div></fieldset>
+<label><input type="checkbox" name="t" checked><span data-t="timer"></span></label>
+<button class="full" style="margin-top:6px" data-t="make"></button></form>
+</div>
+<div id="netwait" hidden><p style="margin:0" data-t="yourid"></p><output id="code"></output>
+<div class="end"><button id="copyid" class="main" data-t="copy"></button><button id="sendlink" data-t="send"></button></div>
+<p data-t="waitfoe"></p></div>
+<p class="err" id="neterr" role="alert" hidden></p>
+<button class="full" id="netclose" style="margin-top:12px" data-t="close"></button>
+</dialog>
 <dialog id="pro"><h2 data-t="pro"></h2><div class="end" id="prob"></div></dialog>
 <script>
 // ===== Mesin catur (aturan + komputer). Dipakai di halaman dan di Web Worker. =====
@@ -273,13 +319,25 @@ const OPEN=[
 ['f3 e5 g4 Qh4#','Mat Pandir',"Fool's Mate"],['e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#','Mat Tukang Cukur',"Scholar's Mate"],['e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7#','Mat Tukang Cukur',"Scholar's Mate"]
 ];
 const L={id:{title:'Catur Bersuara',undo:'Batalkan langkah',hint:'Minta saran',new:'Permainan baru',log:'Daftar langkah',opp:'Lawan',easy:'Komputer, mudah',mid:'Komputer, sedang',hard:'Komputer, sulit',two:'Dua orang, satu layar',
- play:'Main sebagai',sw:'Putih (jalan duluan)',sb:'Hitam',cancel:'Batal',start:'Mulai',pro:'Pion naik jadi apa?',load:'Menyiapkan papan 3D…',cam:'Ganti sudut',d3:'Papan: 3D',d2:'Papan: datar',no3:'Papan 3D tidak bisa jalan di perangkat ini, jadi dipakai papan datar.',von:'Suara: nyala',voff:'Suara: mati',
+ play:'Main sebagai',sw:'Putih (jalan duluan)',sb:'Hitam',cancel:'Batal',start:'Mulai',pro:'Pion naik jadi apa?',load:'Menyiapkan papan 3D…',cam:'Ganti sudut',d3:'Papan: 3D',d2:'Papan: datar',no3:'Papan 3D tidak bisa jalan di perangkat ini, jadi dipakai papan datar.',von:'Sebut nama: ya',voff:'Sebut nama: tidak',fon:'Efek suara: ya',foff:'Efek suara: tidak',
+ online:'Main online lawan teman',copy:'Salin ID',copied:'ID tersalin',send:'Kirim link',linked:'Link tersalin',again:'Main lagi',resign:'Menyerah',leave:'Keluar',timer:'Waktu 60 detik per langkah',
+ myname:'Namamu',have:'Punya ID dari lawan? Tulis di sini',join:'Gabung',make:'Buat ID baru',rnd:'Acak',wh:'Putih',yourid:'Kirim ID ini ke lawanmu:',waitfoe:'Permainan mulai sendiri begitu lawanmu masuk.',close:'Tutup',
+ waiting:c=>'Menunggu lawan masuk. ID: '+c,you:'kamu',mine:'Giliranmu.',theirs:n=>'Menunggu '+n+' jalan.',gone:n=>n+' sedang tidak tersambung.',sending:'Mengirim langkah…',offline:'Sambungan internet terputus, dicoba lagi…',
+ wantme:'Menunggu lawan setuju main lagi.',wantfoe:n=>n+' mengajak main lagi.',sureq:'Yakin mau menyerah?',sureleave:'Permainan online ini belum selesai. Kalau keluar, kamu dihitung menyerah. Keluar?',
+ time:c=>'Waktu habis. '+c+' menang.',gave:(a,b)=>a+' menyerah. '+b+' menang.',wins:n=>n+' menang!',share:'Ayo main catur lawan aku! ID: ',
+ E:{ROOM_GONE:'ID itu tidak ditemukan. Cek lagi hurufnya.',ROOM_FULL:'Permainan dengan ID itu sudah diisi dua orang.',BUSY:'Server lagi ramai, coba beberapa menit lagi.',NET:'Tidak bisa tersambung. Cek internetmu lalu coba lagi.'},
  P:['','pion','kuda','gajah','benteng','menteri','raja'],C:['Putih','Hitam'],
  ready:'Siap main',first:'Ketuk bidak, lalu ketuk petak tujuannya.',none:'Belum ada langkah.',turn:c=>'Giliran '+c+'.',think:'Komputer sedang berpikir…',
  chk:'Raja kena skak!',mate:c=>'Skakmat. '+c+' menang.',stale:'Seri: buntu (pat), tidak ada langkah.',rep:'Seri: posisi yang sama muncul tiga kali.',fifty:'Seri: 50 langkah tanpa makan atau gerak pion.',ins:'Seri: bidak tidak cukup untuk skakmat.',
  num:(n,c)=>'Langkah '+n+', '+c,sug:'Saran',nov:'Suara Bahasa Indonesia tidak ada di perangkat ini. Nama langkah tetap tampil sebagai tulisan.',empty:'kosong',board:'Papan catur'},
 en:{title:'Talking Chess',undo:'Take back',hint:'Suggest a move',new:'New game',log:'Moves so far',opp:'Opponent',easy:'Computer, easy',mid:'Computer, medium',hard:'Computer, hard',two:'Two players, one screen',
- play:'Play as',sw:'White (moves first)',sb:'Black',cancel:'Cancel',start:'Start',pro:'Promote the pawn to?',load:'Setting up the 3D board…',cam:'Change angle',d3:'Board: 3D',d2:'Board: flat',no3:'The 3D board cannot run on this device, so the flat board is used.',von:'Voice: on',voff:'Voice: off',
+ play:'Play as',sw:'White (moves first)',sb:'Black',cancel:'Cancel',start:'Start',pro:'Promote the pawn to?',load:'Setting up the 3D board…',cam:'Change angle',d3:'Board: 3D',d2:'Board: flat',no3:'The 3D board cannot run on this device, so the flat board is used.',von:'Say moves: yes',voff:'Say moves: no',fon:'Sounds: on',foff:'Sounds: off',
+ online:'Play a friend online',copy:'Copy ID',copied:'ID copied',send:'Send link',linked:'Link copied',again:'Play again',resign:'Resign',leave:'Leave',timer:'60 seconds per move',
+ myname:'Your name',have:'Got an ID from a friend? Type it here',join:'Join',make:'Create a new ID',rnd:'Random',wh:'White',yourid:'Send this ID to your opponent:',waitfoe:'The game starts by itself when your opponent joins.',close:'Close',
+ waiting:c=>'Waiting for an opponent. ID: '+c,you:'you',mine:'Your move.',theirs:n=>'Waiting for '+n+' to move.',gone:n=>n+' is not connected right now.',sending:'Sending move…',offline:'Connection lost, trying again…',
+ wantme:'Waiting for your opponent to accept a new game.',wantfoe:n=>n+' wants to play again.',sureq:'Resign this game?',sureleave:'This online game is not over. Leaving counts as resigning. Leave?',
+ time:c=>'Out of time. '+c+' wins.',gave:(a,b)=>a+' resigned. '+b+' wins.',wins:n=>n+' wins!',share:'Play chess with me! ID: ',
+ E:{ROOM_GONE:'That ID was not found. Check the letters.',ROOM_FULL:'That game already has two players.',BUSY:'The server is busy, try again in a few minutes.',NET:'Could not connect. Check your internet and try again.'},
  P:['','pawn','knight','bishop','rook','queen','king'],C:['White','Black'],
  ready:'Ready to play',first:'Tap a piece, then tap where it should go.',none:'No moves yet.',turn:c=>c+' to move.',think:'The computer is thinking…',
  chk:'The king is in check!',mate:c=>'Checkmate. '+c+' wins.',stale:'Draw: stalemate, no legal move.',rep:'Draw: the same position came up three times.',fifty:'Draw: 50 moves without a capture or pawn move.',ins:'Draw: not enough pieces to checkmate.',
@@ -296,10 +354,12 @@ const SHAPE=[0,
 const svg=p=>{const k=p&8,f=k?'#3a1f10':'#fff',s=k?'#fff':'#2c1a10';
  return `<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${f}" stroke="${s}" stroke-width="${k?1.1:1.7}" stroke-linejoin="round">${SHAPE[p&7].replace(/class="e"/g,`fill="${s}" stroke="none"`).replace(/class="l"/g,`fill="none" stroke-width="1.700"`)}<rect x="10" y="35" width="25" height="5.500" rx="2"/></g></svg>`};
 
-let cfg={lang:'id',voice:true,mode:1,side:0,d3:true},game=[],sel=-1,sugg=null,thinking=0,over='';
+let cfg={lang:'id',voice:true,mode:1,side:0,d3:true,fx:true,timer:false,name:''},game=[],sel=-1,sugg=null,thinking=0,over='',forced=null; // forced = selesai bukan karena papan: {why,loser}
+let net=null,solo=null; // net = permainan online; solo = permainan biasa yang ditinggal sementara
 // game: {m,fen (sesudah),key,san,info}
 const t=()=>L[cfg.lang];
-function store(){try{localStorage.setItem('catur',JSON.stringify({cfg,moves:game.map(g=>[g.m.f,g.m.t,g.m.pr])}))}catch(e){}}
+const packed=()=>game.map(g=>[g.m.f,g.m.t,g.m.pr]);
+function store(){try{localStorage.setItem('catur',JSON.stringify(solo?{cfg:{...cfg,mode:solo.mode,side:solo.side},moves:solo.moves}:{cfg,moves:packed()}))}catch(e){}}
 
 function play(m){ // jalankan satu langkah sah dan catat semua bahan namanya
   const san=E.san(m),col=E.turn,amb=E.moves().some(x=>x.p===m.p&&x.t===m.t&&x.f!==m.f);
@@ -333,19 +393,91 @@ function say(text){
   const u=new SpeechSynthesisUtterance(text.replace(/\b([a-h])([1-8])\b/g,(_,a,n)=>cfg.lang==='id'?a+' '+n:a.toUpperCase()+n));
   u.lang=cfg.lang==='id'?'id-ID':'en-US';if(v)u.voice=v;u.rate=.9;
   speechSynthesis.speak(u)}
+// ----- efek suara (folder suara/) -----
+const EAT=['','makan-pion','makan-kuda','makan-gajah','makan-benteng','makan-menteri'];
+const AC=window.AudioContext||window.webkitAudioContext,snd={};let ac=null,eat1=null,tickNode=null,opened=false;
+function load(n){if(!snd[n])snd[n]=fetch('suara/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{delete snd[n];return null});return snd[n]}
+function audio(){if(!AC)return null;if(!ac){ac=new AC();['kayu1','kayu2','buka','skak','menang',...EAT.slice(1)].forEach(load)}if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
+function sfx(n,delay=0,vol=1,from=0){ // hasil: {stop}
+  const h={off:false,stop(){h.off=true;if(h.g){const t=ac.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(0,t,.07);h.s.stop(t+.5)}}};
+  if(!cfg.fx||!audio())return h;
+  const at=ac.currentTime+delay,wall=Date.now();
+  load(n).then(b=>{if(!b&&!h.off&&n!=='detik'){const a=new Audio('suara/'+n+'.mp3');a.volume=Math.min(1,vol);setTimeout(()=>a.play().catch(()=>{}),delay*1000);return}
+    if(!b||h.off||ac.state!=='running'||Date.now()-wall>1500+delay*1000)return;
+    h.s=ac.createBufferSource();h.g=ac.createGain();h.s.buffer=b;h.g.gain.value=vol;h.s.connect(h.g).connect(ac.destination);h.s.start(Math.max(at,ac.currentTime),from)});
+  return h}
+function moveSound(i){ // hasil: jeda (detik) sebelum nama langkah disebut
+  const d=P3&&cfg.d3?.34:0,mate=i.mate;let w=.35;
+  if(i.c){if(eat1)eat1.stop();eat1=sfx(EAT[i.c],d,.9);w=.9}
+  else{const k=i.col?'kayu2':'kayu1';sfx(k,d);if(i.fl===4||i.fl===8)sfx(k,d+.17)}
+  if(i.chk&&!mate)sfx('skak',d+(i.c?.55:.18)),w+=.5;
+  return d+w}
+function ticking(left){ // detak 60 detik, disamakan dengan sisa waktu
+  if(tickNode){tickNode.stop();tickNode=null}
+  if(left>0)tickNode=sfx('detik',0,.9,Math.max(0,62.6-left))}
+addEventListener('pointerdown',first,true);addEventListener('keydown',first,true);addEventListener('click',first,true);
+let primed=false;
+function first(e){ // browser baru membolehkan suara sesudah sentuhan pertama
+  if(e&&e.type==='click'&&!primed&&'speechSynthesis' in window){primed=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}
+  if(audio())ac.resume().then(()=>{if(!opened&&ac.state==='running'){opened=true;sfx('buka')}}).catch(()=>{})}
+let talk=[];
+const hush=()=>{talk.forEach(clearTimeout);talk=[];if('speechSynthesis' in window)speechSynthesis.cancel()};
+
+// ----- pesta kemenangan -----
+let party=0;
+function endParty(){if(party)cancelAnimationFrame(party);party=0;for(const i of ['party','banner']){const e=$(i);if(e)e.remove()}}
+function celebrate(text){
+  endParty();ticking(0);
+  const g=game[game.length-1],w=(P3&&cfg.d3?.45:.1)+(!forced&&g&&g.info.c?1:0),e=eat1;sfx('menang',w,1);if(e)setTimeout(()=>e.stop(),w*1000);
+  const b=document.createElement('div');b.id='banner';b.textContent=text;document.body.append(b);
+  const T=5200,t0=performance.now();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){setTimeout(()=>b.remove(),T);return}
+  const c=document.createElement('canvas');c.id='party';document.body.append(c);const x=c.getContext('2d'),r=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*r;c.height=H*r;x.scale(r,r);
+  const col=['#f4b942','#c8371f','#fff6e6','#b47a4c','#2f9e6b','#3d7fc4'],P=[],R=Math.random,v=Math.min(1.25,Math.max(.75,H/800));
+  const paper=(px,py,vx,vy,at)=>P.push({k:0,x:px,y:py,vx,vy,at,c:col[R()*6|0],s:6+R()*7,a:R()*6,w:4+R()*8,l:4.2});
+  for(let i=0;i<90;i++){const at=R()*.5+(i%3===2?.9:0);paper(-10,H*.75,(180+R()*520)*v,-(420+R()*640)*v,at);paper(W+10,H*.75,-(180+R()*520)*v,-(420+R()*640)*v,at)}
+  [.5,1.1,1.7,2.4,3].forEach((at,j)=>{const cx=W*(.18+.64*R()),cy=H*(.14+.26*R()),k=col[j%6];for(let i=0;i<46;i++){const a=i/46*6.283,q=(150+R()*130)*v;P.push({k:1,x:cx,y:cy,vx:Math.cos(a)*q,vy:Math.sin(a)*q,at,c:k,l:1.2,s:2+R()*1.6})}});
+  let last=t0;
+  const f=now=>{const t=(now-t0)/1000,dt=Math.min(.04,(now-last)/1000);last=now;x.clearRect(0,0,W,H);
+    for(const p of P){const g=t-p.at;if(g<0||g>p.l)continue;const drag=Math.exp(-dt*(p.k?1.9:1.3));p.vx*=drag;p.vy=p.vy*drag+(p.k?90:520)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;x.globalAlpha=Math.min(1,(p.l-g)*(p.k?1.3:2));x.fillStyle=p.c;
+      if(p.k){x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fill()}else{x.save();x.translate(p.x+Math.sin(g*3+p.a)*8,p.y);x.rotate(p.a+g*2);x.scale(1,Math.cos(g*p.w));x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);x.restore()}}
+    if(now-t0<T)party=requestAnimationFrame(f);else endParty()};
+  party=requestAnimationFrame(f)}
+const nameOf=c=>net&&net.st?(c?net.st.black:net.st.white)||t().C[c>>3]:t().C[c>>3];
+function winner(){if(!E.moves().length)return E.inCheck()?E.turn^8:-1;return forced?forced.loser^8:-1}
+function finish(){const w=over?winner():-1;ticking(0);if(w>=0)celebrate(t().wins(nameOf(w)))}
+const later=(f,s)=>talk.push(setTimeout(f,s*1000));
+
+// ----- jam 60 detik per langkah -----
+let due=0,held=0;
+const timed=()=>net?!!(net.st&&net.st.timer&&net.st.ready):cfg.timer;
+const mineNow=()=>net?E.turn===cfg.side:human();
+function setClock(left){due=0;held=0;
+  if(over||!timed()||left==null&&(net||!game.length||!human())){ticking(0);showClock();return}
+  const s=left==null?60:left;due=Date.now()+s*1000;ticking(mineNow()?s:0);showClock()}
+function showClock(){const on=!!due&&!over,s=Math.max(0,Math.ceil((due-Date.now())/1000));$('clock').hidden=!on;
+  if(on){$('clock').textContent='0:'+String(Math.min(60,s)).padStart(2,'0');if(s>=60)$('clock').textContent='1:00';$('clock').classList.toggle('hurry',s<=10)}}
+function timeUp(){due=0;ticking(0);
+  if(net){call('catur_end',{p_round:net.round,p_reason:'timeout'}).then(applyState).catch(()=>{});return}
+  forced={why:'timeout',loser:E.turn};sel=-1;sugg=null;cancel();render();finish();later(()=>say(over),1.6)}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(!net&&due){held=Math.max(1,(due-Date.now())/1000);due=0}ticking(0)}
+  else{if(net)pull();else if(held)setClock(held)}});
+
 function sayLast(){const g=game[game.length-1];if(!g)return;
   say(moveName(g.info)+(g.info.open?(/!$/.test(moveName(g.info))?' ':'. ')+openName(g.info.open):''));
-  if(over&&!g.info.mate)say(over);}
+  if(over&&!forced&&!g.info.mate)say(over);}
 function voiceNote(){
   const has='speechSynthesis' in window,n=has?speechSynthesis.getVoices().length:0;
   $('warn').hidden=!cfg.voice||(has&&(!n||!!pickVoice()));$('warn').textContent=t().nov;
   if(fail3&&cfg.d3){$('warn').textContent=t().no3+($('warn').hidden?'':' '+t().nov);$('warn').hidden=false}}
 
 function result(){
-  const c=t().C;if(!E.moves().length)return E.inCheck()?t().mate(c[(E.turn^8)>>3]):t().stale;
+  const c=t().C.map((_,i)=>nameOf(i*8));if(!E.moves().length)return E.inCheck()?t().mate(c[(E.turn^8)>>3]):t().stale;
+  if(forced)return forced.why==='timeout'?t().time(c[(forced.loser^8)>>3]):t().gave(c[forced.loser>>3],c[(forced.loser^8)>>3]);
   if(E.insufficient())return t().ins;if(E.half>=100)return t().fifty;
   const k=E.key(),n=game.filter(g=>g.key===k).length+(k===K0?1:0);return n>=3?t().rep:''}
-const human=()=>!cfg.mode||E.turn===cfg.side;
+const human=()=>net?!!(net.st&&net.st.ready&&!net.send&&E.turn===cfg.side):!cfg.mode||E.turn===cfg.side;
 
 // ----- papan -----
 const cells=[];
@@ -360,7 +492,7 @@ function draw(){
     c.className='sq'+(((s>>4)+s)&1?'':' d')+(lm&&(lm.f===s||lm.t===s)?' last':'')+(s===chk?' chk':'')+(s===sel||(sugg&&(sugg.f===s||sugg.t===s))?' sel':'')+(go?' go'+(p?' full':''):'');
     c.innerHTML=(p?svg(p):'')+(i%8===0?`<i class="r">${(s>>4)+1}</i>`:'')+(i>55?`<i class="f">${'abcdefgh'[s&15]}</i>`:'');
     c.setAttribute('aria-label',E.sqn(s)+', '+(p?w.P[p&7]+' '+w.C[p>>3].toLowerCase():w.empty))});
-  if(P3)P3.sync(E.b,{sel,chk,flip:!!flip(),last:lm?[lm.f,lm.t]:[],go:legal.map(m=>m.t),sugg:sugg?[sugg.f,sugg.t]:[]});
+  if(P3)P3.sync(E.b,{sel,chk,flip:!!flip(),last:lm?[lm.f,lm.t]:[],go:legal.map(m=>m.t),sugg:sugg?[sugg.f,sugg.t]:[],fall:over&&winner()>=0?E.king(winner()^8):-1});
 }
 // ----- papan 3D (lib/papan3d.js); kalau gagal, papan datar tetap jalan -----
 let P3=null,load3=null,fail3=false,wait3=false;
@@ -379,14 +511,15 @@ function tap3({ps,sq,mid}){ // ps = bidak yang kena, sq = petak di bawah jari, m
 function render(){
   const w=t();document.documentElement.lang=cfg.lang;document.title=w.title;$('lang').value=cfg.lang;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=w[e.dataset.t]);
-  $('voice').textContent=cfg.voice?w.von:w.voff;$('voice').setAttribute('aria-pressed',cfg.voice);
+  $('fx').textContent=cfg.fx?w.fon:w.foff;$('fx').setAttribute('aria-pressed',cfg.fx);$('voice').textContent=cfg.voice?w.von:w.voff;$('voice').setAttribute('aria-pressed',cfg.voice);
   over=result();draw();
   const g=game[game.length-1];
   if(sugg){$('who').textContent=w.sug;$('name').textContent=sugg.text;$('open').textContent=''}
   else if(g){$('who').textContent=w.num(Math.ceil(game.length/2),w.C[g.info.col>>3]);$('name').textContent=moveName(g.info);
     let o;for(const x of game)if(x.info.open)o=x.info.open;$('open').textContent=o&&game.length<=16?openName(o):''}
   else{$('who').textContent=w.first;$('name').textContent=w.ready;$('open').textContent=''}
-  $('status').textContent=over||(thinking&&!human()?w.think:(E.inCheck()?w.chk+' ':'')+w.turn(w.C[E.turn>>3]));
+  $('status').textContent=over||(net?netStatus():thinking&&!human()?w.think:(E.inCheck()?w.chk+' ':'')+w.turn(w.C[E.turn>>3]));
+  for(const i of ['undo','hint','new','online'])$(i).hidden=!!net;netPanel();
   $('undo').disabled=!game.length||(cfg.mode&&cfg.side===8&&game.length<2);
   $('hint').disabled=!!over||!human()||!!thinking;
   $('log').replaceChildren(...(game.length?game.map((x,i)=>{const li=document.createElement('li');li.className=i%2?'b':'';
@@ -407,10 +540,14 @@ function ask(level,cb){
 function cancel(){job++;thinking=0;if(worker){worker.terminate();worker=null}}
 function find(m){return E.moves().find(x=>x.f===m.f&&x.t===m.t&&x.pr===(m.pr||0))}
 function next(){
-  if(over||human())return;const t0=Date.now();
+  if(net||over||human())return;const t0=Date.now();
   ask(cfg.mode,m=>{const id=job;setTimeout(()=>{if(id===job&&!human())commit(find(m))},Math.max(0,1100-(Date.now()-t0)))});render()}
-function commit(m){if(!m)return;if('speechSynthesis' in window&&human())speechSynthesis.cancel();
-  sel=-1;sugg=null;play(m);store();render();sayLast();next()}
+function commit(m,left){if(!m)return;if(human())hush();const mine=net&&E.turn===cfg.side;
+  sel=-1;sugg=null;play(m);if(mine)net.send={ply:game.length-1,move:uci(m)};store();render();
+  const g=game[game.length-1].info,wait=moveSound(g);
+  if(!net||left!==undefined)setClock(left);else setClock(net.st.timer||null);
+  if(over)finish();later(sayLast,over&&winner()>=0?wait+1.2:wait);
+  if(mine)flush();next()}
 
 function tap(s){
   if(over||!human())return;
@@ -433,22 +570,107 @@ $('board').addEventListener('keydown',e=>{const o={ArrowUp:-8,ArrowDown:8,ArrowL
 
 let K0='';
 function reset(moves){cancel();E.load(START);K0=E.key();game=[];sel=-1;sugg=null;
-  for(const [f,to,pr] of moves||[]){const m=find({f,t:to,pr});if(!m)break;play(m)}over='';render()}
-$('undo').onclick=()=>{cancel();if(!game.length)return;do{game.pop();E.unmake()}while(game.length&&!human());sel=-1;sugg=null;if('speechSynthesis' in window)speechSynthesis.cancel();store();render();next()};
+  for(const [f,to,pr] of moves||[]){const m=find({f,t:to,pr});if(!m)break;play(m)}over='';forced=null;held=0;endParty();render();setClock()}
+$('undo').onclick=()=>{cancel();if(net||!game.length)return;hush();endParty();forced=null;do{game.pop();E.unmake()}while(game.length&&!human());sel=-1;sugg=null;sfx('kayu2',0,.7);store();render();setClock();next()};
 $('hint').onclick=()=>{ask(3,m=>{m=find(m);if(!m)return;const g=game.length;play(m);const text=moveName(game[g].info);game.pop();E.unmake();sel=-1;sugg={f:m.f,t:m.t,text};render();say(t().sug+': '+text)});render()};
 $('d3').onclick=()=>{cfg.d3=!cfg.d3;store();start3();render()};
 $('cam').onclick=()=>P3&&P3.nextView();
-$('voice').onclick=()=>{cfg.voice=!cfg.voice;if('speechSynthesis' in window)speechSynthesis.cancel();store();render();sayLast()};
-$('call').onclick=()=>{if('speechSynthesis' in window)speechSynthesis.cancel();if(sugg)say(sugg.text);else sayLast()};
+$('fx').onclick=()=>{cfg.fx=!cfg.fx;if(!cfg.fx){ticking(0);if(eat1)eat1.stop()}else{sfx('kayu1');if(due&&mineNow())ticking((due-Date.now())/1000)}store();render()};
+$('voice').onclick=()=>{cfg.voice=!cfg.voice;hush();store();render();sayLast()};
+$('call').onclick=()=>{hush();if(sugg)say(sugg.text);else sayLast()};
 $('lang').onchange=e=>{cfg.lang=e.target.value;sugg=null;store();render()};
 const form=$('setup').querySelector('form');
 form.onchange=()=>$('sideset').hidden=form.mode.value==='0';
-$('new').onclick=()=>{form.mode.value=cfg.mode;form.side.value=cfg.side;form.onchange();$('setup').returnValue='';$('setup').showModal()};
-$('setup').onclose=()=>{if($('setup').returnValue!=='ok')return;cfg.mode=+form.mode.value;cfg.side=+form.side.value;if('speechSynthesis' in window)speechSynthesis.cancel();reset();store();next()};
+$('new').onclick=()=>{form.mode.value=cfg.mode;form.side.value=cfg.side;form.timer.checked=cfg.timer;form.onchange();$('setup').returnValue='';$('setup').showModal()};
+$('setup').onclose=()=>{if($('setup').returnValue!=='ok')return;cfg.mode=+form.mode.value;cfg.side=+form.side.value;cfg.timer=form.timer.checked;hush();reset();store();next()};
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=voiceNote;
+// ===== Main online lewat Supabase. Kunci di bawah memang kunci publik; data dijaga fungsi catur_* di server. =====
+const SB='https://okdckmorwoihndvzmhsx.supabase.co',KEY='sb_publishable_LUfyYbWQukN05lCYPsF5AQ_-9tsAMhJ';
+const uci=m=>E.sqn(m.f)+E.sqn(m.t)+['','','n','b','r','q'][m.pr];
+const unuci=u=>{const q=a=>'abcdefgh'.indexOf(a[0])+(a[1]-1)*16;return {f:q(u.slice(0,2)),t:q(u.slice(2,4)),pr:u[4]?'  nbrq'.indexOf(u[4]):0}};
+async function rpc(fn,args){
+  let r;const c=new AbortController(),k=setTimeout(()=>c.abort(),12000);
+  try{r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args),signal:c.signal});
+    const j=await r.json().catch(()=>({}));if(r.ok)return j;const m=j.message||'';throw Object.assign(new Error(m),{code:/^(ROOM_GONE|ROOM_FULL|BUSY|BAD_MOVE)$/.test(m)?m:'NET'})}
+  catch(e){throw e.code&&typeof e.code==='string'?e:Object.assign(new Error('net'),{code:'NET'})}finally{clearTimeout(k)}}
+const call=(fn,a)=>{const n=net;return rpc(fn,{p_code:n.code,p_token:n.token,...a}).then(st=>{if(net!==n)throw Object.assign(new Error('old'),{code:'OLD'});n.bad=false;return st})};
+function enter(st,token){
+  if(!solo)solo={mode:cfg.mode,side:cfg.side,moves:packed()};
+  store();shut();net={code:st.code,token,round:0,st:null,send:null,at:Date.now(),bad:false};
+  try{localStorage.setItem('catur-net',JSON.stringify({code:st.code,token}))}catch(e){}
+  hush();applyState(st);socket()}
+function shut(){if(net&&net.ws){const w=net.ws;net.ws=null;w.onclose=null;w.close()}net=null}
+function exit(){shut();try{localStorage.removeItem('catur-net')}catch(e){}hush();
+  const o=solo;solo=null;if(o){cfg.mode=o.mode;cfg.side=o.side}reset(o&&o.moves);store();next()}
+function applyState(st){
+  if(!net||net.st&&(st.round<net.round||st.round===net.round&&(st.moves.length<net.st.moves.length||net.st.ended&&!st.ended)))return; // jawaban lama yang telat datang
+  const firstTime=!net.st,was=net.st,joined=was&&!was.ready&&st.ready,again=was&&st.round!==net.round;net.at=Date.now();net.st=st;
+  const mv=st.moves.map(unuci);
+  if(firstTime||again||joined){net.round=st.round;net.send=null;cfg.mode=9;cfg.side=st.side==='w'?0:8;reset(mv);
+    if(joined||again){sfx('buka');if($('netdlg').open)$('netdlg').close()}}
+  else{
+    if(net.send&&mv.length>net.send.ply)net.send=null;
+    const same=game.slice(0,mv.length).every((g,i)=>uci(g.m)===st.moves[i]);
+    if(!same||!net.send&&game.length>mv.length){net.send=null;reset(mv)}
+    else while(game.length<mv.length){const m=find(mv[game.length]);if(!m){net.bad=true;break}commit(m,st.left)}}
+  if(st.ended&&!over){forced={why:st.ended,loser:st.loser==='w'?0:8};sel=-1;render();
+    if(!firstTime){hush();finish();later(()=>say(over),1.6)}}
+  if(!net.send&&(!due||Math.abs(due-Date.now()-st.left*1000)>1500))setClock(st.left);
+  render()}
+function flush(){const n=net;if(!n||!n.send||n.busy)return;n.busy=true;
+  call('catur_move',{p_round:n.round,p_ply:n.send.ply,p_move:n.send.move}).then(st=>{n.busy=false;n.send=null;applyState(st)})
+   .catch(e=>{n.busy=false;if(net!==n)return;if(e.code==='NET'){n.bad=true;render();setTimeout(()=>net===n&&flush(),2000)}else{n.send=null;n.st={...n.st,moves:[]};pull(true)}})}
+function pull(force){const n=net;if(!n||n.pulling||n.busy&&!force)return;n.pulling=true;n.at=Date.now();
+  call('catur_state',{}).then(st=>{n.pulling=false;applyState(st);if(n.more){n.more=false;pull()}})
+   .catch(e=>{n.pulling=false;if(net!==n)return;if(e.code==='ROOM_GONE'){exit();openNet(t().E.ROOM_GONE)}else{n.bad=true;render()}})}
+function socket(){ // kabar cepat "ada perubahan"; isinya tetap diambil lewat pull()
+  const n=net;if(!n||n.ws)return;let ws,beat;try{ws=new WebSocket(SB.replace('http','ws')+'/realtime/v1/websocket?apikey='+KEY+'&vsn=1.0.0')}catch(e){return}
+  n.ws=ws;n.live=false;let ref=0;const tp='realtime:catur:'+n.code,send=(topic,event,payload)=>ws.readyState===1&&ws.send(JSON.stringify({topic,event,payload,ref:String(++ref),join_ref:'1'}));
+  ws.onopen=()=>{send(tp,'phx_join',{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[],private:false}});beat=setInterval(()=>send('phoenix','heartbeat',{}),25000)};
+  ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}if(d.topic!==tp)return;
+    if(d.event==='phx_reply'&&d.payload.status==='ok'){n.live=true;pull()}else if(d.event==='broadcast'){if(n.pulling)n.more=true;else pull()}};
+  ws.onclose=()=>{clearInterval(beat);n.live=false;if(net===n){n.ws=null;setTimeout(()=>net===n&&socket(),4000)}}}
+setInterval(()=>{
+  if(due){showClock();if(Date.now()>due+(net?1300:0))timeUp()}
+  if(net&&!document.hidden&&!net.send&&Date.now()-net.at>(net.live?12000:2500))pull()},250);
+function netStatus(){const w=t(),st=net.st;if(!st.ready)return w.waiting(net.code);if(net.send)return net.bad?w.offline:w.sending;if(net.bad)return w.offline;
+  return (E.inCheck()?w.chk+' ':'')+(E.turn===cfg.side?w.mine:w.theirs(nameOf(E.turn)))}
+function netPanel(){const w=t(),st=net&&net.st;$('netbar').hidden=!st;for(const i of ['copy','again','resign','leave'])$(i).hidden=!st;if(!st)return;
+  const me=cfg.side,foe=nameOf(me^8);$('nethead').textContent=w.C[0]+': '+(st.white||'…')+(me?'':' ('+w.you+')')+'  ·  '+w.C[1]+': '+(st.black||'…')+(me?' ('+w.you+')':'');
+  $('netsub').textContent=!st.ready?'':over&&st.rematch?(st.rematch===st.side?w.wantme:w.wantfoe(foe)):st.foe_seen>45&&!over?w.gone(foe):'ID: '+net.code;
+  $('copy').hidden=st.ready;$('again').hidden=!over;$('again').disabled=st.rematch===st.side;$('resign').hidden=!st.ready||!!over}
+const pageLink=()=>location.href.split(/[?#]/)[0]+'?id='+net.code;
+async function copyText(x,b,done){
+  try{await navigator.clipboard.writeText(x)}catch(e){const a=document.createElement('textarea');a.value=x;(b.closest('dialog')||document.body).append(a);a.select();document.execCommand('copy');a.remove()}
+  b.textContent=done;setTimeout(()=>b.textContent=t()[b.dataset.t],1800)}
+function openNet(err,code){
+  const wait=!!(net&&net.st&&!net.st.ready);$('netstart').hidden=wait;$('netwait').hidden=!wait;if(wait)$('code').textContent=net.code;
+  $('neterr').hidden=!err;$('neterr').textContent=err||'';$('myname').value=cfg.name||'';if(code)$('joincode').value=code;
+  if(!$('netdlg').open)$('netdlg').showModal()}
+async function go(btn,f){btn.disabled=true;$('neterr').hidden=true;cfg.name=$('myname').value.trim();store();
+  try{const st=await f();enter(st,st.token);if(st.ready)$('netdlg').close();else openNet();history.replaceState(null,'',location.pathname)}
+  catch(e){$('neterr').textContent=t().E[e.code]||t().E.NET;$('neterr').hidden=false}btn.disabled=false}
+$('online').onclick=()=>openNet();$('netclose').onclick=()=>$('netdlg').close();
+$('makef').onsubmit=e=>{e.preventDefault();const f=e.target;go(e.submitter||f.querySelector('button'),()=>rpc('catur_create',{p_name:cfg.name,p_side:f.s.value,p_timer:f.t.checked?60:0}))};
+$('joinf').onsubmit=e=>{e.preventDefault();const m=$('joincode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');$('joincode').value=m;
+  if(!m){$('joincode').focus();return}go(e.submitter||e.target.querySelector('button'),()=>rpc('catur_join',{p_code:m,p_name:cfg.name}))};
+$('copyid').onclick=e=>copyText(net.code,e.target,t().copied);$('copy').onclick=e=>copyText(net.code,e.target,t().copied);
+$('sendlink').onclick=e=>{const x=t().share+net.code,u=pageLink();if(navigator.share)navigator.share({text:x,url:u}).catch(()=>{});else copyText(x+'\n'+u,e.target,t().linked)};
+$('resign').onclick=()=>{if(confirm(t().sureq))call('catur_end',{p_round:net.round,p_reason:'resign'}).then(applyState).catch(()=>{net&&(net.bad=true);render()})};
+$('again').onclick=()=>call('catur_rematch',{p_round:net.round}).then(applyState).catch(()=>{net&&(net.bad=true);render()});
+$('leave').onclick=()=>{const live=net.st.ready&&!over;if(live&&!confirm(t().sureleave))return;if(live)call('catur_end',{p_round:net.round,p_reason:'resign'}).catch(()=>{});exit()};
+
 let saved=null;try{saved=JSON.parse(localStorage.getItem('catur'))}catch(e){}
 if(saved&&saved.cfg)Object.assign(cfg,saved.cfg);
+if(cfg.mode===9)cfg.mode=1;
 reset(saved&&saved.moves);start3();next();
+if(audio()&&ac.state==='running'){opened=true;sfx('buka')}
+{ // lanjutkan permainan online yang belum selesai, atau buka undangan ?id=...
+  let mine=null;try{mine=JSON.parse(localStorage.getItem('catur-net'))}catch(e){}
+  const inv=(new URLSearchParams(location.search).get('id')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+  if(mine&&(!inv||inv===mine.code))rpc('catur_state',{p_code:mine.code,p_token:mine.token}).then(st=>enter(st,mine.token)).catch(e=>{if(e.code==='ROOM_GONE'){try{localStorage.removeItem('catur-net')}catch(_){}if(inv)openNet('',inv)}});
+  else if(inv)openNet('',inv);
+}
 </script>
 </body>
 </html>

@@ -200,7 +200,7 @@ export function create(host,{onTap,onFail}){
   const run=(m,d,f,end)=>{anims=anims.filter(a=>{if(a.m===m){a.f(1);a.end&&a.end();return false}return true});anims.push({m,d,f,end,t:0})};
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 
-  let lifted=null;
+  let lifted=null,fallen=null,later=0;
   function sync(b,o){
     if(o.flip!==flip||!sync.did){const d=o.flip?Math.PI:0;azT=d;if(!sync.did)az=d;flip=o.flip;letters(flip)}
     const gone=[],came=[];
@@ -216,6 +216,16 @@ export function create(host,{onTap,onFail}){
       else{m=mesh(w,s);if(!jump){m.scale.setScalar(.01);run(m,.25,t=>m.scale.setScalar(Math.max(.01,ease(t))))}}
       pieces.set(s,m)}
     for(const [,m] of gone)jump?men.remove(m):run(m,.42,t=>m.scale.setScalar(Math.max(.001,1-ease(Math.max(0,(t-.35)/.65)))),()=>men.remove(m));
+    // skakmat / kalah: raja yang kalah roboh
+    const dead=o.fall>=0?pieces.get(o.fall):null;
+    if(dead!==fallen){
+      if(fallen&&fallen.parent){anims=anims.filter(a=>a.m!==fallen||a.d!==.75);fallen.rotation.set(0,0,0);fallen.position.copy(pos([...pieces].find(p=>p[1]===fallen)?.[0]??0))}
+      fallen=dead;
+      if(dead){const p=pos(o.fall),r=.385,f=o.fall,see=flip?-1:1;
+        // roboh ke arah yang kosong; kalau terkepung, cukup miring
+        const way=[[0,see],[1,0],[-1,0],[0,-see]].map(([x,z])=>{const q=f+x-z*16;return {x,z,n:q&0x88?1:b[q]?9:((q+x-z*16)&0x88)||!b[q+x-z*16]?0:2}}).sort((u,v)=>u.n-v.n)[0];
+        const A=way.n>8?.24:1.66,ax=new THREE.Vector3(way.z,0,-way.x);later=setTimeout(()=>{if(fallen!==dead)return;
+        run(dead,.75,t=>{const a=A*(t<.72?Math.pow(t/.72,2.4):1-.07*Math.sin((t-.72)/.28*Math.PI));dead.quaternion.setFromAxisAngle(ax,a);const g=r*(1-Math.cos(a));dead.position.set(p.x+way.x*g,r*Math.sin(a),p.z+way.z*g)});wake()},450)}}
     // bidak terpilih terangkat
     const up=o.sel>=0?pieces.get(o.sel):null;
     if(up!==lifted){for(const [m,y] of [[lifted,0],[up,.22]])if(m&&!anims.some(a=>a.m===m)&&m.parent){const y0=m.position.y;run(m,.16,t=>m.position.y=y0+(y-y0)*ease(t))}lifted=up}
