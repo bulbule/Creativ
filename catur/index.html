@@ -69,14 +69,16 @@ button{cursor:pointer}
 .tv video{position:absolute;inset:-7%;width:114%;height:114%;object-fit:cover;display:block;filter:saturate(1.15) brightness(1.1)}
 .tv::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#fff5 0 9%,transparent 24%),radial-gradient(120% 120% at 50% 50%,transparent 62%,#0009)}
 .pijar{position:absolute;left:45.300%;top:84.300%;width:13%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;mix-blend-mode:screen;background:radial-gradient(#9fe0b066,#6fb6ff2b 42%,transparent 68%)}
-.awan{transition:filter 9s ease-in-out}
+.awan{transition:opacity 1.200s}
 #home[data-f=sore] .awan{filter:brightness(.74) sepia(1) hue-rotate(-46deg) saturate(2.300) brightness(1.12)}
 #home[data-f=malam] .awan{filter:brightness(.44) sepia(1) hue-rotate(188deg) saturate(1.900)}
 .jalan{left:23%;top:45.700%;width:13%}
 .awan{position:absolute;left:0;opacity:.92;pointer-events:none}
 .a1{top:3%;width:min(56vw,38dvh,330px)}.a2{top:21%;width:min(34vw,24dvh,190px)}.a3{top:11%;width:min(40vw,28dvh,230px);opacity:.7}
 #judul{position:absolute;z-index:2;left:0;right:0;top:calc(var(--top) + 3dvh);margin:0;display:grid;justify-items:center}
-#judul img{width:min(88vw,46dvh,520px);height:auto;display:block;filter:drop-shadow(0 10px 14px #06205a66)}
+#home{--lw:min(88vw,46dvh,520px)}
+#judul .logo{position:relative;display:block}
+#judul img{width:var(--lw);height:auto;display:block;filter:drop-shadow(0 10px 14px #06205a66)}
 #judul h1{margin:0}
 #slogan{margin:1.4dvh 0 0;padding:0 20px;max-width:min(92vw,25em);color:#fff;font-weight:600;font-size:clamp(1.05rem,min(4.700vw,2.900dvh),1.5rem);line-height:1.25;text-align:center;text-wrap:balance;-webkit-text-stroke:5px var(--navy);paint-order:stroke fill}
 #mulai{margin-top:4.500dvh;display:grid;justify-items:center;gap:12px}
@@ -93,8 +95,8 @@ button{cursor:pointer}
  .sinar{animation:putar 80s linear infinite,redup 6s ease-in-out infinite}@keyframes putar{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes redup{50%{opacity:.35}}
  .jalan{animation-delay:-2.1s!important;animation-duration:6.300s!important}
  .lamp{animation:lampu 4.600s linear infinite}@keyframes lampu{0%,46%,52%,100%{opacity:1}48%{opacity:.45}50%{opacity:.9}51%{opacity:.6}}
- #judul{animation:jatuh .95s cubic-bezier(.2,1.5,.45,1) both}@keyframes jatuh{0%{transform:translateY(-120%) rotate(-7deg)}100%{transform:none}}
- #judul img{animation:ayun 5s 1s ease-in-out infinite;transform-origin:50% 0}@keyframes ayun{0%,100%{transform:none}30%{transform:rotate(1.300deg) translateY(3px)}70%{transform:rotate(-1.300deg) translateY(3px)}}
+ #home.turun #judul{animation:jatuh .95s cubic-bezier(.2,1.5,.45,1) both}@keyframes jatuh{0%{transform:translateY(-120%) rotate(-7deg)}100%{transform:none}}
+ #judul .logo{animation:ayun 5s 1s ease-in-out infinite;transform-origin:50% 0}@keyframes ayun{0%,100%{transform:none}30%{transform:rotate(1.300deg) translateY(3px)}70%{transform:rotate(-1.300deg) translateY(3px)}}
  #mulai{animation:muncul .5s .65s cubic-bezier(.2,1.5,.45,1) both}@keyframes muncul{from{transform:scale(.4);opacity:0}}
 }
 
@@ -222,19 +224,47 @@ dialog .x{position:absolute;right:6px;top:5px;z-index:3;width:44px;height:44px;b
 #prob button{display:grid;place-items:center;border:0;border-radius:16px;background:#e6decd;padding:10px;font-weight:600}
 #prob svg{width:64px;height:64px}
 #party{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+/* opening: latar buram, logo di tengah, mengilap sekali, "Click here", lalu pindah ke tempatnya.
+   Buramnya gambar jadi yang tinggal dipudarkan, supaya ringan di HP (bukan filter blur langsung). */
+.buram{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.kilap,.kerlip{position:absolute;pointer-events:none;opacity:0}
+.kilap{inset:0;-webkit-mask:url(gambar/logo.webp) 0 0/100% 100%;mask:url(gambar/logo.webp) 0 0/100% 100%;background:linear-gradient(112deg,transparent 40%,#fff8 45%,#fff 49% 52%,#fff8 56%,transparent 61%) 100% 0/300% 100% no-repeat}
+.kerlip{right:0;top:-4%;width:36%;aspect-ratio:1;background:radial-gradient(closest-side,#fff 0 7%,#fff6 16%,transparent 38%),linear-gradient(#fff,#fff) 50%/100% 2px no-repeat,linear-gradient(#fff,#fff) 50%/2px 100% no-repeat;-webkit-mask:radial-gradient(closest-side,#000 10%,transparent);mask:radial-gradient(closest-side,#000 10%,transparent)}
+#ketuk{position:absolute;inset:0;z-index:3;width:100%;border:0;padding:0;background:none;color:#fff;visibility:hidden;opacity:0;-webkit-tap-highlight-color:transparent}
+#ketuk.pergi2{visibility:visible;opacity:0;transition:opacity .25s}
+#ketuk span{position:absolute;left:0;right:0;top:calc(45dvh + var(--lw)*.36 + 5dvh);font:400 clamp(1.5rem,min(7vw,5dvh),2.2rem)/1.2 Lilita,sans-serif;text-align:center;-webkit-text-stroke:7px var(--navy);paint-order:stroke fill}
+.opening .buram{opacity:1}
+.opening .awan{opacity:0}
+.opening #slogan,.opening #mulai{visibility:hidden;animation:none!important}
+.opening #ketuk{visibility:visible;opacity:1}
+.opening #judul h1{transform:translateY(calc(42dvh - var(--top) - var(--lw)*.3244)) scale(1.06)}
+@media(prefers-reduced-motion:no-preference){
+ .buram{transition:opacity 1.100s ease-in-out}
+ #home .pos{transition:scale 1.300s cubic-bezier(.5,0,.15,1);transform-origin:50.700% 80%}.opening .pos{scale:1.12}
+ #judul h1{transition:transform .95s cubic-bezier(.6,-.12,.2,1.08)}
+ .opening #judul .logo{animation:none}
+ .opening #judul h1,.opening #ketuk span{opacity:0}
+ .opening.siap #judul h1{animation:popup .75s .15s cubic-bezier(.2,1.7,.4,1) both}@keyframes popup{from{scale:.15;opacity:0}45%{opacity:1}to{scale:1;opacity:1}}
+ .opening.siap .kilap{animation:kilap 1s .95s ease-in-out both}@keyframes kilap{0%{opacity:1;background-position:100% 0}100%{opacity:1;background-position:0 0}}
+ .opening.siap .kerlip{animation:bling .8s 1.650s ease-out both}@keyframes bling{0%{opacity:0;transform:scale(.1) rotate(-30deg)}40%{opacity:1;transform:scale(1.2) rotate(10deg)}100%{opacity:0;transform:scale(.2) rotate(50deg)}}
+ .opening.siap #ketuk span{animation:tampil .4s 2.100s both,ajak 1.500s 2.500s ease-in-out infinite}@keyframes tampil{from{opacity:0}to{opacity:1}}@keyframes ajak{50%{transform:scale(1.09)}}
+ #slogan{animation:tampil .5s .6s both}
+}
+
 #banner{position:absolute;left:50%;top:50dvh;transform:translate(-50%,-50%);z-index:21;pointer-events:none;color:#fff;font:400 clamp(2.6rem,13vw,5.5rem)/1.020 Lilita,sans-serif;text-align:center;width:max-content;max-width:calc(100vw - 24px);-webkit-text-stroke:10px var(--navy);paint-order:stroke fill;filter:drop-shadow(0 6px 0 #0d1233)}
 @media(prefers-reduced-motion:no-preference){#banner{animation:menang .6s cubic-bezier(.2,1.7,.35,1)}@keyframes menang{from{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}}}
 </style>
 </head>
 <body>
-<section id="home" data-f="malam">
+<section id="home" class="opening" data-f="malam">
 <div class="pos">
 <div class="fase ada" data-f="malam"><img src="gambar/pos-malam.webp" alt=""><img class="kabur" src="gambar/pos-malam-kabur.webp" alt=""><i class="pijar"></i><div class="tv"><video id="tv" src="video/tv.mp4" muted autoplay loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video></div><i class="bulan" style="left:33.20%;top:34.07%"></i><i class="lamp" style="left:50.39%;top:76.72%"></i><i class="lamp jalan" style="left:23.48%;top:46.57%"></i><i class="menara" style="left:89.14%;top:43.67%"></i><i class="bintang" style="left:49.80%;top:35.40%;animation-delay:-0.0s"></i><i class="bintang" style="left:45.83%;top:28.62%;animation-delay:-1.4s"></i><i class="bintang" style="left:55.87%;top:29.07%;animation-delay:-2.7s"></i><i class="bintang" style="left:60.06%;top:25.08%;animation-delay:-4.1s"></i><i class="bintang" style="left:62.33%;top:44.57%;animation-delay:-0.5s"></i><i class="bintang" style="left:41.27%;top:20.69%;animation-delay:-1.9s"></i><i class="bintang" style="left:53.02%;top:21.76%;animation-delay:-3.2s"></i><i class="bintang" style="left:44.57%;top:50.10%;animation-delay:-4.6s"></i><i class="bintang" style="left:52.12%;top:52.11%;animation-delay:-1.0s"></i><i class="bintang" style="left:66.28%;top:34.75%;animation-delay:-2.3s"></i><i class="bintang" style="left:35.59%;top:52.34%;animation-delay:-3.7s"></i><i class="bintang" style="left:57.72%;top:37.16%;animation-delay:-0.1s"></i><i class="bintang" style="left:68.05%;top:37.27%;animation-delay:-1.4s"></i><i class="bintang" style="left:67.61%;top:23.96%;animation-delay:-2.8s"></i></div>
-</div>
+<img class="buram" src="gambar/pos-malam-buram.webp" alt=""></div>
 <img class="awan a3" src="gambar/awan2.webp" alt=""><img class="awan a1" src="gambar/awan1.webp" alt=""><img class="awan a2" src="gambar/awan2.webp" alt="">
-<div id="judul"><h1><img src="gambar/logo.webp" alt="Catur Ronda" width="900" height="584"></h1>
+<div id="judul"><h1><span class="logo"><img src="gambar/logo.webp" alt="Catur Ronda" width="900" height="584" fetchpriority="high"><i class="kilap"></i><i class="kerlip"></i></span></h1>
 <p id="slogan">Ronda bukan sembarang ronda, sekali main langsung trauma.</p>
 <div id="mulai"><button id="play" class="tbl" data-t="playbtn"></button><button id="resume" data-t="resume" hidden></button></div></div>
+<button id="ketuk"><span>Click here</span></button>
 </section>
 <main id="game" hidden>
 <div id="stage" role="img" hidden><p data-t="load"></p></div>
@@ -812,7 +842,12 @@ document.querySelectorAll('dialog').forEach(d=>d.id!=='pro'&&d.addEventListener(
 
 addEventListener('focusout',()=>setTimeout(()=>scrollTo(0,0),60)); // papan ketik HP suka menggeser layar
 // ----- layar awal, pilih karakter, pilih lawan -----
-function showGame(){if($('game').hidden){$('game').hidden=false;$('home').hidden=true;document.documentElement.dataset.layar='game';tv();for(const i of ['setup','menud'])if($(i).open)$(i).close();start3();if(lagu)music();if(!net||net.st)render()}}
+function tutupOpening(){ // logo pindah ke tempatnya; tombol transparan ditahan sebentar supaya ketukan ganda tidak kena Main
+  if(!$('home').classList.contains('opening'))return;$('home').classList.remove('opening','siap');const k=$('ketuk');k.classList.add('pergi2');setTimeout(()=>k.classList.remove('pergi2'),750)}
+$('ketuk').onclick=tutupOpening;
+addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&$('home').classList.contains('opening')){e.preventDefault();tutupOpening()}});
+{const l=document.querySelector('#judul img'),s=()=>$('home').classList.add('siap');Promise.race([l.decode(),new Promise(r=>setTimeout(r,3000))]).then(s,s)}
+function showGame(){tutupOpening();if($('game').hidden){$('home').classList.add('turun');$('game').hidden=false;$('home').hidden=true;document.documentElement.dataset.layar='game';tv();for(const i of ['setup','menud'])if($(i).open)$(i).close();start3();if(lagu)music();if(!net||net.st)render()}}
 function showHome(){clearEmot();cancel();hush();endParty();ticking(0);due=0;$('call').classList.add('pergi');$('game').hidden=true;$('home').hidden=false;document.documentElement.dataset.layar='awal';tv();if(lagu)music();$('resume').hidden=!game.length||!!over}
 function people(box,get,set,big){
   if(!box.children.length)for(const k of KUNCI){const b=document.createElement('button'),i=document.createElement('i');b.type='button';b.dataset.k=k;i.style.backgroundImage=`url(${pic(k)})`;b.append(i);if(big)b.append(ORANG[k]);else b.setAttribute('aria-label',ORANG[k]);
@@ -891,7 +926,7 @@ const pageLink=()=>location.href.split(/[?#]/)[0]+'?id='+net.code;
 async function copyText(x,b,done){
   try{await navigator.clipboard.writeText(x)}catch(e){const a=document.createElement('textarea');a.value=x;(b.closest('dialog')||document.body).append(a);a.select();document.execCommand('copy');a.remove()}
   b.textContent=done;setTimeout(()=>b.textContent=t()[b.dataset.t],1800)}
-function openNet(err,code){
+function openNet(err,code){tutupOpening();
   const wait=!!(net&&net.st&&!net.st.ready);$('netstart').hidden=wait;$('netwait').hidden=!wait;if(wait)$('code').textContent=net.code;
   people($('mes'),()=>cfg.me,k=>{pickMe(k);$('myname').placeholder=ORANG[k]});$('myname').placeholder=ORANG[cfg.me];$('neterr').hidden=!err;$('neterr').textContent=err||'';$('myname').value=cfg.name||'';if(code)$('joincode').value=code;
   if(!$('netdlg').open)$('netdlg').showModal()}
