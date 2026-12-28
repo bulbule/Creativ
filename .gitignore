@@ -10,3 +10,6 @@ kuesioner/*Malika*
 *.mov
 *.m4a
 video-editor/fonts/
+
+# suara game catur memang harus ikut
+!catur/suara/*.mp3
