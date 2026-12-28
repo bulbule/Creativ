@@ -1,0 +1,1 @@
+{"name":"papan3d","private":true,"type":"module","scripts":{"build":"node build.mjs"},"devDependencies":{"@pmndrs/assets":"1.7.0","esbuild":"0.28.2","three":"0.188.0"}}

@@ -5,17 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Catur Bersuara</title>
 <style>
-:root{--ink:#17242f;--mute:#4c5d6b;--page:#e9eef1;--card:#fff;--line:#c3cfd8;--light:#e3ebf0;--dark:#6f9ab8;--mark:#f4b942;--red:#c8371f;color-scheme:light}
+:root{--ink:#2c1a10;--mute:#66554a;--page:#f3f1ef;--card:#fff;--line:#d3cac3;--light:#f6f2ec;--dark:#b47a4c;--mark:#f4b942;--red:#c8371f;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{display:grid;gap:14px;max-width:1120px;margin:0 auto;padding:12px;grid-template-columns:minmax(0,1fr)}
 #call{display:block;width:100%;min-height:140px;text-align:left;background:var(--ink);color:#fff;border:0;border-radius:12px;padding:12px 16px}
-#who{display:block;font-size:1rem;color:#c5d3de}
+#who{display:block;font-size:1rem;color:#dccfc5}
 #name{display:block;font-size:clamp(1.55rem,6.4vw,2.3rem);font-weight:700;line-height:1.15;text-wrap:balance}
 #open{display:block;color:var(--mark);font-weight:600;margin-top:4px}
 #board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:min(100%,calc(100dvh - 40px));margin:0 auto;aspect-ratio:1;border:4px solid var(--ink);border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none}
-.sq{position:relative;border:0;border-radius:0;padding:0;min-width:0;min-height:0;aspect-ratio:1;background:var(--light);color:#33536b;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.sq.d{background:var(--dark);color:#0f2433}
+#stage{position:relative;width:100%;aspect-ratio:1/1.02;border-radius:12px;overflow:hidden;background:#24170f;user-select:none;-webkit-user-select:none}
+#stage canvas{position:absolute;inset:0;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#stage p{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#f0dfcf}
+[hidden]{display:none!important}
+.sq{position:relative;border:0;border-radius:0;padding:0;min-width:0;min-height:0;aspect-ratio:1;background:var(--light);color:#6b4022;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sq.d{background:var(--dark);color:#2c1a10}
 .sq.last{background:#f8dc97}.sq.d.last{background:#dfb352}
 .sq.sel{background:var(--mark)}
 .sq.chk{background:#ee8c78}
@@ -31,7 +35,7 @@ main{display:grid;gap:14px;max-width:1120px;margin:0 auto;padding:12px;grid-temp
 button,select{font:inherit;color:inherit}
 .btns button,dialog button{min-height:52px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600}
 .btns button:hover{border-color:var(--ink)}
-.btns button:disabled{color:#667682;background:transparent;cursor:default}
+.btns button:disabled{color:#75675d;background:transparent;cursor:default}
 button.main{background:var(--ink)!important;color:#fff;border-color:var(--ink)!important}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #warn{font-size:1rem;color:var(--mute);margin:10px 0 0}
@@ -40,13 +44,13 @@ h2{font-size:1.05rem;margin:18px 0 6px}
 #log{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:8px;max-height:340px;overflow:auto}
 #log li{display:grid;grid-template-columns:2.6em 1fr auto;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
 #log li:last-child{border:0}
-#log li.b{background:#f0f4f7}
+#log li.b{background:#f8f5f2}
 #log span:first-child,#log span:last-child{color:var(--mute);font-variant-numeric:tabular-nums}
 #log li.none{display:block;color:var(--mute)}
 .top{display:flex;justify-content:space-between;align-items:center}
 #lang{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:4px 8px}
 dialog{border:0;border-radius:12px;padding:20px;width:min(440px,calc(100vw - 24px));color:var(--ink)}
-dialog::backdrop{background:#17242fb3}
+dialog::backdrop{background:#2c1a10b3}
 dialog h2{margin:0 0 12px;font-size:1.35rem}
 fieldset{border:0;padding:0;margin:0 0 16px}
 legend{font-weight:600;padding:0;margin-bottom:4px}
@@ -57,7 +61,8 @@ dialog input{width:22px;height:22px;accent-color:var(--ink);margin:0}
 #pro svg{width:64px;height:64px}
 @media(min-width:900px){
  main{grid-template-columns:minmax(0,1fr) 380px;gap:14px 24px;padding:20px;align-content:start;grid-template-rows:auto auto 1fr}
- #board{grid-column:1;grid-row:1/4}
+ #board,#stage{grid-column:1;grid-row:1/4}
+ #stage{aspect-ratio:auto;height:calc(100dvh - 40px);min-height:480px;max-height:900px}
  .top,#call,.side{grid-column:2}
  #name{font-size:2rem}
 }
@@ -68,11 +73,13 @@ dialog input{width:22px;height:22px;accent-color:var(--ink);margin:0}
 <div class="top"><h1 data-t="title"></h1>
 <select id="lang" aria-label="Bahasa / Language"><option value="id">Indonesia</option><option value="en">English</option></select></div>
 <button id="call"><span id="who"></span><span id="name" aria-live="polite"></span><span id="open"></span></button>
+<div id="stage" role="img" hidden><p data-t="load"></p></div>
 <div id="board" role="group"></div>
 <div class="side">
 <p id="status" role="status"></p>
 <div class="btns">
 <button id="undo" data-t="undo"></button><button id="hint" data-t="hint"></button>
+<button id="d3"></button><button id="cam" data-t="cam"></button>
 <button id="voice"></button><button id="new" class="main" data-t="new"></button>
 </div>
 <p id="warn" hidden></p>
@@ -266,13 +273,13 @@ const OPEN=[
 ['f3 e5 g4 Qh4#','Mat Pandir',"Fool's Mate"],['e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#','Mat Tukang Cukur',"Scholar's Mate"],['e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7#','Mat Tukang Cukur',"Scholar's Mate"]
 ];
 const L={id:{title:'Catur Bersuara',undo:'Batalkan langkah',hint:'Minta saran',new:'Permainan baru',log:'Daftar langkah',opp:'Lawan',easy:'Komputer, mudah',mid:'Komputer, sedang',hard:'Komputer, sulit',two:'Dua orang, satu layar',
- play:'Main sebagai',sw:'Putih (jalan duluan)',sb:'Hitam',cancel:'Batal',start:'Mulai',pro:'Pion naik jadi apa?',von:'Suara: nyala',voff:'Suara: mati',
+ play:'Main sebagai',sw:'Putih (jalan duluan)',sb:'Hitam',cancel:'Batal',start:'Mulai',pro:'Pion naik jadi apa?',load:'Menyiapkan papan 3D…',cam:'Ganti sudut',d3:'Papan: 3D',d2:'Papan: datar',no3:'Papan 3D tidak bisa jalan di perangkat ini, jadi dipakai papan datar.',von:'Suara: nyala',voff:'Suara: mati',
  P:['','pion','kuda','gajah','benteng','menteri','raja'],C:['Putih','Hitam'],
  ready:'Siap main',first:'Ketuk bidak, lalu ketuk petak tujuannya.',none:'Belum ada langkah.',turn:c=>'Giliran '+c+'.',think:'Komputer sedang berpikir…',
  chk:'Raja kena skak!',mate:c=>'Skakmat. '+c+' menang.',stale:'Seri: buntu (pat), tidak ada langkah.',rep:'Seri: posisi yang sama muncul tiga kali.',fifty:'Seri: 50 langkah tanpa makan atau gerak pion.',ins:'Seri: bidak tidak cukup untuk skakmat.',
  num:(n,c)=>'Langkah '+n+', '+c,sug:'Saran',nov:'Suara Bahasa Indonesia tidak ada di perangkat ini. Nama langkah tetap tampil sebagai tulisan.',empty:'kosong',board:'Papan catur'},
 en:{title:'Talking Chess',undo:'Take back',hint:'Suggest a move',new:'New game',log:'Moves so far',opp:'Opponent',easy:'Computer, easy',mid:'Computer, medium',hard:'Computer, hard',two:'Two players, one screen',
- play:'Play as',sw:'White (moves first)',sb:'Black',cancel:'Cancel',start:'Start',pro:'Promote the pawn to?',von:'Voice: on',voff:'Voice: off',
+ play:'Play as',sw:'White (moves first)',sb:'Black',cancel:'Cancel',start:'Start',pro:'Promote the pawn to?',load:'Setting up the 3D board…',cam:'Change angle',d3:'Board: 3D',d2:'Board: flat',no3:'The 3D board cannot run on this device, so the flat board is used.',von:'Voice: on',voff:'Voice: off',
  P:['','pawn','knight','bishop','rook','queen','king'],C:['White','Black'],
  ready:'Ready to play',first:'Tap a piece, then tap where it should go.',none:'No moves yet.',turn:c=>c+' to move.',think:'The computer is thinking…',
  chk:'The king is in check!',mate:c=>'Checkmate. '+c+' wins.',stale:'Draw: stalemate, no legal move.',rep:'Draw: the same position came up three times.',fifty:'Draw: 50 moves without a capture or pawn move.',ins:'Draw: not enough pieces to checkmate.',
@@ -286,10 +293,10 @@ const SHAPE=[0,
  '<path d="M11 8h6v4h3V8h5v4h3V8h6v9l-4 3 1.500 15h-18L15 20l-4-3z"/><path class="l" d="M15 20h15"/>',
  '<path d="M8 13l6 8 1.500-12 4.500 11 2.500-13 2.500 13 4.500-11L31 21l6-8-4 22H12z"/><circle cx="8" cy="12" r="2.300"/><circle cx="15.500" cy="8" r="2.300"/><circle cx="22.500" cy="6" r="2.300"/><circle cx="29.500" cy="8" r="2.300"/><circle cx="37" cy="12" r="2.300"/>',
  '<path d="M22.500 15c3-4 14-4 14 4 0 6-6 9-7 16h-14c-1-7-7-10-7-16 0-8 11-8 14-4z"/><path d="M21 3h3v3h3v3h-3v5h-3V9h-3V6h3z"/><path class="l" d="M22.500 16v14"/>'];
-const svg=p=>{const k=p&8,f=k?'#17242f':'#fff',s=k?'#fff':'#17242f';
+const svg=p=>{const k=p&8,f=k?'#3a1f10':'#fff',s=k?'#fff':'#2c1a10';
  return `<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${f}" stroke="${s}" stroke-width="${k?1.1:1.7}" stroke-linejoin="round">${SHAPE[p&7].replace(/class="e"/g,`fill="${s}" stroke="none"`).replace(/class="l"/g,`fill="none" stroke-width="1.700"`)}<rect x="10" y="35" width="25" height="5.500" rx="2"/></g></svg>`};
 
-let cfg={lang:'id',voice:true,mode:1,side:0},game=[],sel=-1,sugg=null,thinking=0,over='';
+let cfg={lang:'id',voice:true,mode:1,side:0,d3:true},game=[],sel=-1,sugg=null,thinking=0,over='';
 // game: {m,fen (sesudah),key,san,info}
 const t=()=>L[cfg.lang];
 function store(){try{localStorage.setItem('catur',JSON.stringify({cfg,moves:game.map(g=>[g.m.f,g.m.t,g.m.pr])}))}catch(e){}}
@@ -331,7 +338,8 @@ function sayLast(){const g=game[game.length-1];if(!g)return;
   if(over&&!g.info.mate)say(over);}
 function voiceNote(){
   const has='speechSynthesis' in window,n=has?speechSynthesis.getVoices().length:0;
-  $('warn').hidden=!cfg.voice||(has&&(!n||!!pickVoice()));$('warn').textContent=t().nov}
+  $('warn').hidden=!cfg.voice||(has&&(!n||!!pickVoice()));$('warn').textContent=t().nov;
+  if(fail3&&cfg.d3){$('warn').textContent=t().no3+($('warn').hidden?'':' '+t().nov);$('warn').hidden=false}}
 
 function result(){
   const c=t().C;if(!E.moves().length)return E.inCheck()?t().mate(c[(E.turn^8)>>3]):t().stale;
@@ -352,7 +360,22 @@ function draw(){
     c.className='sq'+(((s>>4)+s)&1?'':' d')+(lm&&(lm.f===s||lm.t===s)?' last':'')+(s===chk?' chk':'')+(s===sel||(sugg&&(sugg.f===s||sugg.t===s))?' sel':'')+(go?' go'+(p?' full':''):'');
     c.innerHTML=(p?svg(p):'')+(i%8===0?`<i class="r">${(s>>4)+1}</i>`:'')+(i>55?`<i class="f">${'abcdefgh'[s&15]}</i>`:'');
     c.setAttribute('aria-label',E.sqn(s)+', '+(p?w.P[p&7]+' '+w.C[p>>3].toLowerCase():w.empty))});
+  if(P3)P3.sync(E.b,{sel,chk,flip:!!flip(),last:lm?[lm.f,lm.t]:[],go:legal.map(m=>m.t),sugg:sugg?[sugg.f,sugg.t]:[]});
 }
+// ----- papan 3D (lib/papan3d.js); kalau gagal, papan datar tetap jalan -----
+let P3=null,load3=null,fail3=false,wait3=false;
+function show3(){const on=cfg.d3&&!fail3,s3=on&&(P3||!wait3);$('stage').hidden=!s3;$('board').hidden=s3;
+  $('d3').textContent=on?t().d3:t().d2;$('d3').disabled=fail3;$('cam').disabled=!(on&&P3);$('stage').setAttribute('aria-label',t().board)}
+function no3(){fail3=true;P3=null;render()}
+function start3(){
+  if(!cfg.d3||load3)return;
+  setTimeout(()=>{if(!P3){wait3=true;show3()}},3000); // internet lambat: main dulu di papan datar
+  load3=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/papan3d.js';s.onload=ok;s.onerror=no;document.head.append(s)})
+   .then(()=>{const a=Papan3D.create($('stage'),{onTap:tap3,onFail:no3});return a.go.then(()=>{P3=a;$('stage').querySelector('p').hidden=true;render()})}).catch(no3)}
+function tap3({ps,sq,mid}){ // ps = bidak yang kena, sq = petak di bawah jari, mid = kena tengah petak
+  const go=sel>=0?E.moves().filter(m=>m.f===sel).map(m=>m.t):[],own=ps>=0&&(E.b[ps]&8)===E.turn;
+  const s=mid&&go.includes(sq)?sq:go.includes(ps)||own?ps:go.includes(sq)||ps<0?sq:ps;
+  if(s>=0)tap(s);else if(sel>=0){sel=-1;render()}}
 function render(){
   const w=t();document.documentElement.lang=cfg.lang;document.title=w.title;$('lang').value=cfg.lang;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=w[e.dataset.t]);
@@ -368,7 +391,7 @@ function render(){
   $('hint').disabled=!!over||!human()||!!thinking;
   $('log').replaceChildren(...(game.length?game.map((x,i)=>{const li=document.createElement('li');li.className=i%2?'b':'';
     for(const s of [i%2?'':(i/2+1)+'.',moveName(x.info),x.san]){const e=document.createElement('span');e.textContent=s;li.append(e)}return li}).reverse():[Object.assign(document.createElement('li'),{className:'none',textContent:w.none})]));
-  voiceNote()}
+  show3();voiceNote()}
 
 // ----- komputer -----
 let worker=null,job=0;
@@ -413,6 +436,8 @@ function reset(moves){cancel();E.load(START);K0=E.key();game=[];sel=-1;sugg=null
   for(const [f,to,pr] of moves||[]){const m=find({f,t:to,pr});if(!m)break;play(m)}over='';render()}
 $('undo').onclick=()=>{cancel();if(!game.length)return;do{game.pop();E.unmake()}while(game.length&&!human());sel=-1;sugg=null;if('speechSynthesis' in window)speechSynthesis.cancel();store();render();next()};
 $('hint').onclick=()=>{ask(3,m=>{m=find(m);if(!m)return;const g=game.length;play(m);const text=moveName(game[g].info);game.pop();E.unmake();sel=-1;sugg={f:m.f,t:m.t,text};render();say(t().sug+': '+text)});render()};
+$('d3').onclick=()=>{cfg.d3=!cfg.d3;store();start3();render()};
+$('cam').onclick=()=>P3&&P3.nextView();
 $('voice').onclick=()=>{cfg.voice=!cfg.voice;if('speechSynthesis' in window)speechSynthesis.cancel();store();render();sayLast()};
 $('call').onclick=()=>{if('speechSynthesis' in window)speechSynthesis.cancel();if(sugg)say(sugg.text);else sayLast()};
 $('lang').onchange=e=>{cfg.lang=e.target.value;sugg=null;store();render()};
@@ -423,7 +448,7 @@ $('setup').onclose=()=>{if($('setup').returnValue!=='ok')return;cfg.mode=+form.m
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=voiceNote;
 let saved=null;try{saved=JSON.parse(localStorage.getItem('catur'))}catch(e){}
 if(saved&&saved.cfg)Object.assign(cfg,saved.cfg);
-reset(saved&&saved.moves);next();
+reset(saved&&saved.moves);start3();next();
 </script>
 </body>
 </html>
