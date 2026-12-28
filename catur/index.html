@@ -734,12 +734,12 @@ function applyState(st){
   if(!net||net.st&&(st.round<net.round||st.round===net.round&&(st.moves.length<net.st.moves.length||net.st.ended&&!st.ended)))return; // jawaban lama yang telat datang
   const firstTime=!net.st,was=net.st,joined=was&&!was.ready&&st.ready,again=was&&st.round!==net.round;net.at=Date.now();net.st=st;
   const mv=st.moves.map(unuci);
-  if(firstTime||again||joined){net.round=st.round;net.send=null;cfg.mode=9;cfg.side=st.side==='w'?0:8;reset(mv);
+  if(firstTime||again||joined){net.round=st.round;net.send=null;cfg.mode=9;cfg.side=st.side==='w'?0:8;reset(mv.map(m=>[m.f,m.t,m.pr]));
     if(joined||again){sfx('buka');if($('netdlg').open)$('netdlg').close()}}
   else{
     if(net.send&&mv.length>net.send.ply)net.send=null;
     const same=game.slice(0,mv.length).every((g,i)=>uci(g.m)===st.moves[i]);
-    if(!same||!net.send&&game.length>mv.length){net.send=null;reset(mv)}
+    if(!same||!net.send&&game.length>mv.length){net.send=null;reset(mv.map(m=>[m.f,m.t,m.pr]))}
     else while(game.length<mv.length){const m=find(mv[game.length]);if(!m){net.bad=true;break}commit(m,st.left)}}
   if(st.ended&&!over){forced={why:st.ended,loser:st.loser==='w'?0:8};sel=-1;render();
     if(!firstTime){hush();finish();later(()=>say(over),1.6)}}
