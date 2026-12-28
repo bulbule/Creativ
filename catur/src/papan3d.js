@@ -189,9 +189,10 @@ export function create(host,{onTap,onFail,pic}){
   // ---------- bidak ----------
   const GEO=shapes(),MAT=[varnish('white'),varnish('brown')],pieces=new Map(),men=new THREE.Group();root.add(men);
   const pos=s=>new THREE.Vector3((s&15)-3.5,0,3.5-(s>>4));
+  const face=(m,code,s)=>{m.rotation.y=(code&7)===2?(code>>3?-1:1)*Math.PI/2+((s&15)<4?-.62:.62)*(code>>3?-1:1):(code&7)===3?(code>>3?Math.PI:0)+.5:(code&7)===6?0:(s*2.4)%6.28;};
   function mesh(code,s){const m=new THREE.Mesh(GEO[code&7],MAT[code>>3]);m.castShadow=m.receiveShadow=true;m.userData.code=code;
     // kuda menyerong supaya profilnya kelihatan; bidak lain diputar acak supaya seratnya beda-beda
-    m.rotation.y=(code&7)===2?(code>>3?-1:1)*Math.PI/2+((s&15)<4?-.62:.62)*(code>>3?-1:1):(code&7)===3?(code>>3?Math.PI:0)+.5:(code&7)===6?0:(s*2.4)%6.28;
+    face(m,code,s);
     m.position.copy(pos(s));men.add(m);return m}
 
   // ---------- kamera ----------
@@ -237,7 +238,11 @@ export function create(host,{onTap,onFail,pic}){
     const k=still.matches?1:1-Math.exp(-dt*9);
     if(Math.abs(azT-az)>.0008){az+=(azT-az)*k;busy=true}else az=azT;
     anims=anims.filter(a=>{a.t=still.matches?1:Math.min(1,a.t+dt/a.d);a.f(a.t);if(a.t>=1){a.end&&a.end();return false}return true});
+    if(!busy&&!anims.length)rapi();
     render();if(busy||anims.length)wake()}
+  // jaring pengaman: begitu semua animasi selesai, pastikan yang tampil persis sama dengan isi papan
+  function rapi(){const ada=new Set(pieces.values());for(const m of [...men.children])if(!ada.has(m))men.remove(m);
+    for(const [s,m] of pieces){if(m.parent!==men)men.add(m);m.scale.setScalar(1);m.geometry=GEO[m.userData.code&7];if(m!==fallen){const p=pos(s);m.position.set(p.x,m===lifted?.22:0,p.z)}}}
   const run=(m,d,f,end)=>{anims=anims.filter(a=>{if(a.m===m){a.f(1);a.end&&a.end();return false}return true});anims.push({m,d,f,end,t:0})};
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 
@@ -251,10 +256,14 @@ export function create(host,{onTap,onFail,pic}){
     for(const [s,w] of came){
       let i=gone.findIndex(g=>g[1].userData.code===w),pro=0;
       if(i<0&&!jump){ // promosi (atau dibatalkan)
-        i=gone.findIndex(g=>g[1].userData.code>>3===w>>3&&((g[1].userData.code&7)===1||(w&7)===1));pro=i>=0}
+        // harus benar-benar promosi: pion di baris sebelum akhir <-> perwira di baris akhir, kolom sama atau sebelah
+        const ujung=w>>3?0:7,dekat=w>>3?1:6;
+        i=gone.findIndex(([q,g])=>{const c=g.userData.code;if(c>>3!==w>>3||Math.abs((q&15)-(s&15))>1)return false;
+          return (c&7)===1&&(w&7)!==1?q>>4===dekat&&s>>4===ujung:(w&7)===1&&(c&7)!==1&&s>>4===dekat&&q>>4===ujung});pro=i>=0}
       const to=pos(s);let m;
       if(i>=0){m=gone.splice(i,1)[0][1];const from=m.position.clone(),far=from.distanceTo(to),hop=(w&7)===2?1.25:.28;
-        run(m,jump?.5:.38+far*.035,t=>{const e=ease(t);m.position.lerpVectors(from,to,e);m.position.y+=Math.sin(Math.PI*e)*hop},pro?()=>{men.remove(m);if(pieces.get(s)===m)pieces.set(s,mesh(w,s));wake()}:null)}
+        run(m,jump?.5:.38+far*.035,t=>{const e=ease(t);m.position.lerpVectors(from,to,e);m.position.y+=Math.sin(Math.PI*e)*hop},pro?()=>{m.geometry=GEO[w&7];face(m,w,s);wake()}:null);if(pro)m.userData.code=w // bidaknya tetap sama, bentuknya saja yang diganti
+       }
       else{m=mesh(w,s);if(!jump){m.scale.setScalar(.01);run(m,.25,t=>m.scale.setScalar(Math.max(.01,ease(t))))}}
       pieces.set(s,m)}
     if(!jump&&came.length){let q=came.find(c=>(c[1]&7)!==4)||came[0];const p=pos(q[0]);reach(org[(q[1]>>3===1)===flip?0:1],flip?-p.x:p.x,flip?-p.z:p.z)}

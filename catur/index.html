@@ -651,7 +651,7 @@ function no3(){fail3=true;P3=null;render()}
 function start3(){
   if(!cfg.d3||load3)return;
   setTimeout(()=>{if(!P3){wait3=true;show3()}},3000); // internet lambat: main dulu di papan datar
-  load3=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/papan3d.js';s.onload=ok;s.onerror=no;document.head.append(s)})
+  load3=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/papan3d.js?v=2';s.onload=ok;s.onerror=no;document.head.append(s)})
    .then(()=>{const a=Papan3D.create($('stage'),{pic,onTap:tap3,onFail:no3});return a.go.then(()=>{P3=a;$('stage').querySelector('p').hidden=true;render()})}).catch(no3)}
 function tap3({ps,sq,mid}){ // ps = bidak yang kena, sq = petak di bawah jari, mid = kena tengah petak
   const go=sel>=0?E.moves().filter(m=>m.f===sel).map(m=>m.t):[],own=ps>=0&&(E.b[ps]&8)===E.turn;
