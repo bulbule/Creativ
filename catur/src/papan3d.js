@@ -85,13 +85,13 @@ function shapes(){
   return G}
 
 const RAD=[0,.31,.36,.345,.355,.375,.385];
-export function create(host,{onTap,onFail}){
+export function create(host,{onTap,onFail,pic}){
   const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
   const el=renderer.domElement;host.append(el);
   const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.5,80);
-  scene.background=new THREE.Color('#2a1b12');
+  scene.background=new THREE.Color('#14261d');
 
   // cahaya utama searah jendela di HDRI + HDRI untuk isi dan pantulan
   const sun=new THREE.DirectionalLight('#ffdcb0',5.2);const SUN=new THREE.Vector3(-6.5,9,-3.6),UP=new THREE.Vector3(0,1,0);sun.castShadow=true;
@@ -101,9 +101,48 @@ export function create(host,{onTap,onFail}){
   // ---------- papan ----------
   const root=new THREE.Group();scene.add(root); // y=0 = permukaan papan
   const frame=new THREE.Mesh(new RoundedBoxGeometry(9.3,.5,9.3,5,.09),varnish('frame'));frame.position.y=-.262;frame.castShadow=frame.receiveShadow=true;root.add(frame);
-  const table=new THREE.Mesh(new THREE.CircleGeometry(40,64),varnish('table',{clearcoat:.55,clearcoatRoughness:.28,roughness:.6}));
-  table.rotation.x=-Math.PI/2;table.position.y=-.51;table.receiveShadow=true;root.add(table);
-  scene.fog=new THREE.Fog('#2a1b12',17,38);
+  // meja bundar, lantai tegel, orang, dan kopi: ikut arah pandang, jadi komposisinya selalu sama
+  const seat=new THREE.Group();root.add(seat);const R=7.3;
+  const table=new THREE.Mesh(new THREE.CircleGeometry(R,96),varnish('table',{clearcoat:.6,clearcoatRoughness:.25,roughness:.55}));
+  table.rotation.x=-Math.PI/2;table.position.y=-.51;table.receiveShadow=true;seat.add(table);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(R,.2,18,120),new THREE.MeshPhysicalMaterial({color:'#3a1c0c',roughness:.4,clearcoat:1,clearcoatRoughness:.12}));
+  rim.rotation.x=-Math.PI/2;rim.position.y=-.6;rim.castShadow=false;seat.add(rim);
+  const flat=(tex,w,h,o={})=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,toneMapped:false,...o}));m.rotation.x=-Math.PI/2;return m};
+  const cnv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;return x};
+  const tile=cnv(512,512,(c)=>{ // tegel kunci hijau
+    for(let i=0;i<4;i++){const x=i%2*256,y=(i>>1)*256;c.fillStyle=(i===0||i===3)?'#2f5a45':'#2a523e';c.fillRect(x,y,256,256);
+      c.save();c.translate(x+128,y+128);c.fillStyle='#c9b98a';c.globalAlpha=.2;
+      for(let k=0;k<4;k++){c.rotate(Math.PI/2);c.beginPath();c.moveTo(0,-14);c.quadraticCurveTo(38,-44,0,-84);c.quadraticCurveTo(-38,-44,0,-14);c.fill();c.beginPath();c.arc(-128,-128,46,0,Math.PI/2);c.arc(-128,-128,34,Math.PI/2,0,true);c.fill()}
+      c.globalAlpha=1;c.restore();c.strokeStyle='#1a3428';c.lineWidth=5;c.strokeRect(x,y,256,256)}});
+  tile.wrapS=tile.wrapT=THREE.RepeatWrapping;tile.repeat.set(12,12);
+  const floor=flat(tile,72,72);floor.position.y=-4.2;seat.add(floor);
+  const soft=(a,b)=>cnv(256,256,c=>{const g=c.createRadialGradient(128,128,a,128,128,128);g.addColorStop(0,b);g.addColorStop(1,'rgba(6,14,10,0)');c.fillStyle=g;c.fillRect(0,0,256,256)});
+  const under=flat(soft(78,'rgba(6,14,10,.8)'),25,25,{transparent:true,depthWrite:false});under.position.set(.9,-4.1,.9);seat.add(under);
+  const vig=flat(cnv(256,256,c=>{const g=c.createRadialGradient(128,128,34,128,128,128);g.addColorStop(0,'rgba(6,14,10,0)');g.addColorStop(1,'rgba(6,14,10,.88)');c.fillStyle=g;c.fillRect(0,0,256,256)}),72,72,{transparent:true,depthWrite:false});vig.position.y=-4.05;seat.add(vig);
+  // kopi hitam dan gorengan
+  const glassM=new THREE.MeshPhysicalMaterial({color:'#fff',transparent:true,opacity:.28,roughness:.05,clearcoat:1,side:THREE.DoubleSide,depthWrite:false}),coffeeM=new THREE.MeshPhysicalMaterial({color:'#1b0a04',roughness:.12,clearcoat:1}),dishM=new THREE.MeshPhysicalMaterial({color:'#c4baa8',roughness:.3,clearcoat:1});
+  const lat=(p,m,q=48)=>{const o=new THREE.Mesh(new THREE.LatheGeometry(p.map(a=>V2(...a)),q),m);o.castShadow=o.receiveShadow=true;return o};
+  const solid=[];
+  for(const [x,z] of [[4.35,-5.35],[-4.35,5.15]]){const g=new THREE.Group();g.position.set(x,-.5,z);
+    g.add(lat([[0,.02],[.3,.02],[.56,.09],[.6,.12],[.56,.13],[.3,.06],[0,.06]],dishM));const k=lat([[0,.08],[.27,.08],[.34,.62],[0,.62]],coffeeM);g.add(k);
+    const w=lat([[.29,.06],[.3,.08],[.4,.86],[.37,.86],[.28,.1]],glassM);w.castShadow=false;w.renderOrder=3;g.add(w);seat.add(g)}
+  {const g=new THREE.Group();g.position.set(6.05,-.5,.7);g.add(lat([[0,.02],[.45,.02],[.82,.12],[.86,.15],[.8,.16],[.42,.06],[0,.06]],dishM));
+    const fry=new THREE.MeshPhysicalMaterial({color:'#b5651d',roughness:.62,clearcoat:.35,clearcoatRoughness:.4});
+    [[-.22,.2,-.1,.4],[.2,.2,.12,.9],[-.02,.2,.34,-.5],[.04,.4,.02,1.9]].forEach(([x,y,z,r])=>{const m=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.5,8,18).rotateZ(Math.PI/2).scale(1,.75,1),fry);m.position.set(x,y,z);m.rotation.y=r;m.castShadow=m.receiveShadow=true;g.add(m)});seat.add(g)}
+  // orang: gambar 2D rebah di meja. Karena benar-benar ada di ruang 3D, bidak bisa menutupi tangan dan sebaliknya
+  const S=7.2,TL=new THREE.TextureLoader(),cache=new Map();
+  const loadPic=k=>{if(!cache.has(k))cache.set(k,TL.loadAsync(pic(k)).then(x=>{x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;
+      const sh=cnv(200,200,c=>{c.shadowColor='#000';c.shadowBlur=9;c.shadowOffsetX=400;c.drawImage(x.image,-400+14,14,172,172)});return {x,sh}}).catch(()=>null));return cache.get(k)};
+  const org=[1,-1].map(d=>{ // 1 = dekat (bawah layar), -1 = seberang
+    const hinge=new THREE.Group(),turn=new THREE.Group();turn.rotation.y=d>0?Math.PI:0;hinge.position.set(0,.03,-4.62);hinge.rotation.x=d>0?.05:.16;turn.add(hinge);seat.add(turn);
+    const b=flat(null,S,S,{transparent:true,depthWrite:false});b.position.set(0,0,-S/2+.05);b.renderOrder=2;b.visible=false;hinge.add(b);
+    const sh=flat(null,S*200/172,S*200/172,{transparent:true,depthWrite:false,opacity:.5});sh.position.set(d*-.32,-.5,-4.62-S/2-.05*d);sh.renderOrder=1;sh.visible=false;turn.add(sh);
+    return {d,hinge,b,sh,k:null}});
+  function sit(o,k){if(o.k===k)return;o.k=k;if(!k){o.b.visible=o.sh.visible=false;wake();return}
+    loadPic(k).then(r=>{if(o.k!==k||!r)return;o.b.material.map=r.x;o.sh.material.map=r.sh;o.b.material.needsUpdate=o.sh.material.needsUpdate=true;o.b.visible=o.sh.visible=true;wake()})}
+  function reach(o,x,z){ // condong ke arah bidak yang dipegang
+    const dx=THREE.MathUtils.clamp(x*.34,-1,1)*-o.d,dz=.35+.5*THREE.MathUtils.clamp((o.d*4-z)/8*o.d,0,1);
+    run(o.hinge,.75,t=>{const s=Math.sin(Math.PI*Math.min(1,t))**.8||0;o.hinge.position.set(dx*s,.03+.1*s,-4.62+dz*s);o.sh.position.x=o.d*-.32+dx*s})}
 
   const mark=new Uint8Array(64*4),markTex=new THREE.DataTexture(mark,8,8);markTex.magFilter=markTex.minFilter=THREE.NearestFilter;
   const refl=new THREE.WebGLRenderTarget(512,512,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
@@ -156,18 +195,20 @@ export function create(host,{onTap,onFail}){
     m.position.copy(pos(s));men.add(m);return m}
 
   // ---------- kamera ----------
-  const VIEW=[{e:1.13},{e:1.47},{e:.52}];let view=0,az=0,elv=VIEW[0].e,azT=0,elT=elv,flip=false,W=0,H=0;
+  const elv=1.15;let az=0,azT=0,flip=false,W=0,H=0,zoom=1,panX=0,panY=0;
   const look=new THREE.Vector3();
   function frameCam(){
     // lampu dan HDRI ikut arah pandang, seperti memutar papan di bawah lampu yang sama
-    scene.environmentRotation.y=api.rot+az;sun.position.copy(SUN).applyAxisAngle(UP,az);
+    scene.environmentRotation.y=api.rot+az;sun.position.copy(SUN).applyAxisAngle(UP,az);seat.rotation.y=az;
     const e=elv,dir=new THREE.Vector3(Math.sin(az)*Math.cos(e),Math.sin(e),Math.cos(az)*Math.cos(e));
-    const pts=[];for(const x of [-4.68,4.68])for(const z of [-4.68,4.68])pts.push(new THREE.Vector3(x,-.3,z));for(const x of [-3.9,3.9])for(const z of [-3.9,3.9])pts.push(new THREE.Vector3(x,1.3,z));
+    const pts=[],c0=Math.cos(az),s0=Math.sin(az),add=(x,y,z)=>pts.push(new THREE.Vector3(x*c0+z*s0,y,z*c0-x*s0));
+    for(const x of [-4.8,4.8])for(const z of [-4.68,4.68])add(x,-.1,z);add(0,0,-8.7);add(0,0,8.5);
     look.set(0,.2,0);let lo=8,hi=70;const t=new THREE.Vector3();
     const box=d=>{cam.position.copy(look).addScaledVector(dir,d);cam.lookAt(look);cam.updateMatrixWorld();let a=9,b=-9,c=0;for(const p of pts){t.copy(p).project(cam);a=Math.min(a,t.y);b=Math.max(b,t.y);c=Math.max(c,Math.abs(t.x))}return [a,b,c]};
     cam.clearViewOffset();let sh=0;
     for(let i=0;i<22;i++){const d=(lo+hi)/2,[a,b,c]=box(d);if(Math.max((b-a)/2,c)>.985)lo=d;else hi=d;sh=(a+b)/2}
-    box(hi);const [a,b]=box(hi);sh=(a+b)/2;scene.fog.near=hi+6;scene.fog.far=hi+26;cam.setViewOffset(W,H,0,-sh*H/2,W,H);cam.updateMatrixWorld()}
+    box(hi);const [a,b]=box(hi);sh=(a+b)/2;const w=W/zoom,h=H/zoom;panX=THREE.MathUtils.clamp(panX,-(W-w)/2,(W-w)/2);panY=THREE.MathUtils.clamp(panY,-(H-h)/2,(H-h)/2);
+    cam.setViewOffset(W,H,(W-w)/2+panX,(H-h)/2+panY-sh*H/2,w,h);cam.updateMatrixWorld()}
 
   // pantulan papan: kamera dicerminkan ke bawah permukaan
   const mc=new THREE.PerspectiveCamera(),clip=[new THREE.Plane(new THREE.Vector3(0,1,0),.0)];
@@ -176,7 +217,7 @@ export function create(host,{onTap,onFail}){
     mc.matrixAutoUpdate=false;mc.projectionMatrix.copy(cam.projectionMatrix);mc.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
     // cermin y pada dunia: render dunia yang dibalik dengan kamera asli
     men.scale.y=-1;men.updateMatrixWorld(true);
-    const bg=scene.background,fog=scene.fog,vis=[frame,table,plate,deco];scene.background=null;vis.forEach(o=>o.visible=false);
+    const bg=scene.background,fog=scene.fog,vis=[frame,seat,plate,deco];scene.background=null;vis.forEach(o=>o.visible=false);
     const auto=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;
     renderer.setRenderTarget(refl);renderer.setClearColor(0,0);renderer.clear();renderer.render(scene,cam);renderer.setRenderTarget(null);
     renderer.shadowMap.autoUpdate=auto;scene.background=bg;vis.forEach(o=>o.visible=true);men.scale.y=1;men.updateMatrixWorld(true);
@@ -194,7 +235,7 @@ export function create(host,{onTap,onFail}){
     if(now-last>55&&now-last<400&&++slow>8&&cap>1){cap-=.5;slow=0;size()}
     const dt=Math.min(.05,(now-last)/1000||.016);last=now;let busy=false;
     const k=still.matches?1:1-Math.exp(-dt*9);
-    if(Math.abs(azT-az)>.0008||Math.abs(elT-elv)>.0008){az+=(azT-az)*k;elv+=(elT-elv)*k;busy=true}else{az=azT;elv=elT}
+    if(Math.abs(azT-az)>.0008){az+=(azT-az)*k;busy=true}else az=azT;
     anims=anims.filter(a=>{a.t=still.matches?1:Math.min(1,a.t+dt/a.d);a.f(a.t);if(a.t>=1){a.end&&a.end();return false}return true});
     render();if(busy||anims.length)wake()}
   const run=(m,d,f,end)=>{anims=anims.filter(a=>{if(a.m===m){a.f(1);a.end&&a.end();return false}return true});anims.push({m,d,f,end,t:0})};
@@ -203,6 +244,7 @@ export function create(host,{onTap,onFail}){
   let lifted=null,fallen=null,later=0;
   function sync(b,o){
     if(o.flip!==flip||!sync.did){const d=o.flip?Math.PI:0;azT=d;if(!sync.did)az=d;flip=o.flip;letters(flip)}
+    sit(org[0],o.near);sit(org[1],o.far);
     const gone=[],came=[];
     for(let s=0;s<120;s++){if(s&0x88)continue;const m=pieces.get(s),w=b[s];if(m&&m.userData.code!==w){gone.push([s,m]);pieces.delete(s)}if(w&&(!m||m.userData.code!==w))came.push([s,w])}
     const jump=!sync.did||came.length>4;sync.did=true;
@@ -215,6 +257,7 @@ export function create(host,{onTap,onFail}){
         run(m,jump?.5:.38+far*.035,t=>{const e=ease(t);m.position.lerpVectors(from,to,e);m.position.y+=Math.sin(Math.PI*e)*hop},pro?()=>{men.remove(m);if(pieces.get(s)===m)pieces.set(s,mesh(w,s));wake()}:null)}
       else{m=mesh(w,s);if(!jump){m.scale.setScalar(.01);run(m,.25,t=>m.scale.setScalar(Math.max(.01,ease(t))))}}
       pieces.set(s,m)}
+    if(!jump&&came.length){let q=came.find(c=>(c[1]&7)!==4)||came[0];const p=pos(q[0]);reach(org[(q[1]>>3===1)===flip?0:1],flip?-p.x:p.x,flip?-p.z:p.z)}
     for(const [,m] of gone)jump?men.remove(m):run(m,.42,t=>m.scale.setScalar(Math.max(.001,1-ease(Math.max(0,(t-.35)/.65)))),()=>men.remove(m));
     // skakmat / kalah: raja yang kalah roboh
     const dead=o.fall>=0?pieces.get(o.fall):null;
@@ -243,14 +286,17 @@ export function create(host,{onTap,onFail}){
     let ps=-1;if(m)for(const [s,x] of pieces)if(x===m.object)ps=s;
     const mid=hit&&sq>=0&&Math.hypot(hit.x-pos(sq).x,hit.z-pos(sq).z)<.36;
     return {ps,sq,mid}}
-  let dn=null;
-  el.style.touchAction='pan-y';
-  el.addEventListener('pointerdown',e=>{if(e.isPrimary&&!e.button)dn={x:e.clientX,y:e.clientY,az:azT,el:elT,on:false}});
-  el.addEventListener('pointermove',e=>{if(!dn||!e.isPrimary)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;
-    if(!dn.on){if(Math.hypot(dx,dy)<9)return;dn.on=true;try{el.setPointerCapture(e.pointerId)}catch(_){}}
-    azT=dn.az-dx/W*3.2;if(e.pointerType==='mouse')elT=Math.min(1.5,Math.max(.32,dn.el+dy/H*2));wake()});
-  el.addEventListener('pointerup',e=>{const d=dn;dn=null;if(d&&!d.on&&e.isPrimary)onTap(pick(e))});
-  el.addEventListener('pointercancel',()=>dn=null);
+  // satu jari: ketuk (atau geser kalau sedang diperbesar); dua jari / roda mouse: perbesar
+  const pts=new Map();let dn=null,pin=null;el.style.touchAction='none';
+  const zoomAt=(z,x,y)=>{const r=el.getBoundingClientRect(),mx=x-r.left-W/2,my=y-r.top-H/2;z=THREE.MathUtils.clamp(z,1,2.6);panX+=mx/zoom-mx/z;panY+=my/zoom-my/z;zoom=z;wake()};
+  el.addEventListener('pointerdown',e=>{if(e.button)return;pts.set(e.pointerId,[e.clientX,e.clientY]);try{el.setPointerCapture(e.pointerId)}catch(_){}
+    if(pts.size===1)dn={x:e.clientX,y:e.clientY,panX,panY,on:false};else{dn=null;const [a,b]=[...pts.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:zoom,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}}});
+  el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pin&&pts.size>1){const [a,b]=[...pts.values()],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;panX-=(x-pin.x)/zoom;panY-=(y-pin.y)/zoom;pin.x=x;pin.y=y;zoomAt(pin.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pin.d,x,y);return}
+    if(!dn)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(!dn.on&&Math.hypot(dx,dy)<10)return;dn.on=true;if(zoom>1){panX=dn.panX-dx/zoom;panY=dn.panY-dy/zoom;wake()}});
+  const up=e=>{const d=dn;pts.delete(e.pointerId);if(pts.size<2)pin=null;dn=null;if(d&&!d.on&&e.type==='pointerup')onTap(pick(e))};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{e.preventDefault();zoomAt(zoom*Math.exp(-e.deltaY*.0016),e.clientX,e.clientY)},{passive:false});
   el.addEventListener('webglcontextlost',e=>{e.preventDefault();onFail&&onFail()});
 
   function size(){const r=host.getBoundingClientRect();if(!r.width||!r.height)return;W=Math.round(r.width);H=Math.round(r.height);
@@ -260,7 +306,7 @@ export function create(host,{onTap,onFail}){
   const go=new EXRLoader().loadAsync(HDRI).then(t=>{t.mapping=THREE.EquirectangularReflectionMapping;const p=new THREE.PMREMGenerator(renderer);
     scene.environment=p.fromEquirectangular(t).texture;t.dispose();p.dispose();scene.environmentIntensity=api.env;ready=true;wake()});
   const api={env:.30,rot:1.55,go,sync,scene,sun,renderer,cam,render,
-    nextView(){view=(view+1)%3;elT=VIEW[view].e;azT=flip?Math.PI:0;wake();return view},
+    zoom:()=>zoom,
     where(s,y=0){const v=pos(s).setY(y).project(cam),r=el.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},
     settled:()=>ready&&!raf&&!anims.length};
   return api}
