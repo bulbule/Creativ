@@ -822,7 +822,9 @@ if(cfg.mode===9)cfg.mode=1;
 if(!ORANG[cfg.me])cfg.me='rt';if(!ORANG[cfg.foe])cfg.foe='haji';
 reset(saved&&saved.moves);showHome();
 if(cfg.d3)start3(); // disiapkan selagi di layar awal
-if(audio()&&ac.state==='running'){opened=true;sfx('buka')}
+{ // coba langsung bunyi saat web dibuka; kalau browser melarang (iPhone), first() memulainya di sentuhan pertama
+  const mulai=()=>{if(ac.state!=='running')return;if(!opened){opened=true;sfx('buka')}if(!lagu||lagu.paused)music()};
+  if(audio()){ac.addEventListener('statechange',mulai);mulai()}}
 { // lanjutkan permainan online yang belum selesai, atau buka undangan ?id=...
   let mine=null;try{mine=JSON.parse(localStorage.getItem('catur-net'))}catch(e){}
   const inv=(new URLSearchParams(location.search).get('id')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
