@@ -43,9 +43,9 @@ button{cursor:pointer}
 #judul img{width:min(88vw,46dvh,520px);height:auto;display:block;filter:drop-shadow(0 10px 14px #06205a66)}
 #judul h1{margin:0}
 #slogan{margin:1.4dvh 0 0;padding:0 20px;max-width:min(92vw,25em);color:#fff;font-weight:600;font-size:clamp(1.05rem,min(4.700vw,2.900dvh),1.5rem);line-height:1.25;text-align:center;text-wrap:balance;-webkit-text-stroke:5px var(--navy);paint-order:stroke fill}
-#mulai{position:absolute;left:0;right:0;bottom:calc(var(--bot) + 5dvh);display:grid;justify-items:center;gap:12px}
-#play{font-size:2.1rem;min-width:210px;min-height:70px;border-radius:22px;border-width:4px;box-shadow:0 6px 0 var(--navy)}
-#play:active{transform:translateY(6px);box-shadow:0 0 0 var(--navy)}
+#mulai{margin-top:4.500dvh;display:grid;justify-items:center;gap:12px}
+#play{font-size:1.75rem;min-width:164px;min-height:56px;padding:4px 22px;border-radius:18px;border-width:4px;box-shadow:0 5px 0 var(--navy)}
+#play:active{transform:translateY(5px);box-shadow:0 0 0 var(--navy)}
 #resume{border:0;border-radius:14px;background:var(--navy);color:#fff;font-weight:600;min-height:48px;padding:8px 20px}
 @media(prefers-reduced-motion:no-preference){
  .awan{animation:lewat linear infinite}.a1{animation-duration:75s;animation-delay:-48s}.a2{animation-duration:52s;animation-delay:-14s}.a3{animation-duration:95s;animation-delay:-80s}
@@ -171,8 +171,8 @@ dialog .x{position:absolute;right:6px;top:5px;z-index:3;width:44px;height:44px;b
 <div class="pos"><img src="gambar/pos.webp" alt=""><img class="kabur" src="gambar/pos-kabur.webp" alt=""><i class="sinar"></i><i class="sun"></i><i class="lamp"></i><i class="lamp jalan"></i></div>
 <img class="awan a3" src="gambar/awan2.webp" alt=""><img class="awan a1" src="gambar/awan1.webp" alt=""><img class="awan a2" src="gambar/awan2.webp" alt="">
 <div id="judul"><h1><img src="gambar/logo.webp" alt="Catur Ronda" width="900" height="584"></h1>
-<p id="slogan">Ronda bukan sembarang ronda, sekali main langsung trauma.</p></div>
-<div id="mulai"><button id="play" class="tbl" data-t="playbtn"></button><button id="resume" data-t="resume" hidden></button></div>
+<p id="slogan">Ronda bukan sembarang ronda, sekali main langsung trauma.</p>
+<div id="mulai"><button id="play" class="tbl" data-t="playbtn"></button><button id="resume" data-t="resume" hidden></button></div></div>
 </section>
 <main id="game" hidden>
 <div id="stage" role="img" hidden><p data-t="load"></p></div>
