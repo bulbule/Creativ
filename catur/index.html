@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0e4bb0">
 <title>Catur Ronda</title>
 <link rel="icon" href="gambar/ikon.png"><link rel="apple-touch-icon" href="gambar/ikon.png">
-<link rel="preload" as="image" href="gambar/pos.webp"><link rel="preload" as="font" type="font/woff2" href="font/lilita.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="font/lilita.woff2" crossorigin>
 <style>
 @font-face{font-family:Lilita;src:url(font/lilita.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Fredoka;src:url(font/fredoka.woff2) format("woff2");font-weight:500;font-display:swap}
@@ -27,15 +27,29 @@ button{cursor:pointer}
 .plain{border:0;background:none;min-height:48px;padding:8px 14px;font-weight:600}
 
 /* ---- layar awal ---- */
-#home{position:fixed;inset:0;overflow:hidden;background:#2f8bf0}
+#home{position:fixed;inset:0;overflow:hidden;background:#2f8bf0;transition:background-color 9s ease-in-out}
+#home[data-f=sore]{background:#3c3a92}#home[data-f=malam]{background:#07123f}
 /* gambar menutup layar; di HP yang terlihat cuma bagian tengahnya (pos ronda ada di 50,7%) */
 #home .pos{position:absolute;bottom:0;left:50%;width:max(102vw,calc(100dvh*1.478));aspect-ratio:1672/1131;transform:translateX(-50.700%)}
-#home .pos>img{position:absolute;inset:0;width:100%;height:100%;display:block}
-#home .pos>.kabur{-webkit-mask:radial-gradient(ellipse 44% 70% at 50.700% 74%,transparent 60%,#000 100%);mask:radial-gradient(ellipse 44% 70% at 50.700% 74%,transparent 60%,#000 100%);opacity:.7}
+/* siang, sore, malam: yang baru memudar masuk di atas yang lama */
+.fase{position:absolute;inset:0;opacity:0;visibility:hidden}
+.fase.ada{opacity:1;visibility:visible}.fase.masuk{z-index:1;transition:opacity 9s ease-in-out}
+#home .fase>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#home .fase>.kabur{-webkit-mask:radial-gradient(ellipse 44% 70% at 50.700% 74%,transparent 60%,#000 100%);mask:radial-gradient(ellipse 44% 70% at 50.700% 74%,transparent 60%,#000 100%);opacity:.7}
 .sun,.lamp,.sinar{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;aspect-ratio:1;transform:translate(-50%,-50%)}
 .sun{left:26.900%;top:30.500%;width:46%;background:radial-gradient(#fff6d0e6,#ffe08a66 22%,#ffd06a22 46%,transparent 68%)}
 .sinar{left:26.900%;top:30.500%;width:92%;background:repeating-conic-gradient(transparent 0,#fff3c23d 5deg 8deg,transparent 14deg 25deg,#fff3c224 30deg,transparent 36deg 45deg);-webkit-mask:radial-gradient(#000 8%,transparent 66%);mask:radial-gradient(#000 8%,transparent 66%)}
 .lamp{left:50.700%;top:76.800%;width:20%;background:radial-gradient(#ffe39bd9,#ffbe5548 38%,transparent 68%)}
+.fase[data-f=sore] .sun{width:50%;background:radial-gradient(#fff0b8e6,#ffb14a73 20%,#ff7a3a2e 46%,transparent 68%)}
+.fase[data-f=malam] .lamp,.fase[data-f=sore] .lamp{width:25%}
+.bulan,.bintang,.menara{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;aspect-ratio:1;transform:translate(-50%,-50%)}
+.bulan{width:30%;background:radial-gradient(#fff4d099 0 12%,#cfd9ff59 22%,#8fa8ff26 44%,transparent 68%)}
+.bintang{width:1.700%;background:radial-gradient(#fff 0 9%,#cfe0ff8c 22%,transparent 62%)}
+.menara{width:2.600%;background:radial-gradient(#ff5a4a 0 14%,#ff2a1a80 34%,transparent 68%)}
+.fase .jalan.jalan{width:14%}
+.awan{transition:filter 9s ease-in-out}
+#home[data-f=sore] .awan{filter:brightness(.74) sepia(1) hue-rotate(-46deg) saturate(2.300) brightness(1.12)}
+#home[data-f=malam] .awan{filter:brightness(.44) sepia(1) hue-rotate(188deg) saturate(1.900)}
 .jalan{left:23%;top:45.700%;width:13%}
 .awan{position:absolute;left:0;opacity:.92;pointer-events:none}
 .a1{top:3%;width:min(56vw,38dvh,330px)}.a2{top:21%;width:min(34vw,24dvh,190px)}.a3{top:11%;width:min(40vw,28dvh,230px);opacity:.7}
@@ -51,7 +65,9 @@ button{cursor:pointer}
  .awan{animation:lewat linear infinite}.a1{animation-duration:75s;animation-delay:-48s}.a2{animation-duration:52s;animation-delay:-14s}.a3{animation-duration:95s;animation-delay:-80s}
  @keyframes lewat{from{transform:translateX(-110%)}to{transform:translateX(100vw)}}
  .sun{animation:denyut 6s ease-in-out infinite}@keyframes denyut{50%{opacity:.45;transform:translate(-50%,-50%) scale(1.14)}}
- .sinar{animation:putar 80s linear infinite,redup 6s ease-in-out infinite}@keyframes putar{to{rotate:360deg}}@keyframes redup{50%{opacity:.35}}
+ .bulan{animation:denyut 7s ease-in-out infinite}.bintang{animation:kelip 4.200s ease-in-out infinite}@keyframes kelip{0%,100%{opacity:.15;transform:translate(-50%,-50%) scale(.6)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}}
+ .menara{animation:menara 2s steps(1) infinite}@keyframes menara{50%{opacity:.1}}
+ .sinar{animation:putar 80s linear infinite,redup 6s ease-in-out infinite}@keyframes putar{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes redup{50%{opacity:.35}}
  .jalan{animation-delay:-2.1s!important;animation-duration:6.300s!important}
  .lamp{animation:lampu 4.600s linear infinite}@keyframes lampu{0%,46%,52%,100%{opacity:1}48%{opacity:.45}50%{opacity:.9}51%{opacity:.6}}
  #judul{animation:jatuh .95s cubic-bezier(.2,1.5,.45,1) both}@keyframes jatuh{0%{transform:translateY(-120%) rotate(-7deg)}100%{transform:none}}
@@ -168,7 +184,11 @@ dialog .x{position:absolute;right:6px;top:5px;z-index:3;width:44px;height:44px;b
 </head>
 <body>
 <section id="home">
-<div class="pos"><img src="gambar/pos.webp" alt=""><img class="kabur" src="gambar/pos-kabur.webp" alt=""><i class="sinar"></i><i class="sun"></i><i class="lamp"></i><i class="lamp jalan"></i></div>
+<div class="pos">
+<div class="fase" data-f="siang"><img alt=""><img class="kabur" alt=""><i class="sinar"></i><i class="sun"></i><i class="lamp"></i><i class="lamp jalan"></i></div>
+<div class="fase" data-f="sore"><img alt=""><img class="kabur" alt=""><i class="sinar" style="left:30.99%;top:66.00%"></i><i class="sun" style="left:30.99%;top:66.00%"></i><i class="lamp" style="left:50.77%;top:76.58%"></i><i class="lamp jalan" style="left:23.49%;top:46.88%"></i></div>
+<div class="fase" data-f="malam"><img alt=""><img class="kabur" alt=""><i class="bulan" style="left:33.20%;top:34.07%"></i><i class="lamp" style="left:50.39%;top:76.72%"></i><i class="lamp jalan" style="left:23.48%;top:46.57%"></i><i class="menara" style="left:89.14%;top:43.67%"></i><i class="bintang" style="left:49.80%;top:35.40%;animation-delay:-0.0s"></i><i class="bintang" style="left:45.83%;top:28.62%;animation-delay:-1.4s"></i><i class="bintang" style="left:55.87%;top:29.07%;animation-delay:-2.7s"></i><i class="bintang" style="left:60.06%;top:25.08%;animation-delay:-4.1s"></i><i class="bintang" style="left:62.33%;top:44.57%;animation-delay:-0.5s"></i><i class="bintang" style="left:41.27%;top:20.69%;animation-delay:-1.9s"></i><i class="bintang" style="left:53.02%;top:21.76%;animation-delay:-3.2s"></i><i class="bintang" style="left:44.57%;top:50.10%;animation-delay:-4.6s"></i><i class="bintang" style="left:52.12%;top:52.11%;animation-delay:-1.0s"></i><i class="bintang" style="left:66.28%;top:34.75%;animation-delay:-2.3s"></i><i class="bintang" style="left:35.59%;top:52.34%;animation-delay:-3.7s"></i><i class="bintang" style="left:57.72%;top:37.16%;animation-delay:-0.1s"></i><i class="bintang" style="left:68.05%;top:37.27%;animation-delay:-1.4s"></i><i class="bintang" style="left:67.61%;top:23.96%;animation-delay:-2.8s"></i></div>
+</div>
 <img class="awan a3" src="gambar/awan2.webp" alt=""><img class="awan a1" src="gambar/awan1.webp" alt=""><img class="awan a2" src="gambar/awan2.webp" alt="">
 <div id="judul"><h1><img src="gambar/logo.webp" alt="Catur Ronda" width="900" height="584"></h1>
 <p id="slogan">Ronda bukan sembarang ronda, sekali main langsung trauma.</p>
@@ -722,6 +742,20 @@ document.querySelectorAll('[data-x]').forEach(b=>{b.setAttribute('aria-label','T
 document.querySelectorAll('dialog').forEach(d=>d.id!=='pro'&&d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
 
 // ----- layar awal, pilih karakter, pilih lawan -----
+// siang -> sore -> malam, ganti tiap 3 menit; mulainya ikut jam sebenarnya
+const FASE=['siang','sore','malam'],GANTI=3*60*1000,WARNA={siang:'#0e4bb0',sore:'#3c3a92',malam:'#07123f'};let fase=null;
+const lapis=f=>document.querySelector(`.fase[data-f=${f}]`);
+function siap(f){const [a,b]=lapis(f).querySelectorAll('img');if(!a.getAttribute('src')){const n='gambar/pos'+(f==='siang'?'':'-'+f);a.src=n+'.webp';b.src=n+'-kabur.webp'}return Promise.all([a.decode(),b.decode()])}
+function keFase(f,langsung){
+  if(f===fase)return Promise.resolve();
+  return siap(f).then(()=>{const baru=lapis(f);fase=f;$('home').dataset.f=f;document.querySelector('meta[name=theme-color]').content=WARNA[f];document.documentElement.style.background=document.body.style.background=WARNA[f];
+    const beres=()=>{if(fase!==f)return;for(const x of FASE)lapis(x).className='fase'+(x===f?' ada':'')};
+    if(langsung){beres();return}
+    baru.className='fase masuk';baru.style.visibility='visible';void baru.offsetWidth;baru.style.opacity=1;
+    setTimeout(()=>{beres();baru.style.opacity=baru.style.visibility=''},9200)}).catch(()=>{})} // gambar gagal dimuat: tetap di suasana sekarang
+{const j=new Date().getHours(),awal=j>=6&&j<15?'siang':j>=15&&j<18?'sore':'malam';$('home').dataset.f=awal;keFase(awal,true);
+  const berikut=()=>FASE[(FASE.indexOf(fase)+1)%3];setTimeout(()=>siap(berikut()).catch(()=>{}),GANTI/2);
+  setInterval(()=>{keFase(berikut()).then(()=>setTimeout(()=>siap(berikut()).catch(()=>{}),15000))},GANTI)}
 function showGame(){if($('game').hidden){$('game').hidden=false;$('home').hidden=true;for(const i of ['setup','menud'])if($(i).open)$(i).close();start3();if(lagu)music();if(!net||net.st)render()}}
 function showHome(){cancel();hush();endParty();ticking(0);due=0;$('call').classList.add('pergi');$('game').hidden=true;$('home').hidden=false;if(lagu)music();$('resume').hidden=!game.length||!!over}
 function people(box,get,set,big){
