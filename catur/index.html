@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catur Bersuara</title>
+<style>
+:root{--ink:#17242f;--mute:#4c5d6b;--page:#e9eef1;--card:#fff;--line:#c3cfd8;--light:#e3ebf0;--dark:#6f9ab8;--mark:#f4b942;--red:#c8371f;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{display:grid;gap:14px;max-width:1120px;margin:0 auto;padding:12px;grid-template-columns:minmax(0,1fr)}
+#call{display:block;width:100%;min-height:140px;text-align:left;background:var(--ink);color:#fff;border:0;border-radius:12px;padding:12px 16px}
+#who{display:block;font-size:1rem;color:#c5d3de}
+#name{display:block;font-size:clamp(1.55rem,6.4vw,2.3rem);font-weight:700;line-height:1.15;text-wrap:balance}
+#open{display:block;color:var(--mark);font-weight:600;margin-top:4px}
+#board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:min(100%,calc(100dvh - 40px));margin:0 auto;aspect-ratio:1;border:4px solid var(--ink);border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.sq{position:relative;border:0;border-radius:0;padding:0;min-width:0;min-height:0;aspect-ratio:1;background:var(--light);color:#33536b;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sq.d{background:var(--dark);color:#0f2433}
+.sq.last{background:#f8dc97}.sq.d.last{background:#dfb352}
+.sq.sel{background:var(--mark)}
+.sq.chk{background:#ee8c78}
+.sq svg{position:absolute;inset:4%;width:92%;height:92%;pointer-events:none}
+.sq.drag{z-index:3}
+.sq.go::after{content:"";position:absolute;inset:35%;border-radius:50%;background:var(--ink);opacity:.62}
+.sq.go.full::after{inset:4%;background:none;border:5px solid var(--red);opacity:1}
+.sq i{position:absolute;font:600 clamp(11px,2.6vw,15px)/1 system-ui,sans-serif;pointer-events:none}
+.sq .r{left:3px;top:3px}.sq .f{right:3px;bottom:3px}
+.sq:focus-visible{outline:4px solid var(--red);outline-offset:-4px;z-index:2}
+#status{margin:0;font-weight:600;font-size:1.1rem;min-height:1.5em}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 0}
+button,select{font:inherit;color:inherit}
+.btns button,dialog button{min-height:52px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600}
+.btns button:hover{border-color:var(--ink)}
+.btns button:disabled{color:#667682;background:transparent;cursor:default}
+button.main{background:var(--ink)!important;color:#fff;border-color:var(--ink)!important}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#warn{font-size:1rem;color:var(--mute);margin:10px 0 0}
+h1{font-size:1.15rem;margin:0}
+h2{font-size:1.05rem;margin:18px 0 6px}
+#log{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:8px;max-height:340px;overflow:auto}
+#log li{display:grid;grid-template-columns:2.6em 1fr auto;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+#log li:last-child{border:0}
+#log li.b{background:#f0f4f7}
+#log span:first-child,#log span:last-child{color:var(--mute);font-variant-numeric:tabular-nums}
+#log li.none{display:block;color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:center}
+#lang{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:4px 8px}
+dialog{border:0;border-radius:12px;padding:20px;width:min(440px,calc(100vw - 24px));color:var(--ink)}
+dialog::backdrop{background:#17242fb3}
+dialog h2{margin:0 0 12px;font-size:1.35rem}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:600;padding:0;margin-bottom:4px}
+dialog label{display:flex;align-items:center;gap:12px;min-height:46px;cursor:pointer}
+dialog input{width:22px;height:22px;accent-color:var(--ink);margin:0}
+.end{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#pro .end button{display:grid;place-items:center;font-size:1rem}
+#pro svg{width:64px;height:64px}
+@media(min-width:900px){
+ main{grid-template-columns:minmax(0,1fr) 380px;gap:14px 24px;padding:20px;align-content:start;grid-template-rows:auto auto 1fr}
+ #board{grid-column:1;grid-row:1/4}
+ .top,#call,.side{grid-column:2}
+ #name{font-size:2rem}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1 data-t="title"></h1>
+<select id="lang" aria-label="Bahasa / Language"><option value="id">Indonesia</option><option value="en">English</option></select></div>
+<button id="call"><span id="who"></span><span id="name" aria-live="polite"></span><span id="open"></span></button>
+<div id="board" role="group"></div>
+<div class="side">
+<p id="status" role="status"></p>
+<div class="btns">
+<button id="undo" data-t="undo"></button><button id="hint" data-t="hint"></button>
+<button id="voice"></button><button id="new" class="main" data-t="new"></button>
+</div>
+<p id="warn" hidden></p>
+<h2 data-t="log"></h2>
+<ol id="log"></ol>
+</div>
+</main>
+<dialog id="setup"><form method="dialog">
+<h2 data-t="new"></h2>
+<fieldset><legend data-t="opp"></legend>
+<label><input type="radio" name="mode" value="1"><span data-t="easy"></span></label>
+<label><input type="radio" name="mode" value="2"><span data-t="mid"></span></label>
+<label><input type="radio" name="mode" value="3"><span data-t="hard"></span></label>
+<label><input type="radio" name="mode" value="0"><span data-t="two"></span></label></fieldset>
+<fieldset id="sideset"><legend data-t="play"></legend>
+<label><input type="radio" name="side" value="0"><span data-t="sw"></span></label>
+<label><input type="radio" name="side" value="8"><span data-t="sb"></span></label></fieldset>
+<div class="end"><button value="no" data-t="cancel"></button><button value="ok" class="main" data-t="start"></button></div>
+</form></dialog>
+<dialog id="pro"><h2 data-t="pro"></h2><div class="end" id="prob"></div></dialog>
+<script>
+// ===== Mesin catur (aturan + komputer). Dipakai di halaman dan di Web Worker. =====
+function makeEngine(){
+  // bidak: 1 pion 2 kuda 3 gajah 4 benteng 5 menteri 6 raja; hitam +8. Petak 0x88: baris*16+kolom, a1=0
+  const DIR=[0,0,[33,31,18,14,-33,-31,-18,-14],[17,15,-17,-15],[16,-16,1,-1],[16,-16,1,-1,17,15,-17,-15],[16,-16,1,-1,17,15,-17,-15]];
+  const VAL=[0,100,320,330,500,900,0];
+  const LET=' PNBRQK';
+  const sqn=s=>'abcdefgh'[s&15]+((s>>4)+1);
+  // tabel posisi, dari sudut putih, baris pertama = baris 8
+  const T=[0,
+   [0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
+   [-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+   [-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
+   [0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0],
+   [-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
+   [-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20]];
+  let b,turn,cas,ep,half,full,kings,stack;
+  function load(fen){
+    b=new Int8Array(128);kings=[0,0];stack=[];
+    const p=fen.split(' ');let r=7,f=0;
+    for(const c of p[0]){
+      if(c==='/'){r--;f=0}else if(c>'0'&&c<'9')f+=+c;
+      else{const t=LET.indexOf(c.toUpperCase()),col=c===c.toLowerCase()?8:0,s=r*16+f++;b[s]=t|col;if(t===6)kings[col>>3]=s}
+    }
+    turn=p[1]==='w'?0:8;cas=0;for(const c of p[2])cas|={K:1,Q:2,k:4,q:8}[c]||0;
+    ep=p[3]==='-'?-1:'abcdefgh'.indexOf(p[3][0])+(p[3][1]-1)*16;half=+p[4]||0;full=+p[5]||1;
+  }
+  function attackers(s,by,all){ // petak-petak yang menyerang s
+    const out=[];const d=by?-16:16;
+    for(const x of [s-d-1,s-d+1])if(!(x&0x88)&&b[x]===(1|by)){if(!all)return true;out.push(x)}
+    for(const o of DIR[2]){const x=s+o;if(!(x&0x88)&&b[x]===(2|by)){if(!all)return true;out.push(x)}}
+    for(let i=0;i<8;i++){const o=DIR[5][i];let x=s+o,n=1;
+      while(!(x&0x88)){const p=b[x];if(p){if((p&8)===by){const t=p&7;if(t===5||(t===6&&n===1)||(i<4?t===4:t===3)){if(!all)return true;out.push(x)}}break}x+=o;n++}}
+    return all?out:false;
+  }
+  const inCheck=()=>attackers(kings[turn>>3],turn^8);
+  function pseudo(caps){
+    const m=[],opp=turn^8,add=(f,t,c,fl,pr)=>m.push({f,t,p:b[f]&7,c,fl:fl||0,pr:pr||0});
+    for(let s=0;s<120;s++){
+      if(s&0x88){s+=7;continue}
+      const p=b[s];if(!p||(p&8)!==turn)continue;const t=p&7;
+      if(t===1){
+        const d=turn?-16:16,last=turn?0:7;
+        const put=(to,c,fl)=>{if(to>>4===last)for(const q of [5,4,3,2])add(s,to,c,fl,q);else add(s,to,c,fl)};
+        if(!b[s+d]){if(!caps||(s+d)>>4===last)put(s+d,0);
+          if(!caps&&s>>4===(turn?6:1)&&!b[s+2*d])add(s,s+2*d,0,1)}
+        for(const o of [d-1,d+1]){const x=s+o;if(x&0x88)continue;
+          if(b[x]&&(b[x]&8)===opp)put(x,b[x]&7);else if(x===ep)add(s,x,1,2)}
+      }else{
+        for(const o of DIR[t]){let x=s+o;
+          while(!(x&0x88)){if(b[x]){if((b[x]&8)===opp)add(s,x,b[x]&7);break}if(!caps)add(s,x,0);if(t===2||t===6)break;x+=o}}
+        if(t===6&&!caps){const k=turn?4:1,q=turn?8:2;
+          if((cas&k)&&!b[s+1]&&!b[s+2]&&!attackers(s,opp)&&!attackers(s+1,opp))add(s,s+2,0,4);
+          if((cas&q)&&!b[s-1]&&!b[s-2]&&!b[s-3]&&!attackers(s,opp)&&!attackers(s-1,opp))add(s,s-2,0,8)}
+      }
+    }
+    return m;
+  }
+  const RC={0:2,7:1,112:8,119:4,4:3,116:12};
+  function make(m){
+    stack.push([cas,ep,half,m]);
+    b[m.t]=m.pr?m.pr|turn:b[m.f];b[m.f]=0;
+    if(m.fl===2)b[m.t+(turn?16:-16)]=0;
+    if(m.fl===4){b[m.t-1]=b[m.t+1];b[m.t+1]=0}
+    if(m.fl===8){b[m.t+1]=b[m.t-2];b[m.t-2]=0}
+    if(m.p===6)kings[turn>>3]=m.t;
+    ep=m.fl===1?(m.f+m.t)/2:-1;
+    cas&=~((RC[m.f]||0)|(RC[m.t]||0));
+    half=m.p===1||m.c?0:half+1;if(turn)full++;turn^=8;
+  }
+  function unmake(){
+    const [c,e,h,m]=stack.pop();turn^=8;if(turn)full--;cas=c;ep=e;half=h;
+    b[m.f]=m.p|turn;b[m.t]=0;
+    if(m.fl===2)b[m.t+(turn?16:-16)]=1|(turn^8);else if(m.c)b[m.t]=m.c|(turn^8);
+    if(m.fl===4){b[m.t+1]=b[m.t-1];b[m.t-1]=0}
+    if(m.fl===8){b[m.t-2]=b[m.t+1];b[m.t+1]=0}
+    if(m.p===6)kings[turn>>3]=m.f;
+  }
+  const legalNow=()=>!attackers(kings[(turn^8)>>3],turn); // sesudah make
+  function moves(){return pseudo().filter(m=>{make(m);const ok=legalNow();unmake();return ok})}
+  function perft(d){if(!d)return 1;let n=0;for(const m of pseudo()){make(m);if(legalNow())n+=perft(d-1);unmake()}return n}
+  function fen(){
+    let s='';for(let r=7;r>=0;r--){let e=0;for(let f=0;f<8;f++){const p=b[r*16+f];if(!p){e++;continue}if(e){s+=e;e=0}const c=LET[p&7];s+=p&8?c.toLowerCase():c}if(e)s+=e;if(r)s+='/'}
+    return s+(turn?' b ':' w ')+(((cas&1?'K':'')+(cas&2?'Q':'')+(cas&4?'k':'')+(cas&8?'q':''))||'-')+' '+(ep<0?'-':sqn(ep))+' '+half+' '+full;
+  }
+  function key(){ // untuk aturan 3x posisi sama: en passant dihitung hanya bila benar-benar bisa
+    const p=fen().split(' ');if(ep>=0&&!moves().some(m=>m.fl===2))p[3]='-';return p.slice(0,4).join(' ')}
+  function insufficient(){
+    const mi=[];for(let s=0;s<120;s++){if(s&0x88)continue;const t=b[s]&7;if(!t||t===6)continue;if(t===1||t>3)return false;mi.push([t,((s>>4)+s)&1])}
+    return mi.length<2||mi.every(x=>x[0]===3&&x[1]===mi[0][1])}
+  function san(m){
+    let s;
+    if(m.fl===4)s='O-O';else if(m.fl===8)s='O-O-O';
+    else if(m.p===1)s=(m.c?'abcdefgh'[m.f&15]+'x':'')+sqn(m.t)+(m.pr?'='+LET[m.pr]:'');
+    else{const o=moves().filter(x=>x.p===m.p&&x.t===m.t&&x.f!==m.f);let d='';
+      if(o.length){const n=sqn(m.f);d=!o.some(x=>(x.f&15)===(m.f&15))?n[0]:!o.some(x=>x.f>>4===m.f>>4)?n[1]:n}
+      s=LET[m.p]+d+(m.c?'x':'')+sqn(m.t)}
+    make(m);if(inCheck())s+=moves().length?'+':'#';unmake();return s}
+  // --- pencarian ---
+  let stopAt=0,nodes=0;const TIME={};
+  function evalu(){
+    let sc=0,mat=0;
+    for(let s=0;s<120;s++){if(s&0x88){s+=7;continue}const p=b[s];if(!p)continue;const t=p&7;if(t>1&&t<6)mat+=VAL[t];
+      if(t===6)continue;const i=p&8?s>>4:7-(s>>4);const v=VAL[t]+T[t][i*8+(s&7)];sc+=p&8?-v:v}
+    for(const c of [0,1]){const k=kings[c],r=k>>4,f=k&7,v=mat<2700?30-10*(Math.abs(2*f-7)+Math.abs(2*r-7))/2:T[6][(c?r:7-r)*8+f];sc+=c?-v:v}
+    return turn?-sc:sc}
+  const rank=m=>(m.c?1000+VAL[m.c]*10-VAL[m.p]:0)+(m.pr?VAL[m.pr]:0);
+  function tick(){if(!(++nodes&1023)&&Date.now()>stopAt)throw TIME}
+  function quies(a,be){
+    tick();const e=evalu();if(e>=be)return e;if(e>a)a=e;
+    for(const m of pseudo(true).sort((x,y)=>rank(y)-rank(x))){
+      make(m);if(!legalNow()){unmake();continue}const v=-quies(-be,-a);unmake();
+      if(v>=be)return v;if(v>a)a=v}
+    return a}
+  let killer=[];
+  function search(d,a,be,ply){
+    const chk=inCheck();if(chk&&ply<12)d++;
+    if(d<=0)return quies(a,be);
+    tick();if(half>=100||insufficient())return 0;
+    let any=false;const k=killer[ply]||0,id=m=>m.f*128+m.t;
+    for(const m of pseudo().sort((x,y)=>rank(y)+(id(y)===k?500:0)-rank(x)-(id(x)===k?500:0))){
+      make(m);if(!legalNow()){unmake();continue}any=true;
+      const v=-search(d-1,-be,-a,ply+1);unmake();
+      if(v>=be){if(!m.c)killer[ply]=id(m);return v}if(v>a)a=v}
+    return any?a:chk?-30000+ply:0}
+  // level 1..3; seen = posisi yang sudah muncul (supaya tidak bolak-balik)
+  function best(f,level,seen){
+    load(f);nodes=0;killer=[];stopAt=Date.now()+(level===3?1500:4000);
+    const maxD=[0,1,2,20][level],noise=[0,140,30,6][level];
+    let list=moves().map(m=>({m,s:0,n:(Math.random()-.5)*noise}));if(!list.length)return null;
+    list.sort((x,y)=>rank(y.m)-rank(x.m));let pick=list[0].m;const base=stack.length,start=f;
+    try{for(let d=1;d<=maxD;d++){
+      let top=-Infinity;
+      for(const it of list){make(it.m);
+        let v=seen&&seen[key()]?0:-search(d-1,-31000,top===-Infinity?31000:-(top-noise-1),1);
+        unmake();it.s=v+(Math.abs(v)>29000?0:it.n);if(v>top)top=v}
+      list.sort((x,y)=>y.s-x.s);pick=list[0].m;if(list[0].s>29000)break}
+    }catch(e){if(e!==TIME)throw e;load(start)}
+    return pick}
+  return {load,moves,make,unmake,perft,fen,key,insufficient,san,best,inCheck,attackers,sqn,
+    get b(){return b},get turn(){return turn},get half(){return half},king:c=>kings[c>>3]};
+}
+</script>
+<script>
+// ===== Nama pembukaan: [langkah, Indonesia, English] =====
+const OPEN=[
+['e4','Pembukaan Pion Raja',"King's Pawn Opening"],['d4','Pembukaan Pion Menteri',"Queen's Pawn Opening"],
+['c4','Pembukaan Inggris','English Opening'],['Nf3','Pembukaan Réti','Réti Opening'],['f4','Pembukaan Bird',"Bird's Opening"],['b3','Pembukaan Larsen',"Larsen's Opening"],
+['g3','Pembukaan Benko',"Benko's Opening"],['b4','Pembukaan Polandia','Polish Opening'],['Nc3','Pembukaan Van Geet','Van Geet Opening'],
+['e4 e5','Permainan Terbuka','Open Game'],['e4 c5','Pertahanan Sisilia','Sicilian Defence'],['e4 e6','Pertahanan Prancis','French Defence'],['e4 c6','Pertahanan Caro-Kann','Caro-Kann Defence'],
+['e4 d5','Pertahanan Skandinavia','Scandinavian Defence'],['e4 d6','Pertahanan Pirc','Pirc Defence'],['e4 g6','Pertahanan Modern','Modern Defence'],['e4 Nf6','Pertahanan Alekhine',"Alekhine's Defence"],
+['e4 Nc6','Pertahanan Nimzowitsch','Nimzowitsch Defence'],
+['e4 e5 Nf3 Nc6','Pembukaan Kuda Raja',"King's Knight Opening"],
+['e4 e5 Nf3 Nc6 Bc4','Pembukaan Italia','Italian Game'],['e4 e5 Nf3 Nc6 Bc4 Bc5','Giuoco Piano','Giuoco Piano'],['e4 e5 Nf3 Nc6 Bc4 Nf6','Pertahanan Dua Kuda','Two Knights Defence'],
+['e4 e5 Nf3 Nc6 Bc4 Bc5 b4','Gambit Evans','Evans Gambit'],
+['e4 e5 Nf3 Nc6 Bb5','Pembukaan Spanyol (Ruy Lopez)','Ruy Lopez'],['e4 e5 Nf3 Nc6 Bb5 Nf6','Spanyol, Pertahanan Berlin','Ruy Lopez, Berlin Defence'],
+['e4 e5 Nf3 Nc6 Bb5 a6','Spanyol, Pertahanan Morphy','Ruy Lopez, Morphy Defence'],['e4 e5 Nf3 Nc6 Bb5 a6 Bxc6','Spanyol, Variasi Tukar','Ruy Lopez, Exchange Variation'],
+['e4 e5 Nf3 Nc6 d4','Pembukaan Skotlandia','Scotch Game'],['e4 e5 Nf3 Nc6 Nc3 Nf6','Pembukaan Empat Kuda','Four Knights Game'],['e4 e5 Nf3 Nc6 c3','Pembukaan Ponziani','Ponziani Opening'],
+['e4 e5 Nf3 Nf6','Pertahanan Petrov',"Petrov's Defence"],['e4 e5 Nf3 d6','Pertahanan Philidor','Philidor Defence'],
+['e4 e5 f4','Gambit Raja',"King's Gambit"],['e4 e5 f4 exf4','Gambit Raja Diterima',"King's Gambit Accepted"],['e4 e5 Nc3','Pembukaan Wina','Vienna Game'],['e4 e5 Bc4','Pembukaan Gajah',"Bishop's Opening"],
+['e4 e5 d4 exd4 c3','Gambit Denmark','Danish Gambit'],['e4 e5 d4','Pembukaan Tengah','Centre Game'],['e4 e5 Qh5','Serangan Menteri Dini (Wayward Queen)','Wayward Queen Attack'],
+['e4 c5 c3','Sisilia, Variasi Alapin','Sicilian, Alapin Variation'],['e4 c5 Nc3','Sisilia Tertutup','Closed Sicilian'],['e4 c5 d4 cxd4 c3','Sisilia, Gambit Smith-Morra','Sicilian, Smith-Morra Gambit'],
+['e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6','Sisilia, Variasi Najdorf','Sicilian, Najdorf Variation'],['e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6','Sisilia, Variasi Naga','Sicilian, Dragon Variation'],
+['e4 e6 d4 d5 e5','Prancis, Variasi Maju','French, Advance Variation'],['e4 e6 d4 d5 exd5','Prancis, Variasi Tukar','French, Exchange Variation'],['e4 e6 d4 d5 Nc3 Bb4','Prancis, Variasi Winawer','French, Winawer Variation'],
+['e4 c6 d4 d5 e5','Caro-Kann, Variasi Maju','Caro-Kann, Advance Variation'],['e4 c6 d4 d5 exd5','Caro-Kann, Variasi Tukar','Caro-Kann, Exchange Variation'],
+['d4 d5','Permainan Tertutup','Closed Game'],['d4 d5 c4','Gambit Menteri',"Queen's Gambit"],['d4 d5 c4 dxc4','Gambit Menteri Diterima',"Queen's Gambit Accepted"],['d4 d5 c4 e6','Gambit Menteri Ditolak',"Queen's Gambit Declined"],
+['d4 d5 c4 c6','Pertahanan Slavia','Slav Defence'],['d4 d5 c4 e5','Gambit Balik Albin','Albin Countergambit'],['d4 d5 Bf4','Sistem London','London System'],['d4 d5 Nf3 Nf6 Bf4','Sistem London','London System'],['d4 Nf6 Bf4','Sistem London','London System'],
+['d4 Nf6','Pertahanan India','Indian Defence'],['d4 Nf6 Bg5','Serangan Trompowsky','Trompowsky Attack'],['d4 Nf6 c4 g6 Nc3 Bg7','Pertahanan India Raja',"King's Indian Defence"],['d4 Nf6 c4 g6 Nc3 d5','Pertahanan Grünfeld','Grünfeld Defence'],
+['d4 Nf6 c4 e6 Nc3 Bb4','Pertahanan Nimzo-India','Nimzo-Indian Defence'],['d4 Nf6 c4 e6 Nf3 b6','Pertahanan India Menteri',"Queen's Indian Defence"],['d4 Nf6 c4 e6 g3','Pembukaan Catalan','Catalan Opening'],
+['d4 Nf6 c4 c5 d5 b5','Gambit Benko','Benko Gambit'],['d4 Nf6 c4 c5 d5 e6','Pertahanan Benoni Modern','Modern Benoni'],['d4 Nf6 c4 e5','Gambit Budapest','Budapest Gambit'],['d4 f5','Pertahanan Belanda','Dutch Defence'],
+['f3 e5 g4 Qh4#','Mat Pandir',"Fool's Mate"],['e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#','Mat Tukang Cukur',"Scholar's Mate"],['e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7#','Mat Tukang Cukur',"Scholar's Mate"]
+];
+const L={id:{title:'Catur Bersuara',undo:'Batalkan langkah',hint:'Minta saran',new:'Permainan baru',log:'Daftar langkah',opp:'Lawan',easy:'Komputer, mudah',mid:'Komputer, sedang',hard:'Komputer, sulit',two:'Dua orang, satu layar',
+ play:'Main sebagai',sw:'Putih (jalan duluan)',sb:'Hitam',cancel:'Batal',start:'Mulai',pro:'Pion naik jadi apa?',von:'Suara: nyala',voff:'Suara: mati',
+ P:['','pion','kuda','gajah','benteng','menteri','raja'],C:['Putih','Hitam'],
+ ready:'Siap main',first:'Ketuk bidak, lalu ketuk petak tujuannya.',none:'Belum ada langkah.',turn:c=>'Giliran '+c+'.',think:'Komputer sedang berpikir…',
+ chk:'Raja kena skak!',mate:c=>'Skakmat. '+c+' menang.',stale:'Seri: buntu (pat), tidak ada langkah.',rep:'Seri: posisi yang sama muncul tiga kali.',fifty:'Seri: 50 langkah tanpa makan atau gerak pion.',ins:'Seri: bidak tidak cukup untuk skakmat.',
+ num:(n,c)=>'Langkah '+n+', '+c,sug:'Saran',nov:'Suara Bahasa Indonesia tidak ada di perangkat ini. Nama langkah tetap tampil sebagai tulisan.',empty:'kosong',board:'Papan catur'},
+en:{title:'Talking Chess',undo:'Take back',hint:'Suggest a move',new:'New game',log:'Moves so far',opp:'Opponent',easy:'Computer, easy',mid:'Computer, medium',hard:'Computer, hard',two:'Two players, one screen',
+ play:'Play as',sw:'White (moves first)',sb:'Black',cancel:'Cancel',start:'Start',pro:'Promote the pawn to?',von:'Voice: on',voff:'Voice: off',
+ P:['','pawn','knight','bishop','rook','queen','king'],C:['White','Black'],
+ ready:'Ready to play',first:'Tap a piece, then tap where it should go.',none:'No moves yet.',turn:c=>c+' to move.',think:'The computer is thinking…',
+ chk:'The king is in check!',mate:c=>'Checkmate. '+c+' wins.',stale:'Draw: stalemate, no legal move.',rep:'Draw: the same position came up three times.',fifty:'Draw: 50 moves without a capture or pawn move.',ins:'Draw: not enough pieces to checkmate.',
+ num:(n,c)=>'Move '+n+', '+c,sug:'Suggestion',nov:'This device has no English voice. Move names still show as text.',empty:'empty',board:'Chess board'}};
+const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const $=i=>document.getElementById(i),cap=s=>s[0].toUpperCase()+s.slice(1),E=makeEngine();
+const SHAPE=[0,
+ '<path d="M17 20h11l-2 4c0 5 3 8 5 11H14c2-3 5-6 5-11z"/><circle cx="22.500" cy="14" r="6.500"/>',
+ '<path d="M13 35c0-8 9-10 9-16-3 1-5 5-9 6-3 .5-5-2-4-5 2-4 5-8 8-11l1-5 4 3.500c9 1 14 10 13 27.500z"/><circle class="e" cx="19" cy="13.500" r="1.500"/>',
+ '<path d="M22.500 9c6 5 9 10 9 15 0 5-3 7-4 11h-10c-1-4-4-6-4-11 0-5 3-10 9-15z"/><circle cx="22.500" cy="7" r="3"/><path class="l" d="M22.500 16v9M18 20.500h9"/>',
+ '<path d="M11 8h6v4h3V8h5v4h3V8h6v9l-4 3 1.500 15h-18L15 20l-4-3z"/><path class="l" d="M15 20h15"/>',
+ '<path d="M8 13l6 8 1.500-12 4.500 11 2.500-13 2.500 13 4.500-11L31 21l6-8-4 22H12z"/><circle cx="8" cy="12" r="2.300"/><circle cx="15.500" cy="8" r="2.300"/><circle cx="22.500" cy="6" r="2.300"/><circle cx="29.500" cy="8" r="2.300"/><circle cx="37" cy="12" r="2.300"/>',
+ '<path d="M22.500 15c3-4 14-4 14 4 0 6-6 9-7 16h-14c-1-7-7-10-7-16 0-8 11-8 14-4z"/><path d="M21 3h3v3h3v3h-3v5h-3V9h-3V6h3z"/><path class="l" d="M22.500 16v14"/>'];
+const svg=p=>{const k=p&8,f=k?'#17242f':'#fff',s=k?'#fff':'#17242f';
+ return `<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${f}" stroke="${s}" stroke-width="${k?1.1:1.7}" stroke-linejoin="round">${SHAPE[p&7].replace(/class="e"/g,`fill="${s}" stroke="none"`).replace(/class="l"/g,`fill="none" stroke-width="1.700"`)}<rect x="10" y="35" width="25" height="5.500" rx="2"/></g></svg>`};
+
+let cfg={lang:'id',voice:true,mode:1,side:0},game=[],sel=-1,sugg=null,thinking=0,over='';
+// game: {m,fen (sesudah),key,san,info}
+const t=()=>L[cfg.lang];
+function store(){try{localStorage.setItem('catur',JSON.stringify({cfg,moves:game.map(g=>[g.m.f,g.m.t,g.m.pr])}))}catch(e){}}
+
+function play(m){ // jalankan satu langkah sah dan catat semua bahan namanya
+  const san=E.san(m),col=E.turn,amb=E.moves().some(x=>x.p===m.p&&x.t===m.t&&x.f!==m.f);
+  E.make(m);
+  const k=E.king(E.turn),at=E.attackers(k,col,true),mate=san.endsWith('#');
+  const landed=m.fl===4?m.t-1:m.fl===8?m.t+1:m.t;
+  const info={p:m.p,c:m.c,pr:m.pr,fl:m.fl,from:E.sqn(m.f),to:E.sqn(m.t),amb,col,mate,chk:at.length,disc:at.length===1&&at[0]!==landed};
+  game.push({m,san,info,key:E.key()});
+  const sans=game.map(g=>g.san).join(' ');const o=OPEN.find(x=>x[0]===sans);if(o)info.open=o;
+}
+function moveName(i){
+  const id=cfg.lang==='id',P=t().P;let s;
+  if(i.fl===4)s=id?'Rokade pendek':'Kingside castling';
+  else if(i.fl===8)s=id?'Rokade panjang':'Queenside castling';
+  else{
+    const who=cap(P[i.p])+(i.amb||(i.p===1&&i.c)?(id?' dari ':' from ')+i.from:'');
+    s=i.c?who+(id?' makan ':' takes ')+P[i.c]+(id?' di ':' on ')+i.to:who+(id?' ke ':' to ')+i.to;
+    if(i.fl===2)s+=', en passant';
+    if(i.pr)s+=(id?', promosi jadi ':', promotes to ')+P[i.pr];
+  }
+  if(i.mate)s+=id?', skakmat!':', checkmate!';
+  else if(i.chk>1)s+=id?', skak ganda!':', double check!';
+  else if(i.disc)s+=id?', skak buka!':', discovered check!';
+  else if(i.chk)s+=id?', skak!':', check!';
+  return s}
+const openName=o=>o[cfg.lang==='id'?1:2];
+function pickVoice(){const v=speechSynthesis.getVoices(),w=cfg.lang==='id'?/^(id|in)([-_]|$)/i:/^en([-_]|$)/i;return v.find(x=>w.test(x.lang))}
+function say(text){
+  if(!cfg.voice||!('speechSynthesis' in window))return;
+  const v=pickVoice();if(!v&&speechSynthesis.getVoices().length)return;
+  const u=new SpeechSynthesisUtterance(text.replace(/\b([a-h])([1-8])\b/g,(_,a,n)=>cfg.lang==='id'?a+' '+n:a.toUpperCase()+n));
+  u.lang=cfg.lang==='id'?'id-ID':'en-US';if(v)u.voice=v;u.rate=.9;
+  speechSynthesis.speak(u)}
+function sayLast(){const g=game[game.length-1];if(!g)return;
+  say(moveName(g.info)+(g.info.open?(/!$/.test(moveName(g.info))?' ':'. ')+openName(g.info.open):''));
+  if(over&&!g.info.mate)say(over);}
+function voiceNote(){
+  const has='speechSynthesis' in window,n=has?speechSynthesis.getVoices().length:0;
+  $('warn').hidden=!cfg.voice||(has&&(!n||!!pickVoice()));$('warn').textContent=t().nov}
+
+function result(){
+  const c=t().C;if(!E.moves().length)return E.inCheck()?t().mate(c[(E.turn^8)>>3]):t().stale;
+  if(E.insufficient())return t().ins;if(E.half>=100)return t().fifty;
+  const k=E.key(),n=game.filter(g=>g.key===k).length+(k===K0?1:0);return n>=3?t().rep:''}
+const human=()=>!cfg.mode||E.turn===cfg.side;
+
+// ----- papan -----
+const cells=[];
+for(let i=0;i<64;i++){const b=document.createElement('button');b.className='sq';b.type='button';$('board').append(b);cells.push(b);b.onclick=()=>tap(sqAt(i))}
+const flip=()=>cfg.mode&&cfg.side===8;
+const sqAt=i=>{const r=i>>3,f=i&7;return flip()?r*16+7-f:(7-r)*16+f};
+function draw(){
+  const w=t(),lm=game.length&&game[game.length-1].m,legal=sel>=0?E.moves().filter(m=>m.f===sel):[];
+  const chk=E.inCheck()?E.king(E.turn):-1;
+  $('board').setAttribute('aria-label',w.board);
+  cells.forEach((c,i)=>{const s=sqAt(i),p=E.b[s],go=legal.some(m=>m.t===s);
+    c.className='sq'+(((s>>4)+s)&1?'':' d')+(lm&&(lm.f===s||lm.t===s)?' last':'')+(s===chk?' chk':'')+(s===sel||(sugg&&(sugg.f===s||sugg.t===s))?' sel':'')+(go?' go'+(p?' full':''):'');
+    c.innerHTML=(p?svg(p):'')+(i%8===0?`<i class="r">${(s>>4)+1}</i>`:'')+(i>55?`<i class="f">${'abcdefgh'[s&15]}</i>`:'');
+    c.setAttribute('aria-label',E.sqn(s)+', '+(p?w.P[p&7]+' '+w.C[p>>3].toLowerCase():w.empty))});
+}
+function render(){
+  const w=t();document.documentElement.lang=cfg.lang;document.title=w.title;$('lang').value=cfg.lang;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=w[e.dataset.t]);
+  $('voice').textContent=cfg.voice?w.von:w.voff;$('voice').setAttribute('aria-pressed',cfg.voice);
+  over=result();draw();
+  const g=game[game.length-1];
+  if(sugg){$('who').textContent=w.sug;$('name').textContent=sugg.text;$('open').textContent=''}
+  else if(g){$('who').textContent=w.num(Math.ceil(game.length/2),w.C[g.info.col>>3]);$('name').textContent=moveName(g.info);
+    let o;for(const x of game)if(x.info.open)o=x.info.open;$('open').textContent=o&&game.length<=16?openName(o):''}
+  else{$('who').textContent=w.first;$('name').textContent=w.ready;$('open').textContent=''}
+  $('status').textContent=over||(thinking&&!human()?w.think:(E.inCheck()?w.chk+' ':'')+w.turn(w.C[E.turn>>3]));
+  $('undo').disabled=!game.length||(cfg.mode&&cfg.side===8&&game.length<2);
+  $('hint').disabled=!!over||!human()||!!thinking;
+  $('log').replaceChildren(...(game.length?game.map((x,i)=>{const li=document.createElement('li');li.className=i%2?'b':'';
+    for(const s of [i%2?'':(i/2+1)+'.',moveName(x.info),x.san]){const e=document.createElement('span');e.textContent=s;li.append(e)}return li}).reverse():[Object.assign(document.createElement('li'),{className:'none',textContent:w.none})]));
+  voiceNote()}
+
+// ----- komputer -----
+let worker=null,job=0;
+function ask(level,cb){
+  const id=++job,seen={};if(K0)seen[K0]=1;game.forEach(g=>seen[g.key]=1);const fen=E.fen();thinking=id;
+  const done=m=>{if(id!==job)return;thinking=0;cb(m)};
+  const local=()=>setTimeout(()=>{if(id===job)done(makeEngine().best(fen,level,seen))},50);
+  try{
+    if(!worker)worker=new Worker(URL.createObjectURL(new Blob(['const E=('+makeEngine+')();onmessage=e=>postMessage([e.data[0],E.best(e.data[1],e.data[2],e.data[3])])'],{type:'text/javascript'})));
+    worker.onmessage=e=>{if(e.data[0]===id)done(e.data[1])};worker.onerror=()=>{worker=null;local()};
+    worker.postMessage([id,fen,level,seen]);
+  }catch(e){local()}}
+function cancel(){job++;thinking=0;if(worker){worker.terminate();worker=null}}
+function find(m){return E.moves().find(x=>x.f===m.f&&x.t===m.t&&x.pr===(m.pr||0))}
+function next(){
+  if(over||human())return;const t0=Date.now();
+  ask(cfg.mode,m=>{const id=job;setTimeout(()=>{if(id===job&&!human())commit(find(m))},Math.max(0,1100-(Date.now()-t0)))});render()}
+function commit(m){if(!m)return;if('speechSynthesis' in window&&human())speechSynthesis.cancel();
+  sel=-1;sugg=null;play(m);store();render();sayLast();next()}
+
+function tap(s){
+  if(over||!human())return;
+  if(thinking)cancel();
+  const ms=sel>=0?E.moves().filter(m=>m.f===sel&&m.t===s):[];sugg=null;
+  if(ms.length>1){$('prob').replaceChildren(...ms.map(m=>{const b=document.createElement('button');b.innerHTML=svg(m.pr|E.turn);b.append(cap(t().P[m.pr]));b.onclick=()=>{$('pro').close();commit(m)};return b}));$('pro').showModal();return}
+  if(ms.length)return commit(ms[0]);
+  const p=E.b[s];sel=p&&(p&8)===E.turn&&s!==sel?s:-1;render()}
+// seret bidak pakai mouse
+let drag=null,eat=false;
+$('board').addEventListener('pointerdown',e=>{eat=false;if(e.pointerType!=='mouse'||e.button)return;const i=cells.indexOf(e.target.closest('.sq'));if(i>=0)drag={i,x:e.clientX,y:e.clientY,on:false}});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.on){if(Math.hypot(dx,dy)<6)return;const s=sqAt(drag.i),p=E.b[s];if(over||!human()||!p||(p&8)!==E.turn){drag=null;return}drag.on=true;sel=-1;tap(s)}
+  const c=cells[drag.i],v=c.querySelector('svg');c.classList.add('drag');v.style.transform=`translate(${dx}px,${dy}px)`});
+addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(!d.on)return;eat=true;setTimeout(()=>eat=false,0);
+  const el=document.elementFromPoint(e.clientX,e.clientY),i=cells.indexOf(el&&el.closest('.sq'));
+  if(i>=0&&i!==d.i&&E.moves().some(m=>m.f===sel&&m.t===sqAt(i)))tap(sqAt(i));else draw()});
+$('board').addEventListener('click',e=>{if(eat){e.stopPropagation();e.preventDefault()}},true);
+$('board').addEventListener('keydown',e=>{const o={ArrowUp:-8,ArrowDown:8,ArrowLeft:-1,ArrowRight:1}[e.key],i=cells.indexOf(document.activeElement);if(!o||i<0)return;e.preventDefault();if(Math.abs(o)===1&&(i+o)>>3!==i>>3)return;cells[i+o]&&cells[i+o].focus()});
+
+let K0='';
+function reset(moves){cancel();E.load(START);K0=E.key();game=[];sel=-1;sugg=null;
+  for(const [f,to,pr] of moves||[]){const m=find({f,t:to,pr});if(!m)break;play(m)}over='';render()}
+$('undo').onclick=()=>{cancel();if(!game.length)return;do{game.pop();E.unmake()}while(game.length&&!human());sel=-1;sugg=null;if('speechSynthesis' in window)speechSynthesis.cancel();store();render();next()};
+$('hint').onclick=()=>{ask(3,m=>{m=find(m);if(!m)return;const g=game.length;play(m);const text=moveName(game[g].info);game.pop();E.unmake();sel=-1;sugg={f:m.f,t:m.t,text};render();say(t().sug+': '+text)});render()};
+$('voice').onclick=()=>{cfg.voice=!cfg.voice;if('speechSynthesis' in window)speechSynthesis.cancel();store();render();sayLast()};
+$('call').onclick=()=>{if('speechSynthesis' in window)speechSynthesis.cancel();if(sugg)say(sugg.text);else sayLast()};
+$('lang').onchange=e=>{cfg.lang=e.target.value;sugg=null;store();render()};
+const form=$('setup').querySelector('form');
+form.onchange=()=>$('sideset').hidden=form.mode.value==='0';
+$('new').onclick=()=>{form.mode.value=cfg.mode;form.side.value=cfg.side;form.onchange();$('setup').returnValue='';$('setup').showModal()};
+$('setup').onclose=()=>{if($('setup').returnValue!=='ok')return;cfg.mode=+form.mode.value;cfg.side=+form.side.value;if('speechSynthesis' in window)speechSynthesis.cancel();reset();store();next()};
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=voiceNote;
+let saved=null;try{saved=JSON.parse(localStorage.getItem('catur'))}catch(e){}
+if(saved&&saved.cfg)Object.assign(cfg,saved.cfg);
+reset(saved&&saved.moves);next();
+</script>
+</body>
+</html>
