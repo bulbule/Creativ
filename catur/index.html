@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0e4bb0">
 <title>Catur Ronda</title>
 <link rel="icon" href="gambar/ikon.png"><link rel="apple-touch-icon" href="gambar/ikon.png">
-<link rel="preload" as="image" href="gambar/latar.webp"><link rel="preload" as="font" type="font/woff2" href="font/lilita.woff2" crossorigin>
+<link rel="preload" as="image" href="gambar/pos.webp"><link rel="preload" as="font" type="font/woff2" href="font/lilita.woff2" crossorigin>
 <style>
 @font-face{font-family:Lilita;src:url(font/lilita.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Fredoka;src:url(font/fredoka.woff2) format("woff2");font-weight:500;font-display:swap}
@@ -27,13 +27,16 @@ button{cursor:pointer}
 .plain{border:0;background:none;min-height:48px;padding:8px 14px;font-weight:600}
 
 /* ---- layar awal ---- */
-#home{position:fixed;inset:0;overflow:hidden;background:url(gambar/latar-kabur.webp) center/cover}
-#home .pos{position:absolute;bottom:0;left:50%;width:min(118vw,80dvh);aspect-ratio:1086/2308;transform:translateX(-50%)}
-@media(min-aspect-ratio:7/10){#home .pos{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}}
-#home .pos>img{width:100%;height:100%;display:block}
-.sun,.lamp{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen}
-.sun{left:28.200%;top:45.800%;width:64%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(#fff3c4cc,#ffd97a55 28%,transparent 66%)}
-.lamp{left:53.100%;top:78.600%;width:42%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(#ffdf8fb3,#ffb84a33 40%,transparent 68%)}
+#home{position:fixed;inset:0;overflow:hidden;background:#2f8bf0}
+/* gambar menutup layar; di HP yang terlihat cuma bagian tengahnya (pos ronda ada di 50,7%) */
+#home .pos{position:absolute;bottom:0;left:50%;width:max(102vw,calc(100dvh*1.478));aspect-ratio:1672/1131;transform:translateX(-50.700%)}
+#home .pos>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#home .pos>.kabur{-webkit-mask:radial-gradient(ellipse 44% 70% at 50.700% 74%,transparent 60%,#000 100%);mask:radial-gradient(ellipse 44% 70% at 50.700% 74%,transparent 60%,#000 100%);opacity:.7}
+.sun,.lamp,.sinar{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;aspect-ratio:1;transform:translate(-50%,-50%)}
+.sun{left:26.900%;top:30.500%;width:46%;background:radial-gradient(#fff6d0e6,#ffe08a66 22%,#ffd06a22 46%,transparent 68%)}
+.sinar{left:26.900%;top:30.500%;width:92%;background:repeating-conic-gradient(#fff3c23d 0 7deg,transparent 13deg 24deg,#fff3c224 29deg,transparent 36deg 45deg);-webkit-mask:radial-gradient(#000 8%,transparent 66%);mask:radial-gradient(#000 8%,transparent 66%)}
+.lamp{left:50.700%;top:76.800%;width:20%;background:radial-gradient(#ffe39bd9,#ffbe5548 38%,transparent 68%)}
+.jalan{left:23%;top:45.700%;width:13%}
 .awan{position:absolute;left:0;opacity:.92;pointer-events:none}
 .a1{top:3%;width:min(56vw,330px)}.a2{top:21%;width:min(34vw,190px)}.a3{top:11%;width:min(40vw,230px);opacity:.7}
 #judul{position:absolute;left:0;right:0;top:calc(var(--top) + 3dvh);margin:0;display:grid;justify-items:center}
@@ -45,7 +48,9 @@ button{cursor:pointer}
 @media(prefers-reduced-motion:no-preference){
  .awan{animation:lewat linear infinite}.a1{animation-duration:75s;animation-delay:-48s}.a2{animation-duration:52s;animation-delay:-14s}.a3{animation-duration:95s;animation-delay:-80s}
  @keyframes lewat{from{transform:translateX(-110%)}to{transform:translateX(100vw)}}
- .sun{animation:denyut 5s ease-in-out infinite}@keyframes denyut{50%{opacity:.6;transform:translate(-50%,-50%) scale(1.12)}}
+ .sun{animation:denyut 6s ease-in-out infinite}@keyframes denyut{50%{opacity:.45;transform:translate(-50%,-50%) scale(1.14)}}
+ .sinar{animation:putar 80s linear infinite,redup 6s ease-in-out infinite}@keyframes putar{to{rotate:360deg}}@keyframes redup{50%{opacity:.35}}
+ .jalan{animation-delay:-2.1s!important;animation-duration:6.300s!important}
  .lamp{animation:lampu 4.600s linear infinite}@keyframes lampu{0%,46%,52%,100%{opacity:1}48%{opacity:.45}50%{opacity:.9}51%{opacity:.6}}
  #judul{animation:jatuh .95s cubic-bezier(.2,1.5,.45,1) both}@keyframes jatuh{0%{transform:translateY(-120%) rotate(-7deg)}100%{transform:none}}
  #judul img{animation:ayun 5s 1s ease-in-out infinite;transform-origin:50% 0}@keyframes ayun{0%,100%{transform:none}30%{transform:rotate(1.300deg) translateY(3px)}70%{transform:rotate(-1.300deg) translateY(3px)}}
@@ -57,7 +62,7 @@ button{cursor:pointer}
 #stage,#flat{position:absolute;inset:0;user-select:none;-webkit-user-select:none;touch-action:none}
 #stage canvas{position:absolute;inset:0;display:block;cursor:pointer}
 #stage p{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#fff}
-#flat{--u:min(100vw/9.300,100dvh/18.500);background:radial-gradient(circle at 50% 50%,#6b3f22 0,#4d2b16 calc(var(--u)*7.200),#2a170b calc(var(--u)*7.250),#20392c calc(var(--u)*7.400))}
+#flat{--u:min(100vw/9.300,100dvh/21.500);background:radial-gradient(circle at 50% 50%,#6b3f22 0,#4d2b16 calc(var(--u)*7.200),#2a170b calc(var(--u)*7.250),#20392c calc(var(--u)*7.400))}
 #flat .org{position:absolute;left:50%;width:calc(var(--u)*7);height:calc(var(--u)*7)}
 #flat .far{bottom:calc(50% + var(--u)*4.350);transform:translateX(-50%)}
 #flat .near{top:calc(50% + var(--u)*4.350);transform:translateX(-50%) rotate(180deg)}
@@ -82,6 +87,8 @@ button{cursor:pointer}
 .br{right:max(10px,env(safe-area-inset-right));bottom:var(--bot)}
 .plate{position:absolute;left:50%;transform:translateX(-50%);z-index:4;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;width:min(250px,calc(100vw - 136px));min-height:50px;padding:4px 12px 4px 5px;border:0;border-radius:16px;background:#0d1233d9;color:#fff;text-align:left;transition:box-shadow .2s}
 .plate.pf{top:var(--top)}.plate.pn{bottom:var(--bot)}
+/* layar lebar: papan nama dan balon pindah ke samping supaya orangnya kelihatan utuh */
+@media(min-aspect-ratio:1/1){#game .plate,#game #call{left:calc(50% + 20dvh);transform:none}#game #call{transform-origin:0 50%}#game #call::after{left:44px}}
 .plate.on{box-shadow:0 0 0 3px var(--yellow)}
 .plate b{display:block;font:400 1.05rem/1.150 Lilita,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plate small{display:block;font-size:.86rem;line-height:1.200;color:#dfe2f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -101,7 +108,7 @@ button{cursor:pointer}
 #endbar p{margin:0 0 6px;font:400 1.45rem/1.200 Lilita,sans-serif;text-wrap:balance}
 #endbar small{display:block;min-height:0;color:var(--mute);font-size:1rem}
 #endbar .tbl{width:100%;margin-top:14px}
-@media(prefers-reduced-motion:no-preference){#call.pop{animation:balon .38s cubic-bezier(.2,1.6,.4,1)}@keyframes balon{from{transform:translateX(-50%) scale(.3);opacity:0}}
+@media(prefers-reduced-motion:no-preference){#call.pop{animation:balon .38s cubic-bezier(.2,1.6,.4,1)}@keyframes balon{from{scale:.3;opacity:0}}
  #endbar{animation:bar .4s cubic-bezier(.2,1.4,.4,1)}@keyframes bar{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}}
 
 /* ---- popup ---- */
@@ -159,7 +166,7 @@ dialog .x{position:absolute;right:6px;top:5px;z-index:3;width:44px;height:44px;b
 </head>
 <body>
 <section id="home">
-<div class="pos"><img src="gambar/latar.webp" alt=""><i class="sun"></i><i class="lamp"></i></div>
+<div class="pos"><img src="gambar/pos.webp" alt=""><img class="kabur" src="gambar/pos-kabur.webp" alt=""><i class="sinar"></i><i class="sun"></i><i class="lamp"></i><i class="lamp jalan"></i></div>
 <img class="awan a3" src="gambar/awan2.webp" alt=""><img class="awan a1" src="gambar/awan1.webp" alt=""><img class="awan a2" src="gambar/awan2.webp" alt="">
 <h1 id="judul"><img src="gambar/logo.webp" alt="Catur Ronda" width="900" height="584"></h1>
 <div id="mulai"><button id="play" class="tbl" data-t="playbtn"></button><button id="resume" data-t="resume" hidden></button></div>
@@ -211,6 +218,7 @@ dialog .x{position:absolute;right:6px;top:5px;z-index:3;width:44px;height:44px;b
 <details><summary data-t="log"></summary><ol id="log"></ol></details>
 <label class="cek"><span data-t="voice"></span><input type="checkbox" id="voice"></label>
 <label class="cek"><span data-t="fx"></span><input type="checkbox" id="fx"></label>
+<label class="cek"><span data-t="music"></span><input type="checkbox" id="music"></label>
 <label class="cek"><span data-t="d3"></span><input type="checkbox" id="d3"></label>
 <label class="cek"><span data-t="language"></span><select id="lang"><option value="id">Indonesia</option><option value="en">English</option></select></label>
 <p id="warn" hidden></p></div></dialog>
@@ -388,7 +396,7 @@ const OPEN=[
 ['d4 Nf6 c4 c5 d5 b5','Gambit Benko','Benko Gambit'],['d4 Nf6 c4 c5 d5 e6','Pertahanan Benoni Modern','Modern Benoni'],['d4 Nf6 c4 e5','Gambit Budapest','Budapest Gambit'],['d4 f5','Pertahanan Belanda','Dutch Defence'],
 ['f3 e5 g4 Qh4#','Mat Pandir',"Fool's Mate"],['e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#','Mat Tukang Cukur',"Scholar's Mate"],['e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7#','Mat Tukang Cukur',"Scholar's Mate"]
 ];
-const L={id:{title:'Catur Ronda',playbtn:'Main',resume:'Lanjutkan permainan',next:'Lanjut',back:'Kembali',pick:'Pilih karaktermu',who2:'Main lawan siapa?',vsai:'Komputer',vstwo:'Berdua',vsnet:'Online',level:'Tingkat',br:'Coklat',foe:'Karakter lawan',netinfo:'Main dari HP masing-masing. Tinggal kirim ID ke temanmu.',menu:'Menu',gohome:'Layar awal',voice:'Sebut nama langkah',fx:'Efek suara',d3:'Papan 3D',language:'Bahasa',ganti:'Ganti lawan',go1:'Giliranmu',go2:'Giliran jalan',thinks:'Lagi mikir…',check:'Kena skak!',won:'Menang!',wait1:'Menunggu lawan…',yours:'Klik untuk lihat ID',undo:'Batalkan langkah',hint:'Minta saran',new:'Permainan baru',log:'Daftar langkah',opp:'Lawan',easy:'Mudah',mid:'Sedang',hard:'Sulit',two:'Dua orang, satu layar',
+const L={id:{title:'Catur Ronda',playbtn:'Main',resume:'Lanjutkan permainan',next:'Lanjut',back:'Kembali',pick:'Pilih karaktermu',who2:'Main lawan siapa?',vsai:'Komputer',vstwo:'Berdua',vsnet:'Online',level:'Tingkat',br:'Coklat',foe:'Karakter lawan',netinfo:'Main dari HP masing-masing. Tinggal kirim ID ke temanmu.',menu:'Menu',gohome:'Layar awal',voice:'Sebut nama langkah',fx:'Efek suara',music:'Musik',d3:'Papan 3D',language:'Bahasa',ganti:'Ganti lawan',go1:'Giliranmu',go2:'Giliran jalan',thinks:'Lagi mikir…',check:'Kena skak!',won:'Menang!',wait1:'Menunggu lawan…',yours:'Klik untuk lihat ID',undo:'Batalkan langkah',hint:'Minta saran',new:'Permainan baru',log:'Daftar langkah',opp:'Lawan',easy:'Mudah',mid:'Sedang',hard:'Sulit',two:'Dua orang, satu layar',
  play:'Main sebagai',sw:'Putih (jalan duluan)',sb:'Hitam',cancel:'Batal',start:'Mulai',pro:'Pion naik jadi apa?',load:'Menyiapkan papan 3D…',no3:'Papan 3D tidak bisa jalan di perangkat ini, jadi dipakai papan datar.',von:'Sebut nama: ya',voff:'Sebut nama: tidak',fon:'Efek suara: ya',foff:'Efek suara: tidak',
  online:'Main online',copy:'Salin ID',copied:'ID tersalin',send:'Kirim link',linked:'Link tersalin',again:'Main lagi',resign:'Menyerah',leave:'Keluar dari permainan',timer:'Waktu 60 detik per langkah',
  myname:'Namamu',have:'Punya ID dari lawan? Tulis di sini',join:'Gabung',make:'Buat ID baru',rnd:'Acak',wh:'Putih',yourid:'Kirim ID ini ke lawanmu:',waitfoe:'Permainan mulai sendiri begitu lawanmu masuk.',close:'Tutup',
@@ -400,7 +408,7 @@ const L={id:{title:'Catur Ronda',playbtn:'Main',resume:'Lanjutkan permainan',nex
  ready:'Siap main',first:'Ketuk bidak, lalu ketuk petak tujuannya.',none:'Belum ada langkah.',turn:c=>'Giliran '+c+'.',think:'Komputer sedang berpikir…',
  chk:'Raja kena skak!',mate:c=>'Skakmat. '+c+' menang.',stale:'Seri: buntu (pat), tidak ada langkah.',rep:'Seri: posisi yang sama muncul tiga kali.',fifty:'Seri: 50 langkah tanpa makan atau gerak pion.',ins:'Seri: bidak tidak cukup untuk skakmat.',
  num:(n,c)=>'Langkah '+n+', '+c,sug:'Saran',nov:'Suara Bahasa Indonesia tidak ada di perangkat ini. Nama langkah tetap tampil sebagai tulisan.',empty:'kosong',board:'Papan catur'},
-en:{title:'Catur Ronda',playbtn:'Play',resume:'Continue game',next:'Next',back:'Back',pick:'Pick your character',who2:'Who do you play?',vsai:'Computer',vstwo:'2 players',vsnet:'Online',level:'Level',br:'Brown',foe:'Opponent',netinfo:'Each on your own phone. Just send your friend the ID.',menu:'Menu',gohome:'Title screen',voice:'Say move names',fx:'Sounds',d3:'3D board',language:'Language',ganti:'Change opponent',go1:'Your move',go2:'To move',thinks:'Thinking…',check:'In check!',won:'Winner!',wait1:'Waiting for opponent…',yours:'Tap to see the ID',undo:'Take back',hint:'Suggest a move',new:'New game',log:'Moves so far',opp:'Opponent',easy:'Easy',mid:'Medium',hard:'Hard',two:'Two players, one screen',
+en:{title:'Catur Ronda',playbtn:'Play',resume:'Continue game',next:'Next',back:'Back',pick:'Pick your character',who2:'Who do you play?',vsai:'Computer',vstwo:'2 players',vsnet:'Online',level:'Level',br:'Brown',foe:'Opponent',netinfo:'Each on your own phone. Just send your friend the ID.',menu:'Menu',gohome:'Title screen',voice:'Say move names',fx:'Sounds',music:'Music',d3:'3D board',language:'Language',ganti:'Change opponent',go1:'Your move',go2:'To move',thinks:'Thinking…',check:'In check!',won:'Winner!',wait1:'Waiting for opponent…',yours:'Tap to see the ID',undo:'Take back',hint:'Suggest a move',new:'New game',log:'Moves so far',opp:'Opponent',easy:'Easy',mid:'Medium',hard:'Hard',two:'Two players, one screen',
  play:'Play as',sw:'White (moves first)',sb:'Black',cancel:'Cancel',start:'Start',pro:'Promote the pawn to?',load:'Setting up the 3D board…',no3:'The 3D board cannot run on this device, so the flat board is used.',von:'Say moves: yes',voff:'Say moves: no',fon:'Sounds: on',foff:'Sounds: off',
  online:'Play online',copy:'Copy ID',copied:'ID copied',send:'Send link',linked:'Link copied',again:'Play again',resign:'Resign',leave:'Leave',timer:'60 seconds per move',
  myname:'Your name',have:'Got an ID from a friend? Type it here',join:'Join',make:'Create a new ID',rnd:'Random',wh:'White',yourid:'Send this ID to your opponent:',waitfoe:'The game starts by itself when your opponent joins.',close:'Close',
@@ -424,7 +432,7 @@ const SHAPE=[0,
 const svg=p=>{const k=p&8,f=k?'#3a1f10':'#fff',s=k?'#fff':'#2c1a10';
  return `<svg viewBox="0 0 45 45" aria-hidden="true"><g fill="${f}" stroke="${s}" stroke-width="${k?1.1:1.7}" stroke-linejoin="round">${SHAPE[p&7].replace(/class="e"/g,`fill="${s}" stroke="none"`).replace(/class="l"/g,`fill="none" stroke-width="1.700"`)}<rect x="10" y="35" width="25" height="5.500" rx="2"/></g></svg>`};
 
-let cfg={lang:'id',voice:true,mode:1,side:0,d3:true,fx:true,timer:false,name:'',me:'rt',foe:'haji'},game=[],sel=-1,sugg=null,thinking=0,over='',forced=null; // forced = selesai bukan karena papan: {why,loser}
+let cfg={lang:'id',voice:true,mode:1,side:0,d3:true,fx:true,music:true,timer:false,name:'',me:'rt',foe:'haji'},game=[],sel=-1,sugg=null,thinking=0,over='',forced=null; // forced = selesai bukan karena papan: {why,loser}
 let net=null,solo=null; // net = permainan online; solo = permainan biasa yang ditinggal sementara
 // game: {m,fen (sesudah),key,san,info}
 const t=()=>L[cfg.lang];
@@ -505,9 +513,18 @@ function ticking(left){ // detak 60 detik, disamakan dengan sisa waktu
   if(tickNode){tickNode.stop();tickNode=null}
   if(left>0)tickNode=sfx('detik',0,.9,Math.max(0,62.6-left))}
 addEventListener('pointerdown',first,true);addEventListener('keydown',first,true);addEventListener('click',first,true);addEventListener('touchend',first,true);
+// ----- musik latar: normal di layar awal, pelan saat main -----
+let lagu=null,laguG=null;
+function music(){
+  const on=cfg.music&&!document.hidden;if(!on){if(lagu)lagu.pause();return}
+  if(!audio())return;
+  if(!lagu){lagu=new Audio('suara/musik.mp3');lagu.loop=true;laguG=ac.createGain();laguG.gain.value=0;ac.createMediaElementSource(lagu).connect(laguG).connect(ac.destination)} // lewat gain, karena iPhone mengabaikan audio.volume
+  const v=$('game').hidden?.42:party?.03:.09,n=ac.currentTime;laguG.gain.cancelScheduledValues(n);laguG.gain.setTargetAtTime(v,n,.5);
+  if(lagu.paused)lagu.play().catch(()=>{})}
 let primed=false;
 function first(e){ // browser baru membolehkan suara sesudah sentuhan pertama
   if(e&&e.type==='click'&&!primed&&'speechSynthesis' in window){primed=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}
+  if(!lagu||lagu.paused)music();
   if(hening&&hening.paused)hening.play().catch(()=>{});
   if(audio())ac.resume().then(()=>{if(!opened&&ac.state==='running'){opened=true;sfx('buka')}}).catch(()=>{})}
 let talk=[];
@@ -515,7 +532,7 @@ const hush=()=>{talk.forEach(clearTimeout);talk=[];if('speechSynthesis' in windo
 
 // ----- pesta kemenangan -----
 let party=0;
-function endParty(){if(party)cancelAnimationFrame(party);party=0;for(const i of ['party','banner']){const e=$(i);if(e)e.remove()}}
+function endParty(){if(party)cancelAnimationFrame(party);const ada=party;party=0;if(ada)music();for(const i of ['party','banner']){const e=$(i);if(e)e.remove()}}
 function celebrate(text){
   endParty();ticking(0);
   const g=game[game.length-1],w=(P3&&cfg.d3?.45:.1)+(!forced&&g&&g.info.c?1:0),e=eat1;sfx('menang',w,1);if(e)setTimeout(()=>e.stop(),w*1000);
@@ -532,7 +549,7 @@ function celebrate(text){
     for(const p of P){const g=t-p.at;if(g<0||g>p.l)continue;const drag=Math.exp(-dt*(p.k?1.9:1.3));p.vx*=drag;p.vy=p.vy*drag+(p.k?90:520)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;x.globalAlpha=Math.min(1,(p.l-g)*(p.k?1.3:2));x.fillStyle=p.c;
       if(p.k){x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fill()}else{x.save();x.translate(p.x+Math.sin(g*3+p.a)*8,p.y);x.rotate(p.a+g*2);x.scale(1,Math.cos(g*p.w));x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);x.restore()}}
     if(now-t0<T)party=requestAnimationFrame(f);else endParty()};
-  party=requestAnimationFrame(f)}
+  party=requestAnimationFrame(f);if(lagu)music()}
 const nameOf=c=>net&&net.st?(c?net.st.black:net.st.white)||t().C[c>>3]:ORANG[charOf(c)];
 function winner(){if(!E.moves().length)return E.inCheck()?E.turn^8:-1;return forced?forced.loser^8:-1}
 function finish(){const w=over?winner():-1;ticking(0);if(w>=0){celebrate(t().wins(nameOf(w)));endAt=0;$('endbar').hidden=true;endBar()}}
@@ -551,6 +568,7 @@ function timeUp(){due=0;ticking(0);
   if(net){call('catur_end',{p_round:net.round,p_reason:'timeout'}).then(applyState).catch(()=>{});return}
   forced={why:'timeout',loser:E.turn};sel=-1;sugg=null;cancel();render();finish();later(()=>say(over),1.6)}
 document.addEventListener('visibilitychange',()=>{
+  music();
   if(document.hidden){if(!net&&due){held=Math.max(1,(due-Date.now())/1000);due=0}ticking(0)}
   else{if(net)pull();else if(held)setClock(held)}});
 
@@ -622,7 +640,7 @@ function render(){
   const w=t();document.documentElement.lang=cfg.lang;document.title=w.title;$('lang').value=cfg.lang;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=w[e.dataset.t]);
   document.querySelectorAll('[data-a]').forEach(e=>e.setAttribute('aria-label',w[e.dataset.a]));
-  $('fx').checked=cfg.fx;$('voice').checked=cfg.voice;
+  $('fx').checked=cfg.fx;$('music').checked=cfg.music;$('voice').checked=cfg.voice;
   over=result();draw();
   const n=nearCol(),fk=charOf(n^8),nk=charOf(n);
   for(const [q,k] of [['.far',fk],['.near',nk]]){const i=document.querySelector('#flat '+q);i.hidden=!k;if(k&&!i.src.endsWith(pic(k)))i.src=pic(k)}
@@ -691,6 +709,7 @@ $('undo').onclick=()=>{cancel();if(net||!game.length)return;hush();endParty();fo
 $('hint').onclick=()=>{ask(3,m=>{m=find(m);if(!m)return;const g=game.length;play(m);const text=moveName(game[g].info);game.pop();E.unmake();sel=-1;sugg={f:m.f,t:m.t,text};render();hush();say(t().sug+': '+text)});render()};
 $('d3').onchange=()=>{cfg.d3=$('d3').checked;store();start3();render()};
 $('fx').onchange=()=>{cfg.fx=$('fx').checked;if(!cfg.fx){ticking(0);if(eat1)eat1.stop()}else{sfx('kayu1');if(due&&mineNow())ticking((due-Date.now())/1000)}store();render()};
+$('music').onchange=()=>{cfg.music=$('music').checked;store();music()};
 $('voice').onchange=()=>{cfg.voice=$('voice').checked;hush();store();render();sayLast()};
 $('call').onclick=()=>{hush();if(sugg)say(sugg.text);else sayLast()};
 $('pn').onclick=()=>{if(game.length){bubble(true);$('call').onclick()}};
@@ -700,8 +719,8 @@ document.querySelectorAll('[data-x]').forEach(b=>{b.setAttribute('aria-label','T
 document.querySelectorAll('dialog').forEach(d=>d.id!=='pro'&&d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
 
 // ----- layar awal, pilih karakter, pilih lawan -----
-function showGame(){if($('game').hidden){$('game').hidden=false;$('home').hidden=true;for(const i of ['setup','menud'])if($(i).open)$(i).close();start3();if(!net||net.st)render()}}
-function showHome(){cancel();hush();endParty();ticking(0);due=0;$('call').classList.add('pergi');$('game').hidden=true;$('home').hidden=false;$('resume').hidden=!game.length||!!over}
+function showGame(){if($('game').hidden){$('game').hidden=false;$('home').hidden=true;for(const i of ['setup','menud'])if($(i).open)$(i).close();start3();if(lagu)music();if(!net||net.st)render()}}
+function showHome(){cancel();hush();endParty();ticking(0);due=0;$('call').classList.add('pergi');$('game').hidden=true;$('home').hidden=false;if(lagu)music();$('resume').hidden=!game.length||!!over}
 function people(box,get,set,big){
   if(!box.children.length)for(const k of KUNCI){const b=document.createElement('button'),i=document.createElement('i');b.type='button';b.dataset.k=k;i.style.backgroundImage=`url(${pic(k)})`;b.append(i);if(big)b.append(ORANG[k]);else b.setAttribute('aria-label',ORANG[k]);
     b.onclick=()=>{set(k);sfx('kayu2',0,.8);people(box,get,set,big)};box.append(b)}

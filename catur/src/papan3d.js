@@ -202,7 +202,7 @@ export function create(host,{onTap,onFail,pic}){
     scene.environmentRotation.y=api.rot+az;sun.position.copy(SUN).applyAxisAngle(UP,az);seat.rotation.y=az;
     const e=elv,dir=new THREE.Vector3(Math.sin(az)*Math.cos(e),Math.sin(e),Math.cos(az)*Math.cos(e));
     const pts=[],c0=Math.cos(az),s0=Math.sin(az),add=(x,y,z)=>pts.push(new THREE.Vector3(x*c0+z*s0,y,z*c0-x*s0));
-    for(const x of [-4.8,4.8])for(const z of [-4.68,4.68])add(x,-.1,z);add(0,0,-8.7);add(0,0,8.5);
+    for(const x of [-4.8,4.8])for(const z of [-4.68,4.68])add(x,-.1,z);add(0,0,-10.9);add(0,0,10.6);
     look.set(0,.2,0);let lo=8,hi=70;const t=new THREE.Vector3();
     const box=d=>{cam.position.copy(look).addScaledVector(dir,d);cam.lookAt(look);cam.updateMatrixWorld();let a=9,b=-9,c=0;for(const p of pts){t.copy(p).project(cam);a=Math.min(a,t.y);b=Math.max(b,t.y);c=Math.max(c,Math.abs(t.x))}return [a,b,c]};
     cam.clearViewOffset();let sh=0;
