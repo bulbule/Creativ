@@ -34,13 +34,15 @@ button{cursor:pointer}
 #home .pos>.kabur{-webkit-mask:radial-gradient(ellipse 44% 70% at 50.700% 74%,transparent 60%,#000 100%);mask:radial-gradient(ellipse 44% 70% at 50.700% 74%,transparent 60%,#000 100%);opacity:.7}
 .sun,.lamp,.sinar{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;aspect-ratio:1;transform:translate(-50%,-50%)}
 .sun{left:26.900%;top:30.500%;width:46%;background:radial-gradient(#fff6d0e6,#ffe08a66 22%,#ffd06a22 46%,transparent 68%)}
-.sinar{left:26.900%;top:30.500%;width:92%;background:repeating-conic-gradient(#fff3c23d 0 7deg,transparent 13deg 24deg,#fff3c224 29deg,transparent 36deg 45deg);-webkit-mask:radial-gradient(#000 8%,transparent 66%);mask:radial-gradient(#000 8%,transparent 66%)}
+.sinar{left:26.900%;top:30.500%;width:92%;background:repeating-conic-gradient(transparent 0,#fff3c23d 5deg 8deg,transparent 14deg 25deg,#fff3c224 30deg,transparent 36deg 45deg);-webkit-mask:radial-gradient(#000 8%,transparent 66%);mask:radial-gradient(#000 8%,transparent 66%)}
 .lamp{left:50.700%;top:76.800%;width:20%;background:radial-gradient(#ffe39bd9,#ffbe5548 38%,transparent 68%)}
 .jalan{left:23%;top:45.700%;width:13%}
 .awan{position:absolute;left:0;opacity:.92;pointer-events:none}
-.a1{top:3%;width:min(56vw,330px)}.a2{top:21%;width:min(34vw,190px)}.a3{top:11%;width:min(40vw,230px);opacity:.7}
+.a1{top:3%;width:min(56vw,38dvh,330px)}.a2{top:21%;width:min(34vw,24dvh,190px)}.a3{top:11%;width:min(40vw,28dvh,230px);opacity:.7}
 #judul{position:absolute;left:0;right:0;top:calc(var(--top) + 3dvh);margin:0;display:grid;justify-items:center}
 #judul img{width:min(88vw,46dvh,520px);height:auto;display:block;filter:drop-shadow(0 10px 14px #06205a66)}
+#judul h1{margin:0}
+#slogan{margin:1.4dvh 0 0;padding:0 20px;max-width:min(92vw,25em);color:#fff;font-weight:600;font-size:clamp(1.05rem,min(4.700vw,2.900dvh),1.5rem);line-height:1.25;text-align:center;text-wrap:balance;-webkit-text-stroke:5px var(--navy);paint-order:stroke fill}
 #mulai{position:absolute;left:0;right:0;bottom:calc(var(--bot) + 5dvh);display:grid;justify-items:center;gap:12px}
 #play{font-size:2.1rem;min-width:210px;min-height:70px;border-radius:22px;border-width:4px;box-shadow:0 6px 0 var(--navy)}
 #play:active{transform:translateY(6px);box-shadow:0 0 0 var(--navy)}
@@ -168,7 +170,8 @@ dialog .x{position:absolute;right:6px;top:5px;z-index:3;width:44px;height:44px;b
 <section id="home">
 <div class="pos"><img src="gambar/pos.webp" alt=""><img class="kabur" src="gambar/pos-kabur.webp" alt=""><i class="sinar"></i><i class="sun"></i><i class="lamp"></i><i class="lamp jalan"></i></div>
 <img class="awan a3" src="gambar/awan2.webp" alt=""><img class="awan a1" src="gambar/awan1.webp" alt=""><img class="awan a2" src="gambar/awan2.webp" alt="">
-<h1 id="judul"><img src="gambar/logo.webp" alt="Catur Ronda" width="900" height="584"></h1>
+<div id="judul"><h1><img src="gambar/logo.webp" alt="Catur Ronda" width="900" height="584"></h1>
+<p id="slogan">Ronda bukan sembarang ronda, sekali main langsung trauma.</p></div>
 <div id="mulai"><button id="play" class="tbl" data-t="playbtn"></button><button id="resume" data-t="resume" hidden></button></div>
 </section>
 <main id="game" hidden>
@@ -491,7 +494,7 @@ function unmute(){try{if(navigator.audioSession){navigator.audioSession.type='pl
   const n=800,d=new DataView(new ArrayBuffer(44+n)),w=(o,x)=>[...x].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
   w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);for(let i=0;i<n;i++)d.setUint8(44+i,128);
   hening=new Audio(URL.createObjectURL(new Blob([d],{type:'audio/wav'})));hening.loop=true;hening.play().catch(()=>{hening=null})}
-function audio(){if(!AC)return null;if(!ac){unmute();ac=new AC();['kayu1','kayu2','buka','skak','menang',...EAT.slice(1)].forEach(load)}if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
+function audio(){if(!AC)return null;if(!ac){unmute();ac=new AC();['kayu2','buka','skak','menang',...EAT.slice(1)].forEach(load)}if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
 const awake=()=>ac.state==='running'?Promise.resolve():Promise.race([ac.resume().catch(()=>{}),new Promise(r=>setTimeout(r,350))]);
 function sfx(n,delay=0,vol=1,from=0){ // hasil: {stop}
   const h={off:false,stop(){h.off=true;if(h.a)h.a.pause();if(h.g){const t=ac.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(0,t,.07);h.s.stop(t+.5)}}};
@@ -506,7 +509,7 @@ function sfx(n,delay=0,vol=1,from=0){ // hasil: {stop}
 function moveSound(i){ // hasil: jeda (detik) sebelum nama langkah disebut
   const d=P3&&cfg.d3?.34:0,mate=i.mate;let w=.35;
   if(i.c){if(eat1)eat1.stop();eat1=sfx(EAT[i.c],d,.9);w=.9}
-  else{const k=i.col?'kayu2':'kayu1';sfx(k,d);if(i.fl===4||i.fl===8)sfx(k,d+.17)}
+  else{const k='kayu2';sfx(k,d);if(i.fl===4||i.fl===8)sfx(k,d+.17)}
   if(i.chk&&!mate)sfx('skak',d+(i.c?.55:.18)),w+=.5;
   return d+w}
 function ticking(left){ // detak 60 detik, disamakan dengan sisa waktu
@@ -708,7 +711,7 @@ function reset(moves){cancel();E.load(START);K0=E.key();game=[];sel=-1;sugg=null
 $('undo').onclick=()=>{cancel();if(net||!game.length)return;hush();endParty();forced=null;do{game.pop();E.unmake()}while(game.length&&!human());sel=-1;sugg=null;sfx('kayu2',0,.7);store();render();setClock();next()};
 $('hint').onclick=()=>{ask(3,m=>{m=find(m);if(!m)return;const g=game.length;play(m);const text=moveName(game[g].info);game.pop();E.unmake();sel=-1;sugg={f:m.f,t:m.t,text};render();hush();say(t().sug+': '+text)});render()};
 $('d3').onchange=()=>{cfg.d3=$('d3').checked;store();start3();render()};
-$('fx').onchange=()=>{cfg.fx=$('fx').checked;if(!cfg.fx){ticking(0);if(eat1)eat1.stop()}else{sfx('kayu1');if(due&&mineNow())ticking((due-Date.now())/1000)}store();render()};
+$('fx').onchange=()=>{cfg.fx=$('fx').checked;if(!cfg.fx){ticking(0);if(eat1)eat1.stop()}else{sfx('kayu2');if(due&&mineNow())ticking((due-Date.now())/1000)}store();render()};
 $('music').onchange=()=>{cfg.music=$('music').checked;store();music()};
 $('voice').onchange=()=>{cfg.voice=$('voice').checked;hush();store();render();sayLast()};
 $('call').onclick=()=>{hush();if(sugg)say(sugg.text);else sayLast()};
