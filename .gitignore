@@ -13,3 +13,5 @@ video-editor/fonts/
 
 # suara game catur memang harus ikut
 !catur/suara/*.mp3
+# video TV di layar awal catur
+!catur/video/*.mp4
