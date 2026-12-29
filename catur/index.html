@@ -965,7 +965,8 @@ if(cfg.d3)start3(); // disiapkan selagi di layar awal
 { // lanjutkan permainan online yang belum selesai, atau buka undangan ?id=...
   let mine=null;try{mine=JSON.parse(localStorage.getItem('catur-net'))}catch(e){}
   const inv=(new URLSearchParams(location.search).get('id')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
-  if(mine&&(!inv||inv===mine.code))rpc('catur_state',{p_code:mine.code,p_token:mine.token}).then(st=>enter(st,mine.token)).catch(e=>{if(e.code==='ROOM_GONE'){try{localStorage.removeItem('catur-net')}catch(_){}if(inv)openNet('',inv)}});
+  if(new URLSearchParams(location.search).get('ular')){} // undangan ular tangga diurus ular.js
+  else if(mine&&(!inv||inv===mine.code))rpc('catur_state',{p_code:mine.code,p_token:mine.token}).then(st=>enter(st,mine.token)).catch(e=>{if(e.code==='ROOM_GONE'){try{localStorage.removeItem('catur-net')}catch(_){}if(inv)openNet('',inv)}});
   else if(inv)openNet('',inv);
 }
 </script>
