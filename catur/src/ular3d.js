@@ -156,24 +156,29 @@ export function createUlar(host,{pic,gambar,onFail,font}){
   const TL=new THREE.TextureLoader(),texC=new Map(),tex=u=>{if(!texC.has(u))texC.set(u,TL.loadAsync(u).then(x=>{x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;return x}).catch(()=>null));return texC.get(u)};
   const papanNama=new THREE.Mesh(new THREE.PlaneGeometry(4.5,4.5*525/760),new THREE.MeshBasicMaterial({transparent:true,toneMapped:false}));papanNama.position.set(-8.6,.75,.6);papanNama.rotation.set(-.75,.12,.06);papanNama.visible=false;scene.add(papanNama);tex(gambar+'logo.webp').then(x=>{if(x){papanNama.material.map=x;papanNama.material.needsUpdate=true;papanNama.visible=true}});
   // orang: gambar rebah di meja, sama seperti di catur
-  const S=8.6,org=[1,-1].map(d=>{const h=new THREE.Group();h.position.set(0,.12,d*5.35);h.rotation.y=d>0?PI:0;h.rotation.order='YXZ';h.rotation.x=d>0?.0:.42;const b=new THREE.Mesh(new THREE.PlaneGeometry(S,S),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false}));b.rotation.x=-PI/2;b.position.z=-S/2+.12;b.renderOrder=2;b.visible=false;h.add(b);scene.add(h);return {h,b,k:null}});
+  const S=8.6,org=[1,-1,-1,-1].map(d=>{const h=new THREE.Group();h.position.set(0,.12,d*5.35);h.rotation.y=d>0?PI:0;h.rotation.order='YXZ';h.rotation.x=d>0?.0:.42;const b=new THREE.Mesh(new THREE.PlaneGeometry(S,S),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false}));b.rotation.x=-PI/2;b.position.z=-S/2+.12;b.renderOrder=2;b.visible=false;h.add(b);scene.add(h);return {h,b,k:null}});
+  // org[0] = pemain di HP ini; lawan (1-3 orang) berjejer di seberang, kursi[p] = orang milik pemain p
+  let kursi=[];
+  function dudukkan(chars,near){const L=[];for(let i=1;i<chars.length;i++)L.push((near+i)%chars.length);const m=L.length,k=m>2?.62:m>1?.76:1,X=m>2?[-4.25,0,4.25]:m>1?[-3.05,3.05]:[0];
+    kursi=[];kursi[near]=org[0];sit(org[0],chars[near]);for(let i=0;i<3;i++){const o=org[i+1];if(i>=m){sit(o,null);continue}o.h.position.x=X[i];o.h.scale.setScalar(k);kursi[L[i]]=o;sit(o,chars[L[i]])}}
   function sit(o,k){if(o.k===k)return;o.k=k;if(!k){o.b.visible=false;return}tex(pic(k)).then(x=>{if(o.k!==k||!x)return;o.b.material.map=x;o.b.material.needsUpdate=true;o.b.visible=true})}
 
   // ---------- isi papan ----------
   const isi=new THREE.Group();scene.add(isi);const uT={value:0},ULM=gloss();
   ULM.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.x+=sin(uT*2.1+position.z*2.3+position.x*.6)*.032;transformed.y+=(sin(uT*1.7+position.x*3.1+position.z)*.5+.5)*.022;')};
-  const KG=[0,1,2].map(kotakGeo),PG={};let ular={},tangga={},kotak=new Map(),pion=[null,null],giliran=-1,S0=null;
+  const KG=[0,1,2].map(kotakGeo),PG={};let ular={},tangga={},kotak=new Map(),pion=[],giliran=-1,S0=null;
   const geser=(p,n)=>{ // dua pion di petak yang sama berdiri bersebelahan
-    const a=S0&&S0.pos[0]===S0.pos[1]&&n===S0.pos[0]?(p?.23:-.23):0;return pos(n).add(V(a,0,.12))};
+    const L=S0?S0.pos.map((_,i)=>i).filter(i=>S0.pos[i]===n&&!S0.keluar[i]):[],i=L.indexOf(p),m=L.length;if(i<0||m<2)return pos(n).add(V(0,0,.12));
+    return pos(n).add(m===2?V(i?.23:-.23,0,.12):V(i&1?.23:-.23,0,i<2?-.12:.28))};
   const cincin=new THREE.Mesh(new THREE.RingGeometry(.4,.52,40),new THREE.MeshBasicMaterial({color:'#ffd21a',transparent:true,opacity:.95,toneMapped:false,depthWrite:false}));cincin.rotation.x=-PI/2;cincin.visible=false;cincin.renderOrder=1;scene.add(cincin);
   function taruhKotak(n,muncul){const k=(n*7)%3,g=new THREE.Group(),b=mesh(KG[k][0]),t=mesh(KG[k][1]);t.position.y=k===1?.36:.4;g.add(b,t);g.position.copy(pos(n));g.userData={t,n,f:n*1.7};isi.add(g);kotak.set(n,g);if(muncul){g.scale.setScalar(.01);run(g,.5,u=>g.scale.setScalar(Math.max(.01,1.02*out(u)+.25*Math.sin(u*PI))))}}
-  function pasang(st,{pions,near,far}){S0=st;anims=[];
+  function pasang(st,{pions,chars,near}){dekatSisi=near;S0=st;anims=[];
     isi.traverse(o=>{if(o.isMesh&&o.userData.sendiri)o.geometry.dispose()});isi.clear();ular={};tangga={};kotak.clear();fx.clear();dadu.visible=false;
     let i=st.seedWarna||0;for(const h in st.ular){const a=pos(+h),b=pos(st.ular[h]);a.y=b.y=0;const {g,cv}=ularGeo(a,b,WARNA[i%6],i);const m=mesh(g,ULM);m.userData.sendiri=1;isi.add(m);ular[h]={m,cv};i++}
     const T=[];for(const l in st.tangga){const a=pos(+l),b=pos(st.tangga[l]);a.y=b.y=0;T.push(tanggaGeo(a,b))}if(T.length){const m=mesh(join(T),KAYU);m.userData.sendiri=1;isi.add(m)}
     for(const n of st.kotak)taruhKotak(n);
-    pion.forEach(p=>p&&scene.remove(p));pion=pions.map((k,p)=>{const m=mesh(PG[k]=PG[k]||pionGeo(k));m.scale.setScalar(1.25);m.position.copy(geser(p,st.pos[p]));scene.add(m);if(st.lewat[p])tidur(p,true,m);return m});
-    sit(org[0],near);sit(org[1],far);wake()}
+    cat.length=0;pion.forEach(p=>p&&scene.remove(p));pion=pions.map((k,p)=>{const m=mesh(PG[k]=PG[k]||pionGeo(k));m.scale.setScalar(1.25);m.position.copy(geser(p,st.pos[p]));scene.add(m);m.visible=!st.keluar[p];if(st.lewat[p]&&m.visible)tidur(p,true,m);return m});
+    dudukkan(chars,near);wake()}
 
   // ---------- animasi ----------
   let anims=[],raf=0,last=0,alive=false,ready=false,W=0,H=0,VH=0,cap=2,slow=0,zoom=1,panX=0,panY=0,lalu=0;
@@ -185,7 +190,7 @@ export function createUlar(host,{pic,gambar,onFail,font}){
   const BINT=new THREE.OctahedronGeometry(1);
   const dadu=mesh(daduGeo());dadu.visible=false;scene.add(dadu);
   async function lempar(n,p){ // dadu dilempar dari sisi pemain, memantul dua kali, berhenti di angka n
-    const d=p===dekatSisi?1:-1,A=V(2.6*d,1.2,8.2*d),B=V((Math.random()-.5)*2.4,.72,d*(.4+Math.random()*1.2)),qf=new THREE.Quaternion().setFromAxisAngle(V(0,1,0),(Math.random()-.5)*.9).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...ATAS[n]))),ax=V(1,.25,.45*d).normalize(),q=new THREE.Quaternion();
+    const d=p===dekatSisi?1:-1,A=V(kursi.length>2&&d<0?kursi[p].h.position.x*.8:2.6*d,1.2,8.2*d),B=V((Math.random()-.5)*2.4,.72,d*(.4+Math.random()*1.2)),qf=new THREE.Quaternion().setFromAxisAngle(V(0,1,0),(Math.random()-.5)*.9).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...ATAS[n]))),ax=V(1,.25,.45*d).normalize(),q=new THREE.Quaternion();
     dadu.visible=true;dadu.scale.setScalar(1.15);
     await run(dadu,1.05,t=>{const e=1-Math.pow(1-t,2);dadu.position.lerpVectors(A,B,e);const k=t<.5?t/.5:t<.8?(t-.5)/.3:(t-.8)/.2,h=t<.5?2.6:t<.8?.9:.25;dadu.position.y=.72+(t<.5?(1-k)*.6:0)+Math.sin(PI*k)*h;dadu.quaternion.copy(q.setFromAxisAngle(ax,-d*Math.pow(1-t,1.6)*13)).multiply(qf)});
     await jeda(.6)}
@@ -218,9 +223,13 @@ export function createUlar(host,{pic,gambar,onFail,font}){
   const lepasPer=()=>{if(perS)perS.forEach(s=>s.lepas());perS=null};
   async function mental(p,b,arah){const m=pion[p],B=geser(p,b);if(!perS)await per(p);const P=perS,show=i=>P.forEach((s,j)=>s.visible=i===j),A=m.position.clone(),kanan=arah==='kiri'?3:2;show(1);await run(m,.28,t=>m.position.y=A.y-.4*out(t));show(kanan);
     const C1=m.position.clone();await run(m,.85,t=>{m.position.lerpVectors(C1,B,t);m.position.y=THREE.MathUtils.lerp(C1.y,B.y,t)+Math.sin(PI*t)*2.6;m.rotation.x=t*PI*2*(arah==='bawah'?-1:1);m.rotation.y=t*PI*2;const k=1.25*(1+.25*Math.sin(PI*t));m.scale.setScalar(k);if(t>.45&&P[0].visible===false&&perS)lepasPer()});m.rotation.set(0,0,0);m.scale.setScalar(1.25);lepasPer();kilau(B,'#9fd0ff',12);rapat()}
-  const cat=[null,null];
+  const cat=[];
   function tidur(p,on,m=pion[p]){if(cat[p]){const c=cat[p];cat[p]=null;run(c,.25,t=>c.scale.setScalar(1.15*(1-t)+.001)).then(()=>c.lepas())}if(on){const c=cat[p]=sprite('kucing',.1,m.position.clone().add(V(.42,.42,.3)));c.ikut=p;run(c,.4,t=>c.scale.setScalar(.1+1.05*out(t)))}}
   async function menang(p){const m=pion[p],B=m.position.clone();for(let i=0;i<4;i++){kilau(B,['#ffe27a','#ff7a55','#7ad6ff','#9be85a'][i],22,1.5);await run(m,.42,t=>{m.position.y=B.y+Math.sin(PI*t)*1.1;m.rotation.y=t*PI*2})}m.rotation.set(0,0,0)}
+
+  async function pergi(p){const m=pion[p],o=kursi[p];tidur(p,false);kilau(m.position,'#cfd6e6',14);await run(m,.6,t=>{m.scale.setScalar(1.25*(1-ease(t))+.001);m.rotation.y=t*8});m.visible=false;m.rotation.set(0,0,0);if(o)sit(o,null);rapat()}
+  // titik layar (piksel) di atas orang milik pemain p, untuk emote
+  function titik(p){const o=kursi[p];if(!o||!W)return null;kamera();const v=o.h.localToWorld(V(0,.3,-3.4)).project(cam);return {x:clamp((v.x+1)/2*W,50,W-50),y:clamp((1-v.y)/2*H,120,VH-120)}}
 
   // ---------- kamera, gambar ----------
   function kamera(){const lebar=W/VH,l=lebar>1,e=l?.93:1.1,d0=V(0,Math.sin(e),Math.cos(e)),look=V(0,0,0),pts=[];
@@ -251,6 +260,6 @@ export function createUlar(host,{pic,gambar,onFail,font}){
   el.addEventListener('webglcontextlost',e=>{e.preventDefault();alive=false;onFail&&onFail()});
   const go=Promise.all([new EXRLoader().loadAsync(HDRI),document.fonts?document.fonts.load('100px '+font,'0123MULAI').catch(()=>{}):0]).then(([t])=>{t.mapping=THREE.EquirectangularReflectionMapping;const p=new THREE.PMREMGenerator(renderer);scene.environment=p.fromEquirectangular(t).texture;t.dispose();p.dispose();scene.environmentIntensity=.42;scene.environmentRotation.y=1.55;gambarPapan();ready=true;size()});
   return {go,pasang,lempar,simpanDadu,jalan,naik,turun,bukaKotak,kotakBaru:n=>taruhKotak(n,true),portal,roket,pisang,per,mental,tidur,menang,jeda,
-    duduk(a,b){sit(org[0],a);sit(org[1],b)},giliran(p){giliran=p;wake()},sisi(p){dekatSisi=p},hidup(on){alive=on;if(on){last=0;size();wake()}},
+    pergi,titik,giliran(p){giliran=p;wake()},hidup(on){alive=on;if(on){last=0;size();wake()}},
     buang(){alive=false;ro.disconnect();removeEventListener('resize',size);renderer.dispose();el.remove()},
     renderer,scene,cam,render,diam:()=>ready&&!anims.length,pionGeo,_:{pos,mesh,dadu}}}
