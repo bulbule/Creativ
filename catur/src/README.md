@@ -6,6 +6,12 @@ Yang dipakai halaman cuma `../lib/papan3d.js` (hasil bundel). Folder ini hanya p
 - `kuda.py`: memahat bidak kuda, hasilnya `kuda.json`.
 - Bikin ulang: `npm install` lalu `npm run build`.
 
+## Ular tangga
+
+- `ular3d.js`: papan, pion, ular, tangga, kotak misteri, hiasan meja, semua animasinya. `utama.js` menggabungkannya dengan papan catur jadi satu berkas.
+- `../ular-mesin.js`: aturan main. `../ular.js`: layar, komputer, online (tabel `ular_rooms`, fungsi `ular_*`). `../ular.css`: tampilan.
+- Suara: dadu, dadu2, tangga, ular, musik-ular dari pemilik; kotak, portal, per, roket, pisang, langkah buatan sendiri (sementara). Ganti saja berkas di `../suara/` dengan nama yang sama.
+
 Pustaka: three.js (MIT). HDRI "studio" dari paket @pmndrs/assets (CC0).
 
 ## Karakter

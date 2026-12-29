@@ -29,7 +29,7 @@ vec3 whiteWood(vec3 p){vec3 g=grain(p);
  vec3 c=mix(vec3(.86,.80,.70),vec3(.74,.655,.53),g.x*.42);
  return c*(.93+.11*g.y)*(.96+.06*g.z);}
 `;
-function varnish(kind,extra={}){
+export function varnish(kind,extra={}){
   const m=new THREE.MeshPhysicalMaterial({roughness:kind==='white'?.42:.38,metalness:0,clearcoat:1,clearcoatRoughness:.07,...extra});
   m.onBeforeCompile=s=>{
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;');

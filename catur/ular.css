@@ -1,0 +1,56 @@
+/* ===== Ular tangga ===== */
+#ular{position:absolute;inset:0;overflow:hidden;background:#1a120c}
+#ustage{position:absolute;inset:0;user-select:none;-webkit-user-select:none;touch-action:none}
+#ustage canvas{position:absolute;inset:0;display:block}
+#ustage p{position:absolute;inset:0;height:100dvh;display:grid;place-items:center;margin:0;padding:0 30px;color:#fff;text-align:center}
+#ular .plate.pn{left:max(10px,env(safe-area-inset-left));transform:none;width:min(250px,calc(100vw - 196px));min-height:58px}
+#lempar{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:var(--bot);z-index:5;height:58px;width:166px;display:flex;align-items:center;justify-content:center;gap:8px;border:3px solid var(--navy);border-radius:18px;background:var(--yellow);color:var(--navy);box-shadow:0 4px 0 var(--navy);font:400 1.15rem/1.050 Lilita,sans-serif;padding:0 10px;text-align:left}
+#lempar svg{width:34px;height:34px;flex:none}
+#lempar:active:not(:disabled){transform:translateY(4px);box-shadow:none}
+#lempar:disabled{background:#b9b09c;color:#4d4a55;cursor:default}
+#lempar:disabled svg{opacity:.55}
+#ucall{position:absolute;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:min(340px,calc(100vw - 32px));border:3px solid var(--navy);border-radius:20px;background:#fff;color:var(--navy);padding:9px 18px 10px;text-align:center;transition:opacity .25s;font:400 clamp(1.3rem,5.600vw,1.7rem)/1.120 Lilita,sans-serif;text-wrap:balance;pointer-events:none}
+#ucall.f{top:calc(var(--top) + 64px)}#ucall.n{bottom:calc(var(--bot) + 74px)}#ucall.pergi{opacity:0}
+/* isi kotak misteri */
+#ukartu,#uper{position:absolute;z-index:8;left:50%;top:44dvh;transform:translate(-50%,-50%);text-align:center;color:#fff;pointer-events:none}
+#ukartu img{display:block;width:min(56vw,30dvh,240px);aspect-ratio:1;margin:0 auto -6px;filter:drop-shadow(0 10px 14px #000a)}
+#ukartu b,#uper b{display:block;font:400 clamp(2rem,9vw,2.9rem)/1.050 Lilita,sans-serif;-webkit-text-stroke:8px var(--navy);paint-order:stroke fill;white-space:nowrap}
+#ukartu span,#uper span{display:inline-block;margin-top:8px;background:var(--navy);border-radius:14px;padding:6px 16px;font-weight:600}
+#uper{pointer-events:auto;border:0;background:none;padding:14px}
+#uper:disabled{pointer-events:none}
+#uper i{display:block;position:relative;width:min(70vw,38dvh,300px);aspect-ratio:1;margin:6px auto 0;background:url(gambar/ular/panah.webp) 50%/contain no-repeat;filter:drop-shadow(0 10px 14px #000a)}
+#uper i::after{content:"";position:absolute;width:44%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);left:var(--x,50%);top:var(--y,27%);background:radial-gradient(#fff 0,#fff9 25%,#ffef8a55 50%,transparent 70%);mix-blend-mode:screen}
+#uend{position:absolute;z-index:22;left:50%;top:50dvh;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 40px));background:var(--cream);border:4px solid var(--navy);border-radius:24px;padding:20px;text-align:center;box-shadow:0 14px 40px #0009}
+#uend p{margin:0 0 6px;font:400 1.45rem/1.200 Lilita,sans-serif;text-wrap:balance}
+#uend small{display:block;color:var(--mute);font-size:1rem}#uend .tbl{width:100%;margin-top:14px}
+/* pilihan pion */
+.pions{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 12px}
+.pions button{position:relative;border:3px solid transparent;border-radius:16px;background:#e6decd;padding:4px 1px;min-width:0;min-height:72px}
+.pions img{display:block;width:100%;aspect-ratio:.9;object-fit:contain}
+.pions button[aria-pressed=true]{background:#ffdf8f;border-color:var(--navy)}
+.pions button:disabled{cursor:default;background:#d6cdbb}.pions button:disabled img{opacity:.35;filter:grayscale(1)}
+.pions small{position:absolute;left:2px;right:2px;bottom:4px;background:var(--navy);color:#fff;border-radius:8px;font-size:.72rem;line-height:1.2;padding:2px 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.duel div{position:relative;background:#e6decd;border-radius:18px;padding:8px 6px 10px;text-align:center;min-width:0;border:3px solid transparent}
+.duel div.siap{border-color:var(--green);background:#d9ecca}
+.duel .muka{display:block;height:88px;background:50% 40%/contain no-repeat}
+.duel img{position:absolute;right:4px;top:34px;width:50px;filter:drop-shadow(0 3px 4px #0006)}
+.duel b{display:block;font:400 1.05rem/1.150 Lilita,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duel small{display:block;font-size:.88rem;color:var(--mute)}.duel .siap small{color:#1d6b34;font-weight:600}
+#ucode{display:block;font:400 2.6rem/1.100 Lilita,sans-serif;letter-spacing:.12em;text-align:center;background:#fff;border-radius:16px;padding:8px 0;margin:6px 0 10px;user-select:all;-webkit-user-select:all}
+#umenu .isi>button{display:block;width:100%;text-align:left;border:0;border-bottom:2px solid var(--line);background:none;min-height:52px;padding:8px 0;font-weight:600}
+#umenu ul{margin:0 0 12px;padding-left:20px}#umenu li{padding:3px 0}
+#umenu details{border-bottom:2px solid var(--line)}#umenu summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;font-weight:600;cursor:pointer;list-style:none}
+#umenu summary::-webkit-details-marker{display:none}#umenu summary::after{content:"+";font-size:1.5rem}#umenu details[open] summary::after{content:"–"}
+.ulogo{display:block;width:min(52%,190px);height:auto;margin:0 auto 10px}
+@media(min-aspect-ratio:1/1){
+ #ular .plate.pf{left:calc(max(10px,env(safe-area-inset-left)) + 60px);transform:none}
+ #ucall{left:calc(50% + 20dvh);transform:none}
+ #lempar{height:64px;width:184px;right:max(18px,env(safe-area-inset-right))}}
+@media(prefers-reduced-motion:no-preference){
+ #lempar:not(:disabled){animation:ajakdadu 1.300s ease-in-out infinite}@keyframes ajakdadu{50%{box-shadow:0 4px 0 var(--navy),0 0 0 7px #ffd21a66}}
+ #lempar:not(:disabled) svg{animation:goyangdadu 1.300s ease-in-out infinite}@keyframes goyangdadu{0%,60%,100%{transform:none}70%{transform:rotate(-16deg) translateY(-3px)}85%{transform:rotate(14deg)}}
+ #ucall.pop{animation:balon .38s cubic-bezier(.2,1.6,.4,1)}
+ #ukartu{animation:kartu .5s cubic-bezier(.2,1.7,.4,1)}@keyframes kartu{from{transform:translate(-50%,-50%) scale(.15) rotate(-14deg);opacity:0}}
+ #uper{animation:kartu .4s cubic-bezier(.2,1.5,.4,1)}
+ #uend{animation:bar .4s cubic-bezier(.2,1.4,.4,1)}}
