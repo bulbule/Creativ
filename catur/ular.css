@@ -1,5 +1,5 @@
 /* ===== Ular tangga ===== */
-#ular{position:absolute;inset:0;overflow:hidden;background:#1a120c}
+#ular{position:absolute;inset:0;overflow:hidden;overflow:clip;background:#1a120c}
 #ustage{position:absolute;inset:0;user-select:none;-webkit-user-select:none;touch-action:none}
 #ustage canvas{position:absolute;inset:0;display:block}
 #ustage p{position:absolute;inset:0;height:100dvh;display:grid;place-items:center;margin:0;padding:0 30px;color:#fff;text-align:center}

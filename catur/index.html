@@ -45,7 +45,7 @@ button{cursor:pointer}
 .plain{border:0;background:none;min-height:48px;padding:8px 14px;font-weight:600}
 
 /* ---- layar awal ---- */
-#home{position:absolute;inset:0;overflow:hidden}
+#home{position:absolute;inset:0;overflow:hidden;overflow:clip}
 /* gambar menutup layar; di HP yang terlihat cuma bagian tengahnya (pos ronda ada di 50,7%) */
 #home .pos{position:absolute;bottom:0;left:50%;width:max(102vw,calc(100lvh*1.478));aspect-ratio:1672/1131;transform:translateX(-50.700%)}
 /* siang, sore, malam: yang baru memudar masuk di atas yang lama */
@@ -106,7 +106,7 @@ html[lang=en] .games b{font-size:.98rem}
 }
 
 /* ---- meja main ---- */
-#game{position:absolute;inset:0;overflow:hidden;background:#20392c}
+#game{position:absolute;inset:0;overflow:hidden;overflow:clip;background:#20392c}
 #stage,#flat{position:absolute;inset:0;user-select:none;-webkit-user-select:none;touch-action:none}
 #stage canvas{position:absolute;inset:0;display:block;cursor:pointer}
 #stage p{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#fff}
@@ -259,7 +259,7 @@ dialog .x{position:absolute;right:6px;top:5px;z-index:3;width:44px;height:44px;b
 #banner{position:absolute;left:50%;top:50dvh;transform:translate(-50%,-50%);z-index:21;pointer-events:none;color:#fff;font:400 clamp(2.6rem,13vw,5.5rem)/1.020 Lilita,sans-serif;text-align:center;width:max-content;max-width:calc(100vw - 24px);-webkit-text-stroke:10px var(--navy);paint-order:stroke fill;filter:drop-shadow(0 6px 0 #0d1233)}
 @media(prefers-reduced-motion:no-preference){#banner{animation:menang .6s cubic-bezier(.2,1.7,.35,1)}@keyframes menang{from{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}}}
 </style>
-<link rel="stylesheet" href="ular.css?v=2">
+<link rel="stylesheet" href="ular.css?v=3">
 </head>
 <body>
 <section id="home" class="opening" data-f="malam">
@@ -977,7 +977,7 @@ if(cfg.d3)start3(); // disiapkan selagi di layar awal
   else if(inv)openNet('',inv);
 }
 </script>
-<script src="ular-mesin.js?v=1"></script>
-<script src="ular.js?v=3"></script>
+<script src="ular-mesin.js?v=2"></script>
+<script src="ular.js?v=4"></script>
 </body>
 </html>
