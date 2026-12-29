@@ -7,7 +7,7 @@ const UlarMesin=(()=>{
   const titik=(a,b)=>{const x=kolom(a),y=baris(a),X=kolom(b),Y=baris(b),o=[];for(let i=0;i<=12;i++)o.push([x+(X-x)*i/12,y+(Y-y)*i/12]);return o};
   const dekat=(P,Q)=>{let m=99;for(const p of P)for(const q of Q){const x=p[0]-q[0],y=p[1]-q[1],d=x*x+y*y;if(d<m)m=d}return m};
   function buat(seed,n=2){ // n = jumlah pemain (2-4)
-    const R=rng(seed),S={ular:{},tangga:{},kotak:[],pos:Array(n).fill(1),lewat:Array(n).fill(0),keluar:Array(n).fill(0),giliran:seed%n,tunggu:null,enam:false,buka:0,menang:-1},garis=[],ujung=new Set([1,100]);
+    const R=rng(seed),S={ular:{},tangga:{},kotak:[],pos:Array(n).fill(1),lewat:Array(n).fill(0),keluar:Array(n).fill(0),giliran:seed%n,tunggu:null,enam:false,buka:0,juara:[],menang:-1},garis=[],ujung=new Set([1,100]);
     // panjang (dalam baris) dicampur supaya selalu ada yang panjang dan pendek
     const mau=[['u',5],['t',4],['u',4],['t',3],['u',3],['t',3],['u',2],['t',2],['u',2],['t',1],['u',1],['t',2]];
     for(const [k,h] of mau)for(let coba=0;coba<500;coba++){
@@ -29,8 +29,7 @@ const UlarMesin=(()=>{
   function aksi(S,p,r){
     if(S.menang>=0||S.keluar[p]||!(p in S.pos))return [];
     if(r===-1){ // keluar dari permainan; kalau tinggal satu orang, dia menang
-      S.keluar[p]=1;const L=[{k:'keluar',p}],sisa=S.pos.map((_,i)=>i).filter(i=>!S.keluar[i]);
-      if(sisa.length===1){S.menang=sisa[0];S.tunggu=null;L.push({k:'menang',p:sisa[0]})}else if(S.giliran===p){S.tunggu=null;S.enam=false;gilir(S,p,L)}return L}
+      S.keluar[p]=1;const L=[{k:'keluar',p}];if(!usai(S,L)&&S.giliran===p){S.tunggu=null;S.enam=false;gilir(S,p,L)}return L}
     if(p!==S.giliran)return [];
     const R=rng(r),E=[],add=(k,o)=>E.push({k,p,...o});
     const jalan=(n,k)=>{const jejak=[];let c=S.pos[p],d=n<0?-1:1;for(let i=0;i<Math.abs(n);i++){if(c===100)d=-1;if(c===1&&d<0)break;c+=d;jejak.push(c)}if(jejak.length)add(k,{dari:S.pos[p],jejak});S.pos[p]=c};
@@ -41,7 +40,7 @@ const UlarMesin=(()=>{
       const A=Object.keys(ada),arah=A[R()*A.length|0];pindah('lompat',ada[arah][R()*ada[arah].length|0],{arah})}
     else{const n=1+(R()*6|0);S.enam=n===6;S.buka=0;add('dadu',{n});jalan(n,'jalan')}
     for(let i=0;i<20;i++){const c=S.pos[p];
-      if(c===100){S.menang=p;add('menang',{});return E}
+      if(c===100){S.juara.push(p);S.enam=false;add('juara',{r:S.juara.length});if(!usai(S,E))gilir(S,p,E);return E} // yang lain lanjut sampai tinggal satu
       if(S.tangga[c]){pindah('tangga',S.tangga[c]);continue}
       if(S.ular[c]){pindah('ular',S.ular[c]);continue}
       if(S.kotak.includes(c)&&S.buka<4){S.buka++;S.kotak=S.kotak.filter(k=>k!==c);const isi=ISI[R()*5|0];add('kotak',{c,isi});
@@ -54,8 +53,10 @@ const UlarMesin=(()=>{
       break}
     if(S.enam&&!berhenti){S.enam=false;add('lagi',{});return E}
     gilir(S,p,E);return E}
+  // selesai kalau yang masih main tinggal satu; menang = juara 1
+  function usai(S,E){const a=S.pos.map((_,i)=>i).filter(i=>!S.keluar[i]&&!S.juara.includes(i));if(a.length>1)return false;if(!S.juara.length&&a.length){S.juara.push(a[0]);E.push({k:'juara',p:a[0],r:1})}S.tunggu=null;S.menang=S.juara[0];E.push({k:'selesai',p:S.menang});return true}
   function gilir(S,p,E){ // cari pemain berikutnya; yang tidur dilewati sekali
-    const n=S.pos.length;for(let q=(p+1)%n,i=0;i<n*3;i++,q=(q+1)%n){if(S.keluar[q])continue;if(S.lewat[q]){S.lewat[q]=0;E.push({k:'lewat',p:q});continue}S.giliran=q;return}}
+    const n=S.pos.length;for(let q=(p+1)%n,i=0;i<n*3;i++,q=(q+1)%n){if(S.keluar[q]||S.juara.includes(q))continue;if(S.lewat[q]){S.lewat[q]=0;E.push({k:'lewat',p:q});continue}S.giliran=q;return}}
   const salin=S=>JSON.parse(JSON.stringify(S));
   return {buat,aksi,salin,kolom,baris,petak,ISI}})();
 if(typeof module!=='undefined')module.exports=UlarMesin;

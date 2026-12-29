@@ -76,3 +76,13 @@
 .mini .face{width:32px;height:38px;border-radius:9px}.mini b{font-size:.95rem}.mini small{font-size:.8rem}
 .mini em{position:absolute;right:-3px;bottom:-9px;background:var(--navy);border:2px solid #fff;border-radius:10px;padding:2px 6px;font-size:.95rem}
 .plate.pergi3{opacity:.5}
+/* mahkota, medali, dan si buncit: menempel di atas kepala orangnya */
+.medali{position:absolute;inset:0;z-index:5;pointer-events:none}
+.medali span{position:absolute;transform:translate(-50%,-78%);font:400 min(54px,10vh)/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;filter:drop-shadow(0 4px 5px #0009)}
+.hasil{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;text-align:left}
+.hasil li{display:grid;grid-template-columns:44px 1fr;align-items:center;background:#e6decd;border-radius:14px;padding:6px 10px}
+.hasil li:first-child{background:#ffdf8f}
+.hasil span{font:400 28px/1.2 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;text-align:center}
+.hasil b{font:400 1.15rem/1.2 Lilita,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){.medali span{animation:jatuhmedali .7s cubic-bezier(.3,1.6,.5,1)}@keyframes jatuhmedali{from{transform:translate(-50%,-420%) rotate(-30deg) scale(1.8);opacity:0}}}
+@media(max-height:480px){.hasil{grid-template-columns:1fr 1fr;margin-top:8px}}

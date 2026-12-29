@@ -3,22 +3,22 @@ const Ular=(()=>{
 const M=UlarMesin,PION=['bunga','labu','brokoli','paus','hantu'],gbr=n=>'gambar/ular/'+n+'.webp',ARAH={atas:[50,27],kanan:[79,52],bawah:[50,80],kiri:[21,52]};
 const T={id:{judul:'Ular Tangga',load:'Menyiapkan papan 3D…',no3:'HP ini tidak bisa menampilkan papan 3D, jadi ular tangga belum bisa dimainkan di sini.',lempar:'Lempar Dadu',tekan:'Tekan per!',tunggu:'Tunggu…',pionmu:'Pionmu',pionfoe:'Pion lawan',dipakai:'Dipakai',aipion:'Komputer otomatis memakai pion yang lain.',
   start:'Mulai',next:'Lanjut',back:'Kembali',pick:'Pilih karaktermu',who:'Lawan & pion',siap:'Siap!',batalsiap:'Batal siap',belum:'Lagi milih pion',sudah:'Sudah siap',kosong:'Kursi kosong',tuan:'Tuan rumah',kamu:'kamu',mulaiN:n=>'Mulai ('+n+' orang)',tungguMasuk:'Tunggu teman masuk',tungguSiap:'Tunggu semua siap',tungguTuan:'Menunggu tuan rumah mulai…',netinfo:'Main dari HP masing-masing, bisa 2 sampai 4 orang. Tinggal kirim ID ke temanmu.',keluarN:n=>n+' keluar dari permainan',sudahKeluar:'Keluar',E:{ROOM_FULL:'Mejanya sudah penuh, 4 orang.',ROOM_JALAN:'Permainan dengan ID itu sudah mulai.'},lobi:'Ruang tunggu',kirim:'Kirim ID ini ke teman-temanmu:',rebut:'Pion itu baru saja diambil lawan. Pilih yang lain.',pergi:'Lawan keluar dari ruang tunggu.',
-  petak:n=>'Petak '+n,go1:'Giliranmu',go2:'Giliran jalan',mikir:'Lagi ngocok dadu…',putus:'Sambungan putus, dicoba lagi…',hilang:'tidak tersambung',tidur:'Tidur 1 giliran',menang:'Menang!',
+  petak:n=>'Petak '+n,go1:'Giliranmu',go2:'Giliran jalan',mikir:'Lagi ngocok dadu…',putus:'Sambungan putus, dicoba lagi…',hilang:'tidak tersambung',tidur:'Tidur 1 giliran',menang:'Menang!',juara:(n,r)=>n+' juara '+r+'!',juaraKe:r=>'Juara '+r,buncit:'Buncit',hasil:'Hasil akhir',
   dadu:n=>'Dapat '+n+'!',lagi:'Dapat 6, lempar lagi!',naik:n=>'Naik tangga ke '+n+'!',turun:n=>'Digigit ular, turun ke '+n+'!',lewat:n=>n+' masih tidur, giliran dilewati',tigaenam:'',
   ISI:{portal:['Portal!','Pindah ke petak acak'],per:['Per mental!','Siap-siap mental'],kucing:['Kucing tidur','Lewat 1 giliran'],pisang:['Kepeleset!','Mundur 3 kotak'],roket:['Roket!','Maju 5 langkah']},
   tekanper:'Ketuk untuk mental!',tungguper:n=>n+' mau mental…',MENTAL:{atas:'Mental ke depan!',bawah:'Mental ke belakang!',kiri:'Mental ke samping!',kanan:'Mental ke samping!'},
   wins:n=>n+' menang!',gave:(a,b)=>a+' menyerah. '+b+' menang.',again:'Main lagi',ganti:'Ganti lawan',leave:'Keluar dari permainan',sureleave:'Permainan belum selesai. Kalau keluar, kamu tidak bisa masuk lagi ke permainan ini. Keluar?',
   baru:'Permainan baru',home:'Layar awal',aturan:'Aturan main',share:'Ayo main ular tangga lawan aku! ID: ',voice:'Sebut hasil dadu',
-  ATUR:['Siapa duluan sampai petak 100, menang. Harus pas, kalau kelebihan mundur lagi.','Dapat 6 boleh lempar lagi.','Letak ular, tangga, dan kotak misteri selalu beda tiap main.','Kotak misteri: portal (petak acak), per mental (arah acak), kucing tidur (lewat 1 giliran), pisang (mundur 3), roket (maju 5).','Online bisa 2 sampai 4 orang. Kalau diam 40 detik, dadunya dilempar otomatis.']},
+  ATUR:['Siapa duluan sampai petak 100, juara 1. Yang lain lanjut sampai tinggal satu orang. Harus pas, kalau kelebihan mundur lagi.','Dapat 6 boleh lempar lagi.','Letak ular, tangga, dan kotak misteri selalu beda tiap main.','Kotak misteri: portal (petak acak), per mental (arah acak), kucing tidur (lewat 1 giliran), pisang (mundur 3), roket (maju 5).','Online bisa 2 sampai 4 orang. Kalau diam 40 detik, dadunya dilempar otomatis.']},
  en:{judul:'Snakes & Ladders',load:'Setting up the 3D board…',no3:'This phone cannot show the 3D board, so this game cannot be played here.',lempar:'Roll the dice',tekan:'Hit the spring!',tunggu:'Wait…',pionmu:'Your pawn',pionfoe:"Opponent's pawn",dipakai:'Taken',aipion:'The computer picks a different pawn.',
   start:'Start',next:'Next',back:'Back',pick:'Pick your character',who:'Opponent & pawn',siap:'Ready!',batalsiap:'Not ready',belum:'Picking a pawn',sudah:'Ready',kosong:'Empty seat',tuan:'Host',kamu:'you',mulaiN:n=>'Start ('+n+' players)',tungguMasuk:'Waiting for friends',tungguSiap:'Waiting for everyone',tungguTuan:'Waiting for the host to start…',netinfo:'Each on your own phone, 2 to 4 players. Just send your friends the ID.',keluarN:n=>n+' left the game',sudahKeluar:'Left',E:{ROOM_FULL:'That table is full, 4 players.',ROOM_JALAN:'That game has already started.'},lobi:'Waiting room',kirim:'Send this ID to your friends:',rebut:'Your opponent just took that pawn. Pick another.',pergi:'Your opponent left the room.',
-  petak:n=>'Square '+n,go1:'Your turn',go2:'To roll',mikir:'Shaking the dice…',putus:'Connection lost, trying again…',hilang:'not connected',tidur:'Asleep 1 turn',menang:'Winner!',
+  petak:n=>'Square '+n,go1:'Your turn',go2:'To roll',mikir:'Shaking the dice…',putus:'Connection lost, trying again…',hilang:'not connected',tidur:'Asleep 1 turn',menang:'Winner!',juara:(n,r)=>n+' is number '+r+'!',juaraKe:r=>'Number '+r,buncit:'Last',hasil:'Final result',
   dadu:n=>'Rolled '+n+'!',lagi:'A 6! Roll again!',naik:n=>'Up the ladder to '+n+'!',turun:n=>'Down the snake to '+n+'!',lewat:n=>n+' is asleep, turn skipped',
   ISI:{portal:['Portal!','To a random square'],per:['Spring!','Get ready to fly'],kucing:['Sleepy cat','Skip 1 turn'],pisang:['Slipped!','Back 3 squares'],roket:['Rocket!','Forward 5 squares']},
   tekanper:'Tap to launch!',tungguper:n=>n+' is about to launch…',MENTAL:{atas:'Launched forward!',bawah:'Launched backward!',kiri:'Launched sideways!',kanan:'Launched sideways!'},
   wins:n=>n+' wins!',gave:(a,b)=>a+' resigned. '+b+' wins.',again:'Play again',ganti:'Change opponent',leave:'Leave',sureleave:'This game is not over. If you leave you cannot rejoin it. Leave?',
   baru:'New game',home:'Title screen',aturan:'Rules',share:'Play snakes and ladders with me! ID: ',voice:'Say the rolls',
-  ATUR:['First to land exactly on 100 wins. Overshoot and you bounce back.','Roll a 6 to roll again.','Snakes, ladders and mystery boxes move every game.','Mystery box: portal (random square), spring (random direction), cat (skip a turn), banana (back 3), rocket (forward 5).','Online is for 2 to 4 players. After 40 idle seconds the dice roll by themselves.']}};
+  ATUR:['First to land exactly on 100 is number 1. The rest play on until one is left. Overshoot and you bounce back.','Roll a 6 to roll again.','Snakes, ladders and mystery boxes move every game.','Mystery box: portal (random square), spring (random direction), cat (skip a turn), banana (back 3), rocket (forward 5).','Online is for 2 to 4 players. After 40 idle seconds the dice roll by themselves.']}};
 const w=()=>T[cfg.lang],tidurDulu=s=>new Promise(r=>setTimeout(r,s*1000)),acak=()=>crypto.getRandomValues(new Uint32Array(1))[0]&2147483647;
 const DADU='<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="8" fill="#fff" stroke="#0d1233" stroke-width="3"/><g fill="#0d1233"><circle cx="13" cy="13" r="3.200"/><circle cx="27" cy="13" r="3.200"/><circle cx="20" cy="20" r="3.200"/><circle cx="13" cy="27" r="3.200"/><circle cx="27" cy="27" r="3.200"/></g></svg>';
 cfg.pion=PION.includes(cfg.pion)?cfg.pion:'bunga';cfg.pionfoe=PION.includes(cfg.pionfoe)&&cfg.pionfoe!==cfg.pion?cfg.pionfoe:PION.find(p=>p!==cfg.pion);cfg.umode=cfg.umode===0?0:1;
@@ -32,7 +32,7 @@ $('ular').innerHTML=`<div id="ustage"><p></p></div>
 <button id="lempar">${DADU}<span></span></button>
 <div id="ukartu" hidden><img alt=""><b></b><span></span></div>
 <button id="uper" hidden><b></b><i></i><span></span></button>
-<div id="uend" hidden><p></p><small></small><button id="uagain" class="tbl"></button><button id="uganti" class="plain full"></button></div>`;
+<div id="uend" hidden><div class="isihasil"></div><button id="uagain" class="tbl"></button><button id="uganti" class="plain full"></button></div>`;
 const kotak=document.createElement('div');kotak.innerHTML=`<dialog id="usetup"><h2></h2><button class="x" type="button" data-u>×</button>
 <div class="isi" id="us1"><div class="orang" id="uorang"></div><button class="tbl full" id="ulanjut" style="margin-top:14px"></button></div>
 <form class="isi" id="us2" hidden><img class="ulogo" src="${gbr('logo')}" alt="">
@@ -73,7 +73,7 @@ function siapkan3(){if(muat)return muat;$('ustage').firstElementChild.hidden=fal
    .catch(()=>{muat=null;$('ustage').firstElementChild.textContent=w().no3;throw 0});return muat}
 function pasang(){const o=G.S;V3.pasang(o,{pions:G.siapa.map(s=>s.pion),chars:G.siapa.map((s,p)=>o.keluar[p]?null:s.char),near:G.near});V3.hidup(true);V3.giliran(selesai()?-1:o.giliran);if(o.tunggu==='per'){V3.per(o.giliran);bukaPer(o.giliran)}}
 function buka(g){ // tampilkan meja dan mulai / lanjutkan permainan g
-  tutupOpening();G=g;g.q=[];g.sibuk=true;g.lihat=[...g.S.pos];cfg.last='ular';store();simpan();clearEmot();endParty();diamMenang();hush();ticking(0);DLG.forEach(d=>d.open&&d.close());if($('setup').open)$('setup').close();
+  tutupOpening();G=g;g.q=[];g.sibuk=true;g.lihat=[...g.S.pos];g.medali=g.siapa.map((_,p)=>lambang(g.S.juara,p,g.S.menang>=0,g.S.keluar[p]));cfg.last='ular';store();simpan();clearEmot();endParty();diamMenang();hush();ticking(0);DLG.forEach(d=>d.open&&d.close());if($('setup').open)$('setup').close();
   $('home').classList.add('turun');$('home').hidden=true;$('game').hidden=true;$('ular').hidden=false;$('ular').append($('emot'));$('emot').hidden=false;document.documentElement.dataset.layar='ular';
   papanNama();$('uend').hidden=true;$('ukartu').hidden=true;tutupPer();$('ucall').classList.add('pergi');tv();if(lagu)music();for(const n of ['dadu','dadu2','tangga','ular','kotak','portal','per','roket','pisang','langkah','kucing','ngorok','ngorok2','menang-ular'])if(ac)load(n);
   hud();siapkan3().then(()=>{if(G!==g||!main())return;pasang();g.sibuk=false;hud();if(selesai())akhir(true);else lanjut()}).catch(()=>{})}
@@ -100,9 +100,17 @@ function kirimAksi(n,a){panggil('ular4_aksi',a).then(st=>{n.kirim=false;terima(s
 $('lempar').onclick=lempar;$('uper').onclick=lempar;
 addEventListener('keydown',e=>{if(e.key===' '&&main()&&!document.querySelector('dialog[open]')&&!e.target.closest('button')){e.preventDefault();lempar()}});
 
+// ---------- mahkota & medali (dipakai juga oleh Kartu Ronda) ----------
+const MEDALI=['👑','🥈','🥉'],lambang=(juara,p,usai,pergi)=>{const i=juara.indexOf(p);return i>=0?MEDALI[i]||'':usai&&!pergi?'💩':''};
+// HP miring: ikon di tengah digeser supaya tidak menutupi meja
+function pasangMedali(host,L){let b=host.querySelector('.medali');if(!b){b=document.createElement('div');b.className='medali';host.append(b)}const ada=new Set;for(const {p,e,x,y} of L){if(!e||x==null)continue;ada.add(p+e);let s=[...b.children].find(q=>q.dataset.k===p+e);if(!s){s=document.createElement('span');s.dataset.k=p+e;s.textContent=e;b.append(s)}const H=innerHeight,sempit=H<500&&Math.abs(x-innerWidth/2)<innerWidth*.15;s.style.left=x+'px';s.style.top=(sempit?y<H/2?96:Math.min(H-6,y+46):y)+'px'}for(const s of [...b.children])if(!ada.has(s.dataset.k))s.remove()}
+// papan hasil: urutan juara, lalu yang paling buncit
+function isiHasil(e,judul,juara,n,pergi,nm){const sisa=[...Array(n).keys()].filter(p=>!juara.includes(p)),L=[...juara,...sisa.filter(p=>!pergi[p]),...sisa.filter(p=>pergi[p])],h=document.createElement('p');h.textContent=judul;const o=document.createElement('ol');o.className='hasil';for(const p of L){const l=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');a.textContent=lambang(juara,p,true,pergi[p]&&!juara.includes(p))||'🚪';b.textContent=nm(p);l.append(a,b);o.append(l)}e.replaceChildren(h,o)}
+function medaliU(){const g=G;pasangMedali($('ular'),g&&V3&&main()?g.siapa.map((_,p)=>({p,e:innerHeight<500&&p!==g.near?'':g.medali[p]||'',...(V3.titik(p)||{})})):[])}
+setInterval(()=>{if(main()&&G&&G.medali.some(Boolean))medaliU()},300);
 let balonU=0;
 function kata(s,p,suara=s,polos=false){if(!G)return;if(!polos&&ramai()&&p!==G.near){s=nama(p)+': '+s;if(suara)suara=nama(p)+', '+suara}const e=$('ucall');e.textContent=s;e.className=p===G.near?'n':'f';void e.offsetWidth;e.classList.add('pop');clearTimeout(balonU);balonU=setTimeout(()=>e.classList.add('pergi'),2400);if(suara){if('speechSynthesis' in window)speechSynthesis.cancel();say(suara)}}
-const kataPolos=(s,p)=>kata(s,p,s,true); // kalimatnya sudah menyebut nama
+const kataPolos=(s,p,suara=s)=>kata(s,p,suara,true); // kalimatnya sudah menyebut nama
 // efek utama cuma satu dalam satu waktu; musik mengecil selama efek, dan efek sedikit lebih pelan kalau suara penyebut nyala
 let efekS=null,redamT=0;
 const PANJANG={tangga:.9,ular:2.9,kotak:1.1,portal:2.2,per:2.3,roket:1.3,pisang:.8,kucing:1,ngorok:1.7,ngorok2:1.9,dadu:1.5};
@@ -132,20 +140,19 @@ async function tampil(e){const p=e.p;if(G.gerak!==p){G.gerak=p;hud()}const v=V3,
   else if(e.k==='lewat'){kataPolos(w().lewat(nama(p)),p);efek('ngorok2',.1,1.5);await tidurDulu(1.5);v.tidur(p,false)}
   else if(e.k==='keluar'){kataPolos(w().keluarN(nama(p)),p);if(G.S.tunggu==null)tutupPer();v.pergi(p);await tidurDulu(1.3)}
   else if(e.k==='lagi'){kata(w().lagi,p);await tidurDulu(.6)}
-  else if(e.k==='menang'){if(efekS)efekS.stop();clearTimeout(redamT);v.giliran(-1);akhir();await v.menang(p)}
+  else if(e.k==='juara'){if(efekS)efekS.stop();clearTimeout(redamT);v.giliran(-1);G.medali[p]=lambang(G.S.juara,p);hud();const s=w().juara(nama(p),e.r);if(e.r===1)celebrate(s+' 👑',true);else{kataPolos(s+' '+MEDALI[e.r-1],p,s);bunyiMenang()}if(e.r===1)say(s);await v.menang(p);if(e.r===1&&!(G&&G.S.menang>=0&&!G.q.some(x=>x.k!=='selesai')))await tidurDulu(1)}
+  else if(e.k==='selesai'){v.giliran(-1);akhir()}
   if(!G)return;if(e.jejak)G.lihat[p]=e.jejak[e.jejak.length-1];else if(e.ke)G.lihat[p]=e.ke;hud()}
 
 function hud(){const g=G;if(!g)return;const o=w(),S=g.S,sls=selesai(),giliran=g.sibuk&&g.q.length?-1:S.giliran;
   for(const [e,p] of g.papan){const aku=milikku(p),on=!sls&&(g.sibuk&&g.gerak!=null?g.gerak:S.giliran)===p;let sub=o.petak(g.lihat[p]);
-    if(sls&&S.menang===p)sub=o.menang;else if(S.keluar[p])sub=o.sudahKeluar;else if(sls);else if(N&&p===g.near&&N.putus)sub=o.putus;else if(N&&p!==g.near&&N.st.pemain[p]&&N.st.pemain[p].off>45)sub=o.hilang;else if(S.lewat[p]&&!g.sibuk)sub=o.tidur;else if(on&&!g.sibuk&&!(ramai()&&p!==g.near))sub=(aku?(g.mode==='dua'?o.go2:o.go1):N?o.go2:o.mikir)+' · '+S.pos[p];e.classList.toggle('pergi3',!!S.keluar[p]);
+    const md=g.medali[p];if(S.keluar[p]&&!md)sub=o.sudahKeluar;else if(md)sub=(innerWidth<500&&p!==g.near?'':md+' ')+(md==='💩'?o.buncit:o.juaraKe(MEDALI.indexOf(md)+1));else if(N&&p===g.near&&N.putus)sub=o.putus;else if(N&&p!==g.near&&N.st.pemain[p]&&N.st.pemain[p].off>45)sub=o.hilang;else if(S.lewat[p]&&!g.sibuk)sub=o.tidur;else if(on&&!g.sibuk&&!(ramai()&&p!==g.near))sub=(aku?(g.mode==='dua'?o.go2:o.go1):N?o.go2:o.mikir)+' · '+S.pos[p];e.classList.toggle('pergi3',!!S.keluar[p]);
     e.querySelector('.face').style.backgroundImage=`url(${pic(g.siapa[p].char)})`;e.querySelector('b').textContent=nama(p);e.querySelector('small').textContent=sub;e.classList.toggle('on',on)}
-  const b=$('lempar');b.disabled=!bisa();b.lastElementChild.textContent=b.disabled?(sls?o.lempar:o.tunggu):S.tunggu?o.tekan:o.lempar;
+  medaliU();const b=$('lempar');b.disabled=!bisa();b.lastElementChild.textContent=b.disabled?(sls?o.lempar:o.tunggu):S.tunggu?o.tekan:o.lempar;
   $('ubaru').hidden=$('uhome').hidden=!!N;$('uleave').hidden=!N}
-function akhir(langsung){const g=G,p=g.S.menang,teks=w().wins(nama(p));if(g.sudah)return;g.sudah=true;tutupPer();
-  if(!N)try{localStorage.removeItem('ular')}catch(e){}
-  if(!langsung){celebrate(w().wins(nama(p)),true);setTimeout(()=>say(teks),1200)}
-  setTimeout(()=>{if(G===g){g.usai=teks;papanAkhir()}},langsung?300:4600)}
-function papanAkhir(){const g=G;if(!g||!g.usai)return;const e=$('uend');e.querySelector('p').textContent=g.usai;$('uagain').textContent=w().again;$('uagain').disabled=false;$('uganti').textContent=N?w().leave:w().ganti;e.hidden=false}
+function akhir(langsung){const g=G;if(g.sudah)return;g.sudah=true;tutupPer();g.medali=g.siapa.map((_,p)=>lambang(g.S.juara,p,true,g.S.keluar[p]));hud();if(!N)try{localStorage.removeItem('ular')}catch(e){}
+  setTimeout(()=>{if(G===g){g.usai=true;papanAkhir()}},langsung?300:g.siapa.length>2?2600:4300)}
+function papanAkhir(){const g=G;if(!g||!g.usai)return;const e=$('uend');isiHasil(e.querySelector('.isihasil'),w().hasil,g.S.juara,g.siapa.length,g.S.keluar,nama);$('uagain').textContent=w().again;$('uagain').disabled=false;$('uganti').textContent=N?w().leave:w().ganti;e.hidden=false}
 $('uagain').onclick=()=>{if(N)panggil('ular4_lobi',{p_round:N.st.round}).then(terima).catch(()=>{if(N)N.putus=true;hud()});else if(G)mulai({mode:G.mode,seed:acak(),siapa:G.siapa})};
 $('uganti').onclick=()=>N?keluar():aturUlang();
 
@@ -223,7 +230,7 @@ function bahasa(){const o=w(),c=t();for(const r of [...DLG]){r.querySelectorAll(
   $('ulanjut').textContent=o.next;$('umenub').setAttribute('aria-label',c.menu);$('uatur').replaceChildren(...o.ATUR.map(x=>{const l=document.createElement('li');l.textContent=x;return l}));hud()}
 const lanjutUlar=()=>{const o=simpanan(),catur=game.length&&!over;return o&&(cfg.last==='ular'||!catur)?o:null};
 bahasa();
-const api={bahasa,main,redam,awal(){if(simpanan())$('resume').hidden=false},
+const api={bahasa,main,redam,MEDALI,lambang,pasangMedali,isiHasil,awal(){if(simpanan())$('resume').hidden=false},
   lanjut(){const o=lanjutUlar();if(!o)return false;try{mulai({mode:o.mode,seed:o.seed,log:o.log,siapa:o.siapa})}catch(e){localStorage.removeItem('ular');return false}return true},
   emot(k){const p=G.mode==='dua'?G.S.giliran:G.near;showEmot(k,tempatEmot(p));if(N)panggil('ular4_emot',{p_emot:k}).then(terima).catch(()=>{})},
   _:()=>({G,N,V3,aksi,bisa,mulai,selesai})};
