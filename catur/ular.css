@@ -30,11 +30,11 @@
 .pions button[aria-pressed=true]{background:#ffdf8f;border-color:var(--navy)}
 .pions button:disabled{cursor:default;background:#d6cdbb}.pions button:disabled img{opacity:.35;filter:grayscale(1)}
 .pions small{position:absolute;left:2px;right:2px;bottom:4px;background:var(--navy);color:#fff;border-radius:8px;font-size:.72rem;line-height:1.2;padding:2px 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.duel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.duel div{position:relative;background:#e6decd;border-radius:18px;padding:8px 6px 10px;text-align:center;min-width:0;border:3px solid transparent}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.duel div{position:relative;background:#e6decd;border-radius:18px;padding:5px 6px 6px;text-align:center;min-width:0;border:3px solid transparent}
 .duel div.siap{border-color:var(--green);background:#d9ecca}
-.duel .muka{display:block;height:88px;background:50% 40%/contain no-repeat}
-.duel img{position:absolute;right:4px;top:34px;width:50px;filter:drop-shadow(0 3px 4px #0006)}
+.duel .muka{display:block;height:62px;background:50% 40%/contain no-repeat}
+.duel img{position:absolute;right:4px;top:22px;width:42px;filter:drop-shadow(0 3px 4px #0006)}
 .duel b{display:block;font:400 1.05rem/1.150 Lilita,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .duel small{display:block;font-size:.88rem;color:var(--mute)}.duel .siap small{color:#1d6b34;font-weight:600}
 #ucode{display:block;font:400 2.6rem/1.100 Lilita,sans-serif;letter-spacing:.12em;text-align:center;background:#fff;border-radius:16px;padding:8px 0;margin:6px 0 10px;user-select:all;-webkit-user-select:all}
@@ -69,3 +69,10 @@
  .e-ketawa1 b,.e-ketawa2 b,.e-hihihi b,.e-hihu b{animation:engakak .34s ease-in-out infinite}@keyframes engakak{0%,100%{transform:none}50%{transform:translateY(-9px) rotate(7deg)}}
  .e-nangis b,.e-cengeng b{animation:enangis .5s ease-in-out infinite}@keyframes enangis{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px) translateY(4px)}}
  .e-wow b,.e-bunga b{animation:edetak 1s ease-in-out infinite}}
+.duel .kosong{opacity:.55;border-style:dashed;border-color:#b9b1a1}
+/* 3-4 orang: papan nama kecil berjejer di atas */
+#ulawan.ramai{position:absolute;z-index:4;top:var(--top);left:calc(max(10px,env(safe-area-inset-left)) + 56px);right:max(10px,env(safe-area-inset-right));display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;max-width:560px}
+#ular .plate.mini{position:relative;left:auto;top:auto;transform:none;width:auto;min-height:50px;grid-template-columns:auto minmax(0,1fr);gap:6px;padding:4px 6px 4px 4px;border-radius:14px}
+.mini .face{width:32px;height:38px;border-radius:9px}.mini b{font-size:.95rem}.mini small{font-size:.8rem}
+.mini em{position:absolute;right:-3px;bottom:-9px;background:var(--navy);border:2px solid #fff;border-radius:10px;padding:2px 6px;font-size:.95rem}
+.plate.pergi3{opacity:.5}
