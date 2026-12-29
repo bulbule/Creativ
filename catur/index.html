@@ -259,7 +259,7 @@ dialog .x{position:absolute;right:6px;top:5px;z-index:3;width:44px;height:44px;b
 #banner{position:absolute;left:50%;top:50dvh;transform:translate(-50%,-50%);z-index:21;pointer-events:none;color:#fff;font:400 clamp(2.6rem,13vw,5.5rem)/1.020 Lilita,sans-serif;text-align:center;width:max-content;max-width:calc(100vw - 24px);-webkit-text-stroke:10px var(--navy);paint-order:stroke fill;filter:drop-shadow(0 6px 0 #0d1233)}
 @media(prefers-reduced-motion:no-preference){#banner{animation:menang .6s cubic-bezier(.2,1.7,.35,1)}@keyframes menang{from{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}}}
 </style>
-<link rel="stylesheet" href="ular.css?v=6">
+<link rel="stylesheet" href="ular.css?v=7">
 <link rel="stylesheet" href="kartu.css?v=2">
 </head>
 <body>
@@ -748,7 +748,7 @@ let P3=null,load3=null,fail3=false,wait3=false;
 function show3(){const on=cfg.d3&&!fail3,s3=on&&(P3||!wait3);$('stage').hidden=!s3;$('flat').hidden=s3;
   $('d3').checked=on;$('d3').disabled=fail3;$('stage').setAttribute('aria-label',t().board)}
 function no3(){fail3=true;P3=null;render()}
-let muat3=null;const lib3=()=>muat3||(muat3=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/papan3d.js?v=5';s.onload=ok;s.onerror=()=>{muat3=null;no()};document.head.append(s)}));
+let muat3=null;const lib3=()=>muat3||(muat3=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/papan3d.js?v=6';s.onload=ok;s.onerror=()=>{muat3=null;no()};document.head.append(s)}));
 function start3(){
   if(!cfg.d3||load3)return;
   setTimeout(()=>{if(!P3){wait3=true;show3()}},3000); // internet lambat: main dulu di papan datar
@@ -981,7 +981,7 @@ if(cfg.d3)start3(); // disiapkan selagi di layar awal
 }
 </script>
 <script src="ular-mesin.js?v=3"></script>
-<script src="ular.js?v=7"></script>
+<script src="ular.js?v=8"></script>
 <script src="kartu-mesin.js?v=2"></script>
 <script src="kartu.js?v=2"></script>
 </body>

@@ -86,3 +86,4 @@
 .hasil b{font:400 1.15rem/1.2 Lilita,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(prefers-reduced-motion:no-preference){.medali span{animation:jatuhmedali .7s cubic-bezier(.3,1.6,.5,1)}@keyframes jatuhmedali{from{transform:translate(-50%,-420%) rotate(-30deg) scale(1.8);opacity:0}}}
 @media(max-height:480px){.hasil{grid-template-columns:1fr 1fr;margin-top:8px}}
+.medali .kecil{font-size:36px}

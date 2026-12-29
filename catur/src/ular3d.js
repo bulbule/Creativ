@@ -157,10 +157,11 @@ export function createUlar(host,{pic,gambar,onFail,font}){
   const papanNama=new THREE.Mesh(new THREE.PlaneGeometry(4.5,4.5*525/760),new THREE.MeshBasicMaterial({transparent:true,toneMapped:false}));papanNama.position.set(-8.6,.75,.6);papanNama.rotation.set(-.75,.12,.06);papanNama.visible=false;scene.add(papanNama);tex(gambar+'logo.webp').then(x=>{if(x){papanNama.material.map=x;papanNama.material.needsUpdate=true;papanNama.visible=true}});
   // orang: gambar rebah di meja, sama seperti di catur
   const S=8.6,org=[1,-1,-1,-1].map(d=>{const h=new THREE.Group();h.position.set(0,.12,d*5.35);h.rotation.y=d>0?PI:0;h.rotation.order='YXZ';h.rotation.x=d>0?.0:.42;const b=new THREE.Mesh(new THREE.PlaneGeometry(S,S),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false}));b.rotation.x=-PI/2;b.position.z=-S/2+.12;b.renderOrder=2;b.visible=false;h.add(b);scene.add(h);return {h,b,k:null}});
-  // org[0] = pemain di HP ini; lawan (1-3 orang) berjejer di seberang, kursi[p] = orang milik pemain p
-  let kursi=[];
-  function dudukkan(chars,near){const L=[];for(let i=1;i<chars.length;i++)L.push((near+i)%chars.length);const m=L.length,k=m>2?.62:m>1?.76:1,X=m>2?[-4.25,0,4.25]:m>1?[-3.05,3.05]:[0];
-    kursi=[];kursi[near]=org[0];sit(org[0],chars[near]);for(let i=0;i<3;i++){const o=org[i+1];if(i>=m){sit(o,null);continue}o.h.position.x=X[i];o.h.scale.setScalar(k);kursi[L[i]]=o;sit(o,chars[L[i]])}}
+  // org[0] = pemain di HP ini, selalu di bawah. Lawan duduk mengelilingi papan searah giliran: kiri, seberang, kanan. Ukurannya sama semua. kursi[p] = orang milik pemain p
+  let kursi=[],ramai=false;
+  function dudukkan(chars,near){const n=chars.length,A=n===2?[0]:n===3?[-1,1]:[-1,0,1];ramai=n>2;kursi=[];kursi[near]=org[0];org[0].sisi=2;sit(org[0],chars[near]);
+    for(let i=0;i<3;i++){const o=org[i+1];if(i>=A.length){sit(o,null);continue}const a=A[i],p=(near+1+i)%n;o.sisi=a;o.h.position.set(a*5.3,.12,a?.2:-5.35);o.h.rotation.y=-a*PI/2;o.h.rotation.x=a?.12:.42;kursi[p]=o;sit(o,chars[p])}
+    kucing.position.set(ramai?-9.1:-8.3,Y0,ramai?-6.1:-3.6);kopi.position.set(ramai?9:7.4,Y0,ramai?5.6:-1.6);papanNama.position.x=ramai?-60:-8.6;tan[0].position.x=ramai?-10.6:-9.9;tan[0].position.z=ramai?6.6:5.4}
   function sit(o,k){if(o.k===k)return;o.k=k;if(!k){o.b.visible=false;return}tex(pic(k)).then(x=>{if(o.k!==k||!x)return;o.b.material.map=x;o.b.material.needsUpdate=true;o.b.visible=true})}
 
   // ---------- isi papan ----------
@@ -190,9 +191,9 @@ export function createUlar(host,{pic,gambar,onFail,font}){
   const BINT=new THREE.OctahedronGeometry(1);
   const dadu=mesh(daduGeo());dadu.visible=false;scene.add(dadu);
   async function lempar(n,p){ // dadu dilempar dari sisi pemain, memantul dua kali, berhenti di angka n
-    const d=p===dekatSisi?1:-1,A=V(kursi.length>2&&d<0?kursi[p].h.position.x*.8:2.6*d,1.2,8.2*d),B=V((Math.random()-.5)*2.4,.72,d*(.4+Math.random()*1.2)),qf=new THREE.Quaternion().setFromAxisAngle(V(0,1,0),(Math.random()-.5)*.9).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...ATAS[n]))),ax=V(1,.25,.45*d).normalize(),q=new THREE.Quaternion();
+    const Y=V(0,1,0),sd=kursi[p]?kursi[p].sisi:2,arah=sd===2?0:sd===0?PI:sd*PI/2,A=V(2.6,1.2,8.2).applyAxisAngle(Y,arah),B=V((Math.random()-.5)*2.4,.72,.4+Math.random()*1.2).applyAxisAngle(Y,arah),qf=new THREE.Quaternion().setFromAxisAngle(V(0,1,0),(Math.random()-.5)*.9).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...ATAS[n]))),ax=V(1,.25,.45).normalize().applyAxisAngle(Y,arah),q=new THREE.Quaternion();
     dadu.visible=true;dadu.scale.setScalar(1.15);
-    await run(dadu,1.05,t=>{const e=1-Math.pow(1-t,2);dadu.position.lerpVectors(A,B,e);const k=t<.5?t/.5:t<.8?(t-.5)/.3:(t-.8)/.2,h=t<.5?2.6:t<.8?.9:.25;dadu.position.y=.72+(t<.5?(1-k)*.6:0)+Math.sin(PI*k)*h;dadu.quaternion.copy(q.setFromAxisAngle(ax,-d*Math.pow(1-t,1.6)*13)).multiply(qf)});
+    await run(dadu,1.05,t=>{const e=1-Math.pow(1-t,2);dadu.position.lerpVectors(A,B,e);const k=t<.5?t/.5:t<.8?(t-.5)/.3:(t-.8)/.2,h=t<.5?2.6:t<.8?.9:.25;dadu.position.y=.72+(t<.5?(1-k)*.6:0)+Math.sin(PI*k)*h;dadu.quaternion.copy(q.setFromAxisAngle(ax,-Math.pow(1-t,1.6)*13)).multiply(qf)});
     await jeda(.6)}
   const simpanDadu=()=>run(dadu,.25,t=>{dadu.scale.setScalar(1.15*(1-t)+.001);if(t>=1)dadu.visible=false});
   let dekatSisi=0;
@@ -229,11 +230,11 @@ export function createUlar(host,{pic,gambar,onFail,font}){
 
   async function pergi(p){const m=pion[p],o=kursi[p];tidur(p,false);kilau(m.position,'#cfd6e6',14);await run(m,.6,t=>{m.scale.setScalar(1.25*(1-ease(t))+.001);m.rotation.y=t*8});m.visible=false;m.rotation.set(0,0,0);if(o)sit(o,null);rapat()}
   // titik layar (piksel) di atas orang milik pemain p, untuk emote
-  function titik(p){const o=kursi[p];if(!o||!W)return null;kamera();const v=o.h.localToWorld(V(0,.3,-3.4)).project(cam);return {x:clamp((v.x+1)/2*W,50,W-50),y:clamp((1-v.y)/2*H,120,VH-120)}}
+  function titik(p){const o=kursi[p];if(!o||!W)return null;kamera();const s=Math.abs(o.sisi)===1,tegak=W<VH;o.h.updateMatrixWorld(true);const v=o.h.localToWorld(V(0,.3,s&&tegak?-.7:-3.4)).project(cam),tepi=s&&tegak?22:50;return {sisi:o.sisi,kecil:s&&tegak,x:clamp((v.x+1)/2*W,tepi,W-tepi),y:clamp((1-v.y)/2*H,120,VH-120)}}
 
   // ---------- kamera, gambar ----------
   function kamera(){const lebar=W/VH,l=lebar>1,e=l?.93:1.1,d0=V(0,Math.sin(e),Math.cos(e)),look=V(0,0,0),pts=[];
-    for(const x of [-1,1])for(const z of [-5.6,5.6])pts.push(V(x*(l?5.75:5.42),0,z));if(l)pts.push(V(0,0,-7.6),V(0,0,7.9),V(-9.6,0,0),V(9.6,0,0));else pts.push(V(0,0,-10.5),V(0,0,9.8));
+    for(const x of [-1,1])for(const z of [-5.6,5.6])pts.push(V(x*(l?5.75:ramai?6.3:5.42),0,z));if(l)pts.push(V(0,0,-9.4),V(0,0,6.9),V(-9.6,0,0),V(9.6,0,0));else pts.push(V(0,0,-10.5),V(0,0,9.8));
     const t=V(0,0,0);let lo=10,hi=110,sh=0;const cek=d=>{cam.position.copy(look).addScaledVector(d0,d);cam.lookAt(look);cam.updateMatrixWorld();let a=9,b=-9,c=0;for(const p of pts){t.copy(p).project(cam);a=Math.min(a,t.y);b=Math.max(b,t.y);c=Math.max(c,Math.abs(t.x))}sh=(a+b)/2;return Math.max((b-a)/2,c)};
     cam.clearViewOffset();cam.updateProjectionMatrix();for(let i=0;i<22;i++){const d=(lo+hi)/2;if(cek(d)>.985)lo=d;else hi=d}cek(hi);
     const w=W/zoom,h=VH/zoom;panX=clamp(panX,-(W-w)/2,(W-w)/2);panY=clamp(panY,-(VH-h)/2,(VH-h)/2);cam.setViewOffset(W,VH,(W-w)/2+panX,(VH-h)/2+panY-sh*VH/2,w,H/zoom);cam.updateMatrixWorld();glow.quaternion.copy(cam.quaternion)}
