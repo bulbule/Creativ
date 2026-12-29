@@ -259,7 +259,7 @@ dialog .x{position:absolute;right:6px;top:5px;z-index:3;width:44px;height:44px;b
 #banner{position:absolute;left:50%;top:50dvh;transform:translate(-50%,-50%);z-index:21;pointer-events:none;color:#fff;font:400 clamp(2.6rem,13vw,5.5rem)/1.020 Lilita,sans-serif;text-align:center;width:max-content;max-width:calc(100vw - 24px);-webkit-text-stroke:10px var(--navy);paint-order:stroke fill;filter:drop-shadow(0 6px 0 #0d1233)}
 @media(prefers-reduced-motion:no-preference){#banner{animation:menang .6s cubic-bezier(.2,1.7,.35,1)}@keyframes menang{from{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}}}
 </style>
-<link rel="stylesheet" href="ular.css?v=1">
+<link rel="stylesheet" href="ular.css?v=2">
 </head>
 <body>
 <section id="home" class="opening" data-f="malam">
@@ -282,7 +282,7 @@ dialog .x{position:absolute;right:6px;top:5px;z-index:3;width:44px;height:44px;b
 <button id="hint" class="ic br" data-a="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2V16h5v-.1c0-.8.4-1.500 1-2A6 6 0 0 0 12 3z"/></svg></button>
 <button id="pf" class="plate pf"><i class="face"></i><span><b></b><small></small></span><em hidden></em></button>
 <button id="pn" class="plate pn"><i class="face"></i><span><b></b><small></small></span><em hidden></em></button>
-<div id="emot"><div id="emotlist" role="group"></div><button id="emotbtn" data-a="emote" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.700 2.400 2.500 4 2.500s3-.8 4-2.500M9 9.500v.01M15 9.500v.01"/></svg></button></div>
+<div id="emot"><div id="emotplus" role="group"></div><div id="emotlist" role="group"></div><button id="emotbtn" data-a="emote" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.700 2.400 2.500 4 2.500s3-.8 4-2.500M9 9.500v.01M15 9.500v.01"/></svg></button></div>
 <button id="call" class="n pergi"><span id="name" aria-live="polite"></span><span id="open"></span></button>
 <p id="status" class="sr" role="status"></p>
 <div id="endbar" hidden><p id="endtext"></p><small id="netsub"></small><button id="again" class="tbl" data-t="again"></button><button id="ganti" class="plain full" data-t="ganti"></button></div>
@@ -643,21 +643,25 @@ let talk=[];
 const hush=()=>{talk.forEach(clearTimeout);talk=[];if('speechSynthesis' in window)speechSynthesis.cancel()};
 
 // ----- emote -----
-const EMOT=['logika','brisik','ngopi','turu','nyamuk','makasih','pikirin','lawan','anjing'],emotNow={};let emotCd=0,emotSeen=null;
-function openEmot(on){$('emot').classList.toggle('buka',on);$('emotbtn').setAttribute('aria-expanded',on);if(on)for(const k of EMOT)if(ac)load('emot-'+k)}
+const EMOT=['logika','brisik','ngopi','turu','nyamuk','makasih','pikirin','lawan','anjing'],emotNow={};
+// emote tambahan khusus ular tangga: [emoji, lama tampil (ms) = panjang suaranya, nama id, nama en]
+const EMOJI={marah:['😡',5000,'Marah','Angry'],nangis:['😭',6000,'Nangis kejer','Sobbing'],cengeng:['🥺',4300,'Cengeng','Cry baby'],ketawa1:['😂',3300,'Ketawa','Laugh'],ketawa2:['🤣',4900,'Ngakak','Big laugh'],hihihi:['🤭',5300,'Hihihihi','Giggle'],hihu:['😆',2500,'Hihu','Hehe'],wow:['😲',3700,'Wow','Wow'],boong:['😜',3300,'Tapi boong','Just kidding'],sori:['🙏',2900,'Sori ye','Sorry'],bunga:['🌹',5800,'Bunga','Flower'],bangun:['⏰',6000,'Bangun!','Wake up!']};let emotCd=0,emotSeen=null;
+function openEmot(on){$('emot').classList.toggle('buka',on);$('emotbtn').setAttribute('aria-expanded',on);if(on&&ac)for(const k of diUlar()?[...Object.keys(EMOJI),...EMOT]:EMOT)load('emot-'+k)}
 function showEmot(k,c){ // c = warna pengirim (catur), atau true/false = dekat/seberang (ular tangga)
-  if(!EMOT.includes(k)||!diMeja())return;const near=typeof c==='boolean'?c:c===nearCol(),id=near?'n':'f',old=emotNow[id];if(old){old.snd.stop();old.el.remove();clearTimeout(old.t)}
-  const el=document.createElement('div'),i=new Image();el.className='emot e-'+k+' '+id;i.src='gambar/emot-'+k+'.webp';i.alt='';el.append(i);(diUlar()?$('ular'):$('game')).append(el);$('call').classList.add('pergi');
-  const o=emotNow[id]={el,snd:sfx('emot-'+k,0,.9),t:0},lama=k==='nyamuk'?6600:k==='turu'||k==='ngopi'?4200:k==='logika'?3600:2700;
+  const j=diUlar()&&Object.hasOwn(EMOJI,k)?EMOJI[k]:null;if(!j&&!EMOT.includes(k)||!diMeja())return;const near=typeof c==='boolean'?c:c===nearCol(),id=near?'n':'f',old=emotNow[id];if(old){old.snd.stop();old.el.remove();clearTimeout(old.t)}
+  const el=document.createElement('div'),i=j?document.createElement('b'):new Image();el.className='emot e-'+k+' '+id;if(j)i.textContent=j[0];else{i.src='gambar/emot-'+k+'.webp';i.alt=''}el.append(i);(diUlar()?$('ular'):$('game')).append(el);$('call').classList.add('pergi');
+  const o=emotNow[id]={el,snd:sfx('emot-'+k,0,.9),t:0},lama=j?j[1]:k==='nyamuk'?6600:k==='turu'||k==='ngopi'?4200:k==='logika'?3600:2700;
   if(k==='nyamuk'&&el.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){ // terbang muter-muter mengganggu sisi lawan
     const W=innerWidth,H=innerHeight,a=near?-1:1,p=[[0,0,0,1],[-.3,.22,-20,-1],[.28,.34,15,1],[-.12,.5,-10,-1],[.34,.6,20,1],[-.32,.66,-15,-1],[.1,.58,10,1],[0,.72,0,1]];
     el.animate(p.map(([x,y,r,f])=>({transform:`translate(${x*Math.min(W,620)}px,${a*y*H*.82}px) rotate(${r}deg) scaleX(${f}) scale(.8)`})),{duration:lama,easing:'ease-in-out',fill:'forwards',delay:250})}
+  if(diUlar())Ular.redam(lama/1000);
   o.t=setTimeout(()=>{el.classList.add('usai');setTimeout(()=>{el.remove();if(emotNow[id]===o)delete emotNow[id]},320)},lama)}
 function clearEmot(){for(const i in emotNow){emotNow[i].snd.stop();emotNow[i].el.remove();clearTimeout(emotNow[i].t);delete emotNow[i]}openEmot(false)}
 function sendEmot(k){openEmot(false);if(Date.now()<emotCd)return;emotCd=Date.now()+1500;$('emotbtn').disabled=true;setTimeout(()=>$('emotbtn').disabled=false,1500);
   if(diUlar()){Ular.emot(k);return}
   showEmot(k,net||cfg.mode?cfg.side:E.turn);if(net&&net.st.ready)call('catur_emot',{p_emot:k}).then(applyState).catch(()=>{})}
 EMOT.forEach((k,i)=>{const b=document.createElement('button'),m=new Image();b.type='button';b.dataset.i=i;m.src='gambar/emot-'+k+'.webp';m.alt='';b.append(m);b.onclick=()=>sendEmot(k);$('emotlist').append(b)});
+for(const k in EMOJI){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=EMOJI[k][0];b.onclick=()=>sendEmot(k);$('emotplus').append(b)}
 $('emotbtn').onclick=()=>openEmot(true);
 document.addEventListener('pointerdown',e=>{if($('emot').classList.contains('buka')&&!e.target.closest('#emot'))openEmot(false)},true);
 
@@ -775,7 +779,7 @@ function render(){
   const w=t();document.documentElement.lang=cfg.lang;document.title=w.title;$('lang').value=cfg.lang;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=w[e.dataset.t]);
   document.querySelectorAll('[data-a]').forEach(e=>e.setAttribute('aria-label',w[e.dataset.a]));
-  $('emotlist').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-label',w.EM[i]));$('emot').hidden=!!(net&&net.st&&!net.st.ready);$('fx').checked=cfg.fx;$('music').checked=cfg.music;$('voice').checked=cfg.voice;
+  $('emotlist').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-label',w.EM[i]));for(const b of $('emotplus').children)b.setAttribute('aria-label',EMOJI[b.dataset.k][cfg.lang==='id'?2:3]);$('emot').hidden=!!(net&&net.st&&!net.st.ready);$('fx').checked=cfg.fx;$('music').checked=cfg.music;$('voice').checked=cfg.voice;
   over=result();draw();
   const n=nearCol(),fk=charOf(n^8),nk=charOf(n);
   for(const [q,k] of [['.far',fk],['.near',nk]]){const i=document.querySelector('#flat '+q);i.hidden=!k;if(k&&!i.src.endsWith(pic(k)))i.src=pic(k)}
@@ -974,6 +978,6 @@ if(cfg.d3)start3(); // disiapkan selagi di layar awal
 }
 </script>
 <script src="ular-mesin.js?v=1"></script>
-<script src="ular.js?v=2"></script>
+<script src="ular.js?v=3"></script>
 </body>
 </html>

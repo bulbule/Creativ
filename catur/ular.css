@@ -54,3 +54,18 @@
  #ukartu{animation:kartu .5s cubic-bezier(.2,1.7,.4,1)}@keyframes kartu{from{transform:translate(-50%,-50%) scale(.15) rotate(-14deg);opacity:0}}
  #uper{animation:kartu .4s cubic-bezier(.2,1.5,.4,1)}
  #uend{animation:bar .4s cubic-bezier(.2,1.4,.4,1)}}
+/* emote emoji khusus ular tangga, di atas baris emote biasa */
+#emotplus{display:none}
+#ular #emot{transition:width .28s cubic-bezier(.2,.9,.3,1),height .28s cubic-bezier(.2,.9,.3,1)}
+#ular #emot.buka{flex-direction:column;justify-content:flex-end;height:174px}
+#ular #emot.buka #emotlist{flex:none;width:100%;box-sizing:border-box}
+#ular #emot.buka #emotplus{display:grid;grid-template-columns:repeat(6,1fr);width:calc(100% - 20px);padding:4px 0;border-bottom:2px solid #ffffff40}
+#emotplus button{border:0;background:none;padding:0;height:54px;min-width:0;border-radius:14px;font:400 34px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+#emotplus button:active{background:#ffffff2e;transform:scale(.88)}
+@media(min-width:600px){#ular #emot.buka{height:120px}#ular #emot.buka #emotplus{grid-template-columns:repeat(12,1fr)}}
+.emot b{display:grid;place-items:center;width:100%;height:100%;font:400 calc(var(--u)*.8)/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+@media(prefers-reduced-motion:no-preference){.emot b{animation:egoyang 1.1s ease-in-out infinite}
+ .e-marah b,.e-bangun b{animation:egetar .16s linear infinite}
+ .e-ketawa1 b,.e-ketawa2 b,.e-hihihi b,.e-hihu b{animation:engakak .34s ease-in-out infinite}@keyframes engakak{0%,100%{transform:none}50%{transform:translateY(-9px) rotate(7deg)}}
+ .e-nangis b,.e-cengeng b{animation:enangis .5s ease-in-out infinite}@keyframes enangis{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px) translateY(4px)}}
+ .e-wow b,.e-bunga b{animation:edetak 1s ease-in-out infinite}}

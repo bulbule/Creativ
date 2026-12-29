@@ -104,7 +104,10 @@ function kata(s,p,suara=s){if(!G)return;const e=$('ucall');e.textContent=s;e.cla
 let efekS=null,redamT=0;
 const PANJANG={tangga:.9,ular:2.9,kotak:1.1,portal:2.2,per:2.3,roket:1.3,pisang:.8,kucing:1,ngorok:1.7,ngorok2:1.9,dadu:1.5};
 function efek(n,d,v){if(efekS)efekS.stop();efekS=sfx(n,d,v*(cfg.voice&&n!=='dadu'?.8:1));
-  if(cfg.fx&&laguG&&!party){const c=ac.currentTime;laguG.gain.cancelScheduledValues(c);laguG.gain.setTargetAtTime(.045,c,.12);clearTimeout(redamT);redamT=setTimeout(()=>{if(lagu)music()},PANJANG[n]*1000)}}
+  redam(PANJANG[n])}
+let redamAkhir=0; // musik mengecil selama efek atau emote; yang paling lama yang menentukan
+function redam(d){const kini=Date.now();redamAkhir=Math.max(redamAkhir,kini+d*1000);
+  if(cfg.fx&&laguG&&!party&&kini>menangSampai){const c=ac.currentTime;laguG.gain.cancelScheduledValues(c);laguG.gain.setTargetAtTime(.045,c,.12);clearTimeout(redamT);redamT=setTimeout(()=>{redamAkhir=0;if(lagu)music()},redamAkhir-kini)}}
 async function kartu(k){const [a,b]=w().ISI[k],e=$('ukartu');e.hidden=true;void e.offsetWidth;e.querySelector('img').src=gbr(k==='per'?'panah':k);e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.hidden=false;if('speechSynthesis' in window)speechSynthesis.cancel();say(a+' '+b);await tidurDulu(k==='per'?.01:1.45);e.hidden=true}
 let perT=0,perI=0;
 function sorot(k){const [x,y]=ARAH[k],i=$('uper').querySelector('i');i.style.setProperty('--x',x+'%');i.style.setProperty('--y',y+'%')}
@@ -210,7 +213,7 @@ function bahasa(){const o=w(),c=t();for(const r of [...DLG]){r.querySelectorAll(
   $('ulanjut').textContent=o.next;$('umenub').setAttribute('aria-label',c.menu);$('uatur').replaceChildren(...o.ATUR.map(x=>{const l=document.createElement('li');l.textContent=x;return l}));hud()}
 const lanjutUlar=()=>{const o=simpanan(),catur=game.length&&!over;return o&&(cfg.last==='ular'||!catur)?o:null};
 bahasa();
-const api={bahasa,main,awal(){if(simpanan())$('resume').hidden=false},
+const api={bahasa,main,redam,awal(){if(simpanan())$('resume').hidden=false},
   lanjut(){const o=lanjutUlar();if(!o)return false;try{mulai({mode:o.mode,level:o.level,seed:o.seed,log:o.log,siapa:o.siapa})}catch(e){localStorage.removeItem('ular');return false}return true},
   emot(k){const p=G.mode==='dua'?G.S.giliran:G.near;showEmot(k,p===G.near);if(N)panggil('ular_emot',{p_emot:k}).then(terima).catch(()=>{})},
   _:()=>({G,N,V3,aksi,bisa,mulai,selesai})};
