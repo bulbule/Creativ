@@ -228,7 +228,7 @@ const api={bahasa,main,redam,awal(){if(simpanan())$('resume').hidden=false},
   emot(k){const p=G.mode==='dua'?G.S.giliran:G.near;showEmot(k,tempatEmot(p));if(N)panggil('ular4_emot',{p_emot:k}).then(terima).catch(()=>{})},
   _:()=>({G,N,V3,aksi,bisa,mulai,selesai})};
 api.awal();
-{let n=null;try{n=JSON.parse(localStorage.getItem('ular-net'))}catch(e){}const inv=(new URLSearchParams(location.search).get('ular')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12),catur=localStorage.getItem('catur-net')&&!inv;
+{let n=null;try{n=JSON.parse(localStorage.getItem('ular-net'))}catch(e){}const inv=(new URLSearchParams(location.search).get('ular')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12),catur=(localStorage.getItem('catur-net')||/[?&]kartu=/.test(location.search))&&!inv;
   if(n&&!catur&&(!inv||inv===n.code))rpc('ular4_state',{p_code:n.code,p_token:n.token}).then(st=>{tutupOpening();gabung(st,n.token)}).catch(e=>{if(e.code==='ROOM_GONE'){try{localStorage.removeItem('ular-net')}catch(_){}if(inv){tutupOpening();bukaNet('',inv)}}});
   else if(inv){tutupOpening();bukaNet('',inv)}}
 return api})();

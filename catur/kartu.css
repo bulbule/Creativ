@@ -1,0 +1,41 @@
+/* ===== Kartu Ronda ===== */
+#kartu{position:absolute;inset:0;overflow:hidden;overflow:clip;background:#14261d}
+#kstage{position:absolute;inset:0;user-select:none;-webkit-user-select:none;touch-action:none}
+#kstage canvas{position:absolute;inset:0;display:block}
+#kstage p{position:absolute;inset:0;height:100dvh;display:grid;place-items:center;margin:0;padding:0 30px;color:#fff;text-align:center}
+#kartu{--th:110px;--cw:64px}
+#ktangan{position:absolute;left:0;right:0;bottom:var(--bot);height:var(--th);z-index:4;pointer-events:none}
+.krt{border:0;padding:0;background:url(gambar/kartu/atlas.webp) 0 0/1000% 600% no-repeat;border-radius:9%/6%;aspect-ratio:2/3;display:block}
+#ktangan .krt{position:absolute;left:0;bottom:0;width:var(--cw);pointer-events:auto;transform-origin:50% 100%;transition:transform .22s cubic-bezier(.2,.9,.3,1),filter .2s;filter:drop-shadow(0 3px 4px #0007);touch-action:manipulation}
+#ktangan .krt.mati{filter:brightness(.62) saturate(.8)}
+#ktangan .krt:focus-visible{outline:4px solid #fff;outline-offset:1px}
+#kartu .plate.pn{bottom:calc(var(--bot) + var(--th) + 12px);width:min(210px,calc(100vw - 190px));min-height:52px}
+#kaksi{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:calc(var(--bot) + var(--th) + 12px);z-index:5;display:flex;gap:8px;align-items:center}
+#kaksi button{height:52px;border:3px solid var(--navy);border-radius:17px;background:var(--yellow);color:var(--navy);box-shadow:0 4px 0 var(--navy);font:400 1.1rem/1 Lilita,sans-serif;padding:0 14px;white-space:nowrap}
+#kaksi button:active:not(:disabled){transform:translateY(4px);box-shadow:none}
+#kaksi button:disabled{background:#b9b09c;color:#4d4a55}
+.kteriak{position:absolute;left:50%;top:50dvh;transform:translate(-50%,-50%);z-index:7;border:4px solid var(--navy);border-radius:24px;background:#e23a2e;color:#fff;font:400 1.9rem/1 Lilita,sans-serif;padding:16px 26px;box-shadow:0 6px 0 var(--navy);white-space:nowrap}
+#ktangkap{background:#2f78e0}
+#kartu #emot{bottom:calc(var(--bot) + var(--th) + 78px)}
+#kcall{position:absolute;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:min(340px,calc(100vw - 32px));border:3px solid var(--navy);border-radius:20px;background:#fff;color:var(--navy);padding:8px 16px 9px;text-align:center;transition:opacity .25s;font:400 clamp(1.15rem,5vw,1.5rem)/1.120 Lilita,sans-serif;text-wrap:balance;pointer-events:none;top:calc(var(--top) + 62px)}
+#kcall.pergi{opacity:0}
+#kwarna{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#0d1233b3}
+#kwarna[hidden]{display:none}
+#kwarna div{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(300px,80vw);margin-bottom:10dvh}
+#kwarna b{grid-column:1/-1;color:#fff;text-align:center;font:400 1.7rem/1.2 Lilita,sans-serif}
+#kwarna button{border:4px solid var(--navy);border-radius:22px;height:min(110px,24dvh);font:400 1.3rem/1 Lilita,sans-serif;color:#fff;-webkit-text-stroke:5px var(--navy);paint-order:stroke fill}
+#kwarna button:active{transform:scale(.95)}
+#kwarna .plain{grid-column:1/-1;height:46px;border:0;-webkit-text-stroke:0;font:600 1rem Fredoka,sans-serif}
+#kend{position:absolute;z-index:22;left:50%;top:50dvh;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 40px));background:var(--cream);border:4px solid var(--navy);border-radius:24px;padding:20px;text-align:center;box-shadow:0 14px 40px #0009}
+#kend p{margin:0;font:400 1.45rem/1.200 Lilita,sans-serif}#kend .tbl{width:100%;margin-top:14px}
+.mini small.dikit{color:#ffd75e;font-weight:600}
+#kcode{display:block;font:400 2.6rem/1.100 Lilita,sans-serif;letter-spacing:.12em;text-align:center;background:#fff;border-radius:16px;padding:8px 0;margin:6px 0 10px;user-select:all;-webkit-user-select:all}
+#kmenu .isi>button{display:block;width:100%;text-align:left;border:0;border-bottom:2px solid var(--line);background:none;min-height:52px;padding:8px 0;font-weight:600}
+#kmenu ul{margin:0 0 12px;padding-left:20px}#kmenu li{padding:3px 0}#kmenu details{border-bottom:2px solid var(--line)}#kmenu summary{min-height:52px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+@media(min-aspect-ratio:1/1){#kartu .plate.pn{bottom:var(--bot);width:min(210px,24vw)}#kaksi{bottom:var(--bot)}#kartu #emot{bottom:calc(var(--bot) + 70px)}#ktangan{left:25vw;right:25vw}}
+@media(prefers-reduced-motion:no-preference){#kcall.pop{animation:balon .38s cubic-bezier(.2,1.6,.4,1)}#kend{animation:bar .4s cubic-bezier(.2,1.4,.4,1)}.kteriak{animation:kteriak .7s ease-in-out infinite alternate}@keyframes kteriak{to{transform:translate(-50%,-50%) scale(1.09) rotate(-2deg)}}
+ #kambil.ajak{animation:ajakdadu 1.300s ease-in-out infinite}}
+/* layar awal: tiga game */
+#judul .games{grid-template-columns:repeat(3,1fr);gap:9px}
+#judul .games button{width:min(29.500vw,150px)}
+#judul .games b{font-size:clamp(.82rem,3.500vw,1.150rem);padding:8px 1px 9px}

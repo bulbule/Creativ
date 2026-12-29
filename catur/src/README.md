@@ -18,3 +18,8 @@ Pustaka: three.js (MIT). HDRI "studio" dari paket @pmndrs/assets (CC0).
 
 Gambar ada di `../gambar/<kunci>.webp`: 800x800, transparan, tampak atas, tangan menghadap bawah dan celah kedua tangan pas di tengah. Daftar nama ada di `ORANG` pada `../index.html`.
 Huruf: Lilita One dan Fredoka (SIL Open Font License).
+
+## Kartu Ronda
+
+- `../kartu-mesin.js`: aturan & komputer (main sendiri). `../kartu.js`, `../kartu.css`: layar dan online (tabel `kartu_meja`, `kartu_pemain`, fungsi `kartu_*`; isi tangan hanya ada di server). `kartu3d.js`: meja 3D.
+- Kartu: `../gambar/kartu/atlas.webp` (10 x 6, urut kode kartu). Suara `kartu` dan `kocok` buatan sendiri.
