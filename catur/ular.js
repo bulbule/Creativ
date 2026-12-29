@@ -74,16 +74,16 @@ function siapkan3(){if(muat)return muat;$('ustage').firstElementChild.hidden=fal
    .catch(()=>{muat=null;$('ustage').firstElementChild.textContent=w().no3;throw 0});return muat}
 function pasang(){const o=G.S;V3.sisi(G.near);V3.pasang(o,{pions:G.siapa.map(s=>s.pion),near:G.siapa[G.near].char,far:G.siapa[1-G.near].char});V3.hidup(true);V3.giliran(selesai()?-1:o.giliran);if(o.tunggu==='per'){V3.per(o.giliran);bukaPer(o.giliran)}}
 function buka(g){ // tampilkan meja dan mulai / lanjutkan permainan g
-  tutupOpening();G=g;g.q=[];g.sibuk=true;g.lihat=[...g.S.pos];cfg.last='ular';store();simpan();clearEmot();endParty();hush();ticking(0);DLG.forEach(d=>d.open&&d.close());if($('setup').open)$('setup').close();
+  tutupOpening();G=g;g.q=[];g.sibuk=true;g.lihat=[...g.S.pos];cfg.last='ular';store();simpan();clearEmot();endParty();diamMenang();hush();ticking(0);DLG.forEach(d=>d.open&&d.close());if($('setup').open)$('setup').close();
   $('home').classList.add('turun');$('home').hidden=true;$('game').hidden=true;$('ular').hidden=false;$('ular').append($('emot'));$('emot').hidden=false;document.documentElement.dataset.layar='ular';
-  $('uend').hidden=true;$('ukartu').hidden=true;tutupPer();$('ucall').classList.add('pergi');tv();if(lagu)music();for(const n of ['dadu','dadu2','tangga','ular','kotak','portal','per','roket','pisang','langkah'])if(ac)load(n);
+  $('uend').hidden=true;$('ukartu').hidden=true;tutupPer();$('ucall').classList.add('pergi');tv();if(lagu)music();for(const n of ['dadu','dadu2','tangga','ular','kotak','portal','per','roket','pisang','langkah','kucing','ngorok','ngorok2','menang-ular'])if(ac)load(n);
   hud();siapkan3().then(()=>{if(G!==g||!main())return;pasang();g.sibuk=false;hud();if(selesai())akhir(true);else lanjut()}).catch(()=>{})}
 const orang=(char,pion,nm)=>({char,pion,nama:nm||''});
 function mulai(o){buka({mode:o.mode,level:o.level,seed:o.seed,log:o.log||[],S:putarUlang(o.seed,o.log||[]),siapa:o.siapa,near:o.near||0,kalah:null})}
 function baru(){const ai=cfg.umode>0,sisa=PION.filter(p=>p!==cfg.pion);let foe=cfg.foe===cfg.me?randomFoe():cfg.foe;if(ai)foe=randomFoe();
   mulai({mode:ai?'ai':'dua',level:cfg.umode,seed:acak(),siapa:[orang(cfg.me,cfg.pion),orang(foe,ai?sisa[Math.random()*sisa.length|0]:cfg.pionfoe)]})}
 function pulang(){ // ke layar awal
-  if(V3)V3.hidup(false);G=null;clearEmot();hush();endParty();$('ular').hidden=true;$('game').append($('emot'));showHome()}
+  if(V3)V3.hidup(false);G=null;clearEmot();hush();endParty();diamMenang();$('ular').hidden=true;$('game').append($('emot'));showHome()}
 
 // ---------- giliran ----------
 function aksi(p,r){const g=G;g.log.push([p,r]);const ev=M.aksi(g.S,p,r);simpan();g.q.push(...ev);putar()}
@@ -100,27 +100,32 @@ addEventListener('keydown',e=>{if(e.key===' '&&main()&&!document.querySelector('
 
 let balonU=0;
 function kata(s,p,suara=s){if(!G)return;const e=$('ucall');e.textContent=s;e.className=p===G.near?'n':'f';void e.offsetWidth;e.classList.add('pop');clearTimeout(balonU);balonU=setTimeout(()=>e.classList.add('pergi'),2400);if(suara){if('speechSynthesis' in window)speechSynthesis.cancel();say(suara)}}
+// efek utama cuma satu dalam satu waktu; musik mengecil selama efek, dan efek sedikit lebih pelan kalau suara penyebut nyala
+let efekS=null,redamT=0;
+const PANJANG={tangga:.9,ular:2.9,kotak:1.1,portal:2.2,per:2.3,roket:1.3,pisang:.8,kucing:1,ngorok:1.7,ngorok2:1.9,dadu:1.5};
+function efek(n,d,v){if(efekS)efekS.stop();efekS=sfx(n,d,v*(cfg.voice&&n!=='dadu'?.8:1));
+  if(cfg.fx&&laguG&&!party){const c=ac.currentTime;laguG.gain.cancelScheduledValues(c);laguG.gain.setTargetAtTime(.045,c,.12);clearTimeout(redamT);redamT=setTimeout(()=>{if(lagu)music()},PANJANG[n]*1000)}}
 async function kartu(k){const [a,b]=w().ISI[k],e=$('ukartu');e.hidden=true;void e.offsetWidth;e.querySelector('img').src=gbr(k==='per'?'panah':k);e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.hidden=false;if('speechSynthesis' in window)speechSynthesis.cancel();say(a+' '+b);await tidurDulu(k==='per'?.01:1.45);e.hidden=true}
 let perT=0,perI=0;
 function sorot(k){const [x,y]=ARAH[k],i=$('uper').querySelector('i');i.style.setProperty('--x',x+'%');i.style.setProperty('--y',y+'%')}
 function bukaPer(p){const e=$('uper'),ku=milikku(p);e.querySelector('b').textContent=w().ISI.per[0];e.querySelector('span').textContent=ku?w().tekanper:w().tungguper(nama(p));e.disabled=!ku;e.hidden=false;clearInterval(perT);const K=Object.keys(ARAH);sorot(K[0]);perT=setInterval(()=>sorot(K[++perI%4]),130)}
 function tutupPer(){clearInterval(perT);$('uper').hidden=true}
 async function tampil(e){const p=e.p;if(G.gerak!==p){G.gerak=p;hud()}const v=V3,tok=()=>sfx('langkah',0,.55);
-  if(e.k==='dadu'){v.giliran(p);sfx('dadu',0,.95);sfx('dadu2',.62,.8);await v.lempar(e.n,p);kata(w().dadu(e.n),p,String(e.n));await tidurDulu(.25);v.simpanDadu()}
+  if(e.k==='dadu'){v.giliran(p);efek('dadu',0,.95);sfx('dadu2',.62,.8);await v.lempar(e.n,p);kata(w().dadu(e.n),p,String(e.n));await tidurDulu(.25);v.simpanDadu()}
   else if(e.k==='jalan')await v.jalan(p,e.jejak,tok);
-  else if(e.k==='tangga'){kata(w().naik(e.ke),p);sfx('tangga',.05,.9);await v.naik(p,e.dari,e.ke)}
-  else if(e.k==='ular'){kata(w().turun(e.ke),p);sfx('ular',0,.95);await v.turun(p,e.dari,e.ke)}
-  else if(e.k==='kotak'){sfx('kotak',.3,.8);await v.bukaKotak(e.c);await kartu(e.isi)}
+  else if(e.k==='tangga'){kata(w().naik(e.ke),p);efek('tangga',.05,.9);await v.naik(p,e.dari,e.ke)}
+  else if(e.k==='ular'){kata(w().turun(e.ke),p);efek('ular',0,.8);await v.turun(p,e.dari,e.ke)}
+  else if(e.k==='kotak'){efek('kotak',.3,.9);await v.bukaKotak(e.c);if(e.isi==='kucing')efek('kucing',.1,.85);await kartu(e.isi)}
   else if(e.k==='baru')v.kotakBaru(e.c);
-  else if(e.k==='portal'){sfx('portal',0,.75);await v.portal(p,e.dari,e.ke)}
-  else if(e.k==='roket'){sfx('roket',.15,.7);await v.roket(p,e.jejak)}
-  else if(e.k==='pisang'){sfx('pisang',.2,.7);await v.pisang(p,e.jejak)}
+  else if(e.k==='portal'){efek('portal',.25,.8);sfx('portal',1.2,.4);await v.portal(p,e.dari,e.ke)}
+  else if(e.k==='roket'){efek('roket',.25,.9);await v.roket(p,e.jejak)}
+  else if(e.k==='pisang'){efek('pisang',.3,.9);await v.pisang(p,e.jejak)}
   else if(e.k==='per'){await v.per(p);bukaPer(p)}
-  else if(e.k==='lompat'){if($('uper').hidden)await v.per(p);clearInterval(perT);sorot(e.arah);sfx('kayu2',0,.6);await tidurDulu(.5);tutupPer();kata(w().MENTAL[e.arah],p);sfx('per',.25,.85);await v.mental(p,e.ke,e.arah)}
-  else if(e.k==='tidur'){sfx('emot-turu',0,.45);v.tidur(p,true);await tidurDulu(.7)}
-  else if(e.k==='lewat'){kata(w().lewat(nama(p)),p);await tidurDulu(1.5);v.tidur(p,false)}
+  else if(e.k==='lompat'){if($('uper').hidden)await v.per(p);clearInterval(perT);sorot(e.arah);sfx('kayu2',0,.6);await tidurDulu(.5);tutupPer();kata(w().MENTAL[e.arah],p);efek('per',.27,.8);await v.mental(p,e.ke,e.arah)}
+  else if(e.k==='tidur'){efek('ngorok',.15,1.6);v.tidur(p,true);await tidurDulu(.7)}
+  else if(e.k==='lewat'){kata(w().lewat(nama(p)),p);efek('ngorok2',.1,1.5);await tidurDulu(1.5);v.tidur(p,false)}
   else if(e.k==='lagi'){kata(w().lagi,p);await tidurDulu(.6)}
-  else if(e.k==='menang'){v.giliran(-1);akhir();await v.menang(p)}
+  else if(e.k==='menang'){if(efekS)efekS.stop();clearTimeout(redamT);v.giliran(-1);akhir();await v.menang(p)}
   if(!G)return;if(e.jejak)G.lihat[p]=e.jejak[e.jejak.length-1];else if(e.ke)G.lihat[p]=e.ke;hud()}
 
 function hud(){const g=G;if(!g)return;const o=w(),S=g.S,sls=selesai(),giliran=g.sibuk&&g.q.length?-1:S.giliran;

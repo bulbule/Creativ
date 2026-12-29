@@ -541,7 +541,7 @@ let net=null,solo=null; // net = permainan online; solo = permainan biasa yang d
 // game: {m,fen (sesudah),key,san,info}
 const t=()=>L[cfg.lang];
 // ----- karakter (gambar/<kunci>.webp, tampak atas, tangan di bawah) -----
-const ORANG={rt:'Pak RT',haji:'Pak Haji',bakso:'Kang Bakso',toing:'Si Toing',lela:'Si Lela',nur:'Si Nur',boby:'Si Boby',ndut:'Si Ndut',jali:'Bang Jali'},KUNCI=Object.keys(ORANG);
+const ORANG={rt:'Pak RT',haji:'Pak Haji',bakso:'Kang Bakso',toing:'Si Toing',lela:'Si Lela',nur:'Si Nisa',boby:'Si Boby',ndut:'Si Ndut',jali:'Bang Jali'},KUNCI=Object.keys(ORANG);
 const pic=k=>'gambar/'+k+'.webp';
 const nearCol=()=>flip()?8:0;
 function charOf(c){ // c = warna; null kalau lawan online belum masuk
@@ -587,7 +587,7 @@ function say(text){
 // ----- efek suara (folder suara/) -----
 const EAT=['','makan-pion','makan-kuda','makan-gajah','makan-benteng','makan-menteri'];
 const AC=window.AudioContext||window.webkitAudioContext,snd={};let ac=null,eat1=null,tickNode=null,opened=false;
-function load(n){if(!snd[n])snd[n]=fetch('suara/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{delete snd[n];return null});return snd[n]}
+function load(n){if(!snd[n])snd[n]=fetch('suara/'+n+'.mp3?v=2').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{delete snd[n];return null});return snd[n]}
 // iPhone: tanpa ini suara ikut mati saat HP mode senyap (iOS 17+). iOS lama: diakali audio hening yang terus berputar
 let hening=null;
 function unmute(){try{if(navigator.audioSession){navigator.audioSession.type='playback';return}}catch(e){}
@@ -601,7 +601,7 @@ function sfx(n,delay=0,vol=1,from=0){ // hasil: {stop}
   const h={off:false,stop(){h.off=true;if(h.a)h.a.pause();if(h.g){const t=ac.currentTime;h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(0,t,.07);h.s.stop(t+.5)}}};
   if(!cfg.fx)return h;
   const wall=Date.now(),sisa=()=>Math.max(0,delay-(Date.now()-wall)/1000);
-  const biasa=()=>{setTimeout(()=>{if(h.off)return;h.a=new Audio('suara/'+n+'.mp3');h.a.volume=Math.min(1,vol);if(from)h.a.currentTime=from;h.a.play().catch(()=>{})},sisa()*1000)}; // cadangan
+  const biasa=()=>{setTimeout(()=>{if(h.off)return;h.a=new Audio('suara/'+n+'.mp3?v=2');h.a.volume=Math.min(1,vol);if(from)h.a.currentTime=from;h.a.play().catch(()=>{})},sisa()*1000)}; // cadangan
   if(!audio()){biasa();return h}
   Promise.all([load(n),awake()]).then(([b])=>{if(h.off||Date.now()-wall>2500+delay*1000)return;
     if(!b||ac.state!=='running'){biasa();return}
@@ -625,7 +625,7 @@ function music(){
   if(!audio())return;
   if(!lagu){lagu=new Audio();lagu.loop=true;laguG=ac.createGain();laguG.gain.value=0;ac.createMediaElementSource(lagu).connect(laguG).connect(ac.destination)} // lewat gain, karena iPhone mengabaikan audio.volume
   const nama=diUlar()?'musik-ular':'musik';if(nama!==laguN){laguN=nama;lagu.src='suara/'+nama+'.mp3'}
-  const v=!diMeja()?.42:party?.03:diUlar()?.13:.09,n=ac.currentTime;laguG.gain.cancelScheduledValues(n);laguG.gain.setTargetAtTime(v,n,.5);
+  const v=!diMeja()?.42:diUlar()&&cfg.fx&&Date.now()<menangSampai?0:party?.03:diUlar()?.13:.09,n=ac.currentTime;laguG.gain.cancelScheduledValues(n);laguG.gain.setTargetAtTime(v,n,.5);
   if(lagu.paused)lagu.play().catch(()=>{})}
 // ----- TV di layar awal: gambar selalu jalan, suaranya sayup -----
 let tvG=null;
@@ -664,9 +664,12 @@ document.addEventListener('pointerdown',e=>{if($('emot').classList.contains('buk
 // ----- pesta kemenangan -----
 let party=0;
 function endParty(){if(party)cancelAnimationFrame(party);const ada=party;party=0;if(ada)music();for(const i of ['party','banner']){const e=$(i);if(e)e.remove()}}
+// lagu kemenangan ular tangga panjang (12 detik): musik latar diam dulu sampai selesai
+let lagaMenang=null,menangSampai=0,menangT=0;
+function diamMenang(){if(lagaMenang)lagaMenang.stop();lagaMenang=null;menangSampai=0;clearTimeout(menangT)}
 function celebrate(text,polos){
   endParty();ticking(0);
-  const g=game[game.length-1],w=polos?.05:(P3&&cfg.d3?.45:.1)+(!forced&&g&&g.info.c?1:0),e=polos?null:eat1;sfx('menang',w,1);if(e)setTimeout(()=>e.stop(),w*1000);
+  const g=game[game.length-1],w=polos?.05:(P3&&cfg.d3?.45:.1)+(!forced&&g&&g.info.c?1:0),e=polos?null:eat1;if(polos){lagaMenang=sfx('menang-ular',w,.95);menangSampai=Date.now()+12400;clearTimeout(menangT);menangT=setTimeout(()=>{if(lagu)music()},12500)}else sfx('menang',w,1);if(e)setTimeout(()=>e.stop(),w*1000);
   const b=document.createElement('div');b.id='banner';b.textContent=text;document.body.append(b);
   const T=5200,t0=performance.now();
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){setTimeout(()=>b.remove(),T);return}
@@ -971,6 +974,6 @@ if(cfg.d3)start3(); // disiapkan selagi di layar awal
 }
 </script>
 <script src="ular-mesin.js?v=1"></script>
-<script src="ular.js?v=1"></script>
+<script src="ular.js?v=2"></script>
 </body>
 </html>

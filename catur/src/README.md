@@ -10,7 +10,7 @@ Yang dipakai halaman cuma `../lib/papan3d.js` (hasil bundel). Folder ini hanya p
 
 - `ular3d.js`: papan, pion, ular, tangga, kotak misteri, hiasan meja, semua animasinya. `utama.js` menggabungkannya dengan papan catur jadi satu berkas.
 - `../ular-mesin.js`: aturan main. `../ular.js`: layar, komputer, online (tabel `ular_rooms`, fungsi `ular_*`). `../ular.css`: tampilan.
-- Suara: dadu, dadu2, tangga, ular, musik-ular dari pemilik; kotak, portal, per, roket, pisang, langkah buatan sendiri (sementara). Ganti saja berkas di `../suara/` dengan nama yang sama.
+- Suara: semuanya dari pemilik, kecuali `langkah` (langkah pion) buatan sendiri. Ganti saja berkas di `../suara/` dengan nama yang sama.
 
 Pustaka: three.js (MIT). HDRI "studio" dari paket @pmndrs/assets (CC0).
 
