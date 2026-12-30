@@ -39,3 +39,7 @@
 #judul .games{grid-template-columns:repeat(3,1fr);gap:9px}
 #judul .games button{width:min(29.500vw,150px)}
 #judul .games b{font-size:clamp(.82rem,3.500vw,1.150rem);padding:8px 1px 9px}
+/* ruang tunggu: tambah / keluarkan komputer */
+#klobi .duel button{width:100%;min-height:44px;margin-top:5px;border:0;border-radius:12px;background:var(--navy);color:#fff;font:600 1rem Fredoka,sans-serif;padding:0 4px}
+#klobi .duel button.hapus{background:#cfc4ae;color:var(--navy)}#klobi .duel button:disabled{opacity:.5}
+#klobi .duel .kosong:has(button:not([hidden])){opacity:1}
