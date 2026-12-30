@@ -15,6 +15,3 @@ video-editor/fonts/
 !catur/suara/*.mp3
 # video TV di layar awal catur
 !catur/video/*.mp4
-
-# video background manasik untuk videotron
-!bg-manasik/bg-manasik.mp4
